@@ -2,18 +2,18 @@
 const en = {
   "two-hands": {
     captions: [
-      "Someone wants Budi's crate, and sends a pelican to look for it",
-      "Budi is there, in place 1",
-      "Two things come back: a 1, and a green flag that says it worked",
-      "Now they ask for Citra, who has no crate here",
-      "A 0 comes back, and a red flag. The flag says that the 0 means nothing",
-      "Without looking at the flag, they go and read place 0. That's Ana, not Citra",
+      "Someone wants to know where Budi's crate is, and sends a pelican to look. The pelican is the function find",
+      "The pelican finds Budi's crate in place 1, because counting starts at 0",
+      "Two values come back: the number 1, and a green flag that says the crate was found",
+      "Now the question is where Citra's crate is. There's no crate with that name",
+      "Two values come back again: the number 0, and a red flag. The flag says there was no Citra, so the 0 means nothing",
+      "The red flag is ignored and place 0 is used anyway. But that's Ana's crate, not Citra's",
     ],
     actions: [
       "Look for Budi",
-      "Come back",
-      "Ask for Citra",
-      "Come back",
+      "Bring the answer",
+      "Look for Citra",
+      "Bring the answer",
       "Ignore the flag",
     ],
     alt: [
@@ -30,18 +30,18 @@ const en = {
 const id: typeof en = {
   "two-hands": {
     captions: [
-      "Ada yang mau peti milik Budi, dan menyuruh seekor pelikan mencarinya",
-      "Budi ada, di tempat nomor 1",
-      "Yang kembali ada dua: angka 1, dan bendera hijau tanda berhasil",
-      "Sekarang dia mencari Citra, yang tidak punya peti di sini",
-      "Yang kembali angka 0, dan bendera merah. Bendera itu bilang angka 0-nya tidak ada artinya",
-      "Tanpa melihat benderanya, dia membaca tempat 0. Isinya Ana, bukan Citra",
+      "Seseorang ingin tahu di mana peti Budi, dan menyuruh seekor pelikan mencarinya. Pelikan ini adalah function find",
+      "Pelikan menemukan peti Budi di tempat nomor 1, karena hitungannya mulai dari 0",
+      "Yang kembali ada dua nilai: angka 1, dan bendera hijau yang artinya petinya ketemu",
+      "Sekarang yang dicari peti Citra. Tidak ada peti dengan nama itu",
+      "Yang kembali lagi-lagi dua nilai: angka 0, dan bendera merah. Bendera itu artinya Citra tidak ketemu, jadi angka 0-nya tidak ada artinya",
+      "Bendera merahnya diabaikan, dan tempat 0 tetap dipakai. Padahal itu peti Ana, bukan Citra",
     ],
     actions: [
       "Cari Budi",
-      "Kembali",
+      "Bawa jawabannya",
       "Cari Citra",
-      "Kembali",
+      "Bawa jawabannya",
       "Abaikan benderanya",
     ],
     alt: [

@@ -18,14 +18,15 @@ export const goIntermediate: Pick<
   | "checkpoint-intermediate"
 > = {
   slices: {
-    title: "Jendela di depan jajaran peti",
-    summary: "Kenali kapan dua slice melihat nilai yang sama",
+    title: "Slice yang berbagi nilai",
+    summary:
+      "Ambil sebagian dari slice, dan kenali kapan dua slice menunjukkan nilai yang sama",
     blocks: [
       {
-        title: "Dua bingkai, satu jajaran",
-        body: "Bayangkan peti-peti berjajar di dermaga. Slice tidak menyimpan petinya. Dia bingkai tempat kamu melihat: mulai dari mana, dan berapa yang kelihatan. `crates[1:3]` memasang bingkai kedua di depan jajaran yang sama. Jadi kalau peti yang terlihat di satu bingkai dicat, bingkai lainnya ikut menampilkan warna baru. `slices.Clone` memberimu peti milik sendiri.",
+        title: "Slice menunjukkan sebagian dari array",
+        body: 'Nilai sebuah slice disimpan di array, yaitu deretan tempat di memori. Slice-nya sendiri cuma mencatat mulai dari mana di array itu, dan berapa nilai yang ditunjukkan.\n\n`crates[1:3]` membuat slice baru yang mulai di posisi 1 dan berhenti sebelum posisi 3. Nilainya tidak disalin. Kedua slice menunjukkan array yang sama, jadi kalau nilai di satu slice diubah, slice yang lain ikut berubah. `crates[:2]` mulai dari awal, dan `crates[2:]` lanjut sampai akhir.\n\n`slices.Clone` menyalin nilainya ke array baru. Setelah itu, keduanya tidak berbagi apa-apa lagi.\n\nDi gambar ini, jajaran petinya adalah array, dan tiap bingkai adalah slice. Mengecat peti itu sama dengan `two[0] = "gold"` di kode.',
         code: `crates := []string{"red", "blue", "green", "gray"}
-two := crates[1:3]         // dari slot 1 sampai slot 3, slot 3 tidak ikut
+two := crates[1:3]         // dari posisi 1, berhenti sebelum 3
 fmt.Println(two, len(two)) // [blue green] 2
 
 two[0] = "gold"
@@ -37,75 +38,76 @@ fmt.Println(crates[0])              // red
 fmt.Println(crates[:2], crates[2:]) // [red gold] [green gray]`,
       },
       {
-        title: "Dua yang pertama, lalu sisanya",
+        title: "Bagi antrean jadi dua",
         prompt:
-          "Dua orang boleh masuk. Buat `now` berisi dua orang pertama dari `queue`, dan `later` berisi semua yang di belakangnya",
-        cases: ["orangnya cuma dua"],
+          "Dua orang pertama di `queue` boleh masuk. Buat slice `now` berisi dua orang itu, dan slice `later` berisi semua yang ada di belakang mereka. Antreannya selalu berisi minimal dua orang",
+        cases: ["antreannya cuma dua orang"],
         hints: [
-          "Kamu tidak butuh loop. Keduanya bingkai di jajaran yang sama",
-          "Yang satu mulai dari awal dan berhenti sebelum slot 2. Yang satunya mulai dari mana?",
-          "Kosongkan angka di sisi yang sampai ujung: queue[:2] dan queue[2:]",
+          "Kamu tidak butuh loop. Kedua slice baru itu bagian dari queue",
+          "Bagian yang satu mulai dari awal dan berhenti sebelum posisi 2. Bagian yang lain mulai di posisi berapa?",
+          "Tulis queue[:2] untuk bagian pertama dan queue[2:] untuk yang kedua. Kalau angkanya tidak ditulis, bagiannya sampai ke ujung itu",
         ],
       },
       {
-        title: "Diskon di dalam function",
+        title: "Mengubah slice di dalam function",
         question: "Apa yang dicetak kode ini?",
         options: [
-          "[5 8], karena function mendapat salinan",
+          "[5 8], karena function menerima salinan",
           "[0 8]",
           "Programnya tidak bisa di-build, karena free tidak mengembalikan apa-apa",
         ],
-        why: "Function-nya memang mendapat salinan, tapi cuma salinan bingkainya. Kedua bingkai melihat jajaran yang sama, jadi nilai pertamanya 0 untuk semua",
+        why: "Function-nya memang menerima salinan, tapi cuma salinan slice-nya: mulai dari mana dan sepanjang apa. Salinan itu menunjukkan array yang sama, jadi `prices[0] = 0` mengubah nilainya untuk keduanya. Kalau yang masuk sebuah angka, angkanya yang disalin",
       },
       {
-        title: "Yang paling murah",
+        title: "Kembalikan harga terendah",
         prompt:
-          "Tulis `cheapest`. Dia mengembalikan `n` harga terendah, mulai dari yang paling rendah. `slices.Sort(list)` mengurutkan daftar langsung di tempatnya, sedangkan daftar milik pemanggil `cheapest` harus tetap seperti semula",
-        cases: ["cuma satu yang diminta"],
+          "Tulis function `cheapest`. Function ini menerima daftar harga, `prices`, dan sebuah angka `n`, lalu mengembalikan `n` harga terendah, mulai dari yang paling rendah. Daftarnya berisi minimal `n` harga. `slices.Sort(list)` mengurutkan daftar, tapi daftar itu sendiri yang diubah. Daftar milik pemanggilnya harus tetap seperti semula",
+        cases: ["yang diminta cuma harga terendah"],
         hints: [
-          "Mengurutkan lewat bingkaimu juga mengurutkan yang dilihat pemanggilnya",
-          "Jadi ambil dulu jajaran milik sendiri. Function apa yang melakukannya? Setelah diurutkan, kamu cuma butuh n yang pertama",
-          "own := slices.Clone(prices), lalu slices.Sort(own), lalu return own[:n]",
+          "Function-mu dan pemanggilnya menunjukkan array yang sama. Jadi kalau itu kamu urutkan, daftar milik pemanggil ikut terurut",
+          "Buat dulu salinan dengan array-nya sendiri. Function mana dari langkah bacaan yang melakukannya? Setelah salinannya diurutkan, kamu butuh n nilai pertamanya",
+          "Tulis own := slices.Clone(prices), lalu slices.Sort(own), lalu return own[:n]",
         ],
       },
       {
-        title: "Gandakan semua harga",
+        title: "Loop mana yang mengubah slice",
         prompt:
-          "Dua loop mencoba menggandakan tiap harga. Isi nilainya dan cari tahu loop mana yang mengubah `prices`",
+          "Dua loop mencoba mengalikan tiap harga dengan dua. Jalankan baris demi baris dan isi nilainya, supaya kelihatan loop mana yang mengubah `prices`",
         asks: [
-          "`p` adalah salinan harga pertama, 5. Baris ini menggandakan salinannya",
-          "`p` lagi-lagi salinan, sekarang dari harga kedua. Menggandakan `p` tidak mengubah slice-nya",
-          "`prices[i]` adalah tempat di slice itu sendiri, bukan salinan. Di sini `i` bernilai 0, dan loop pertama tidak pernah mengubah harga ini",
-          "Sekarang `i` bernilai 1, jadi yang digandakan harga kedua di slice. Loop pertama cuma menggandakan salinannya, jadi baru sekarang harga ini berubah",
+          "Di setiap putaran, `p` berisi salinan dari satu harga. Di putaran pertama itu 5, dan baris ini mengalikan salinannya dengan dua",
+          "`p` lagi-lagi salinan, kali ini dari harga kedua. Baris ini memberi `p` nilai baru, dan slice-nya tetap seperti semula",
+          "`prices[i]` adalah tempat di slice itu sendiri, bukan salinan. Di sini `i` berisi 0. Loop pertama tidak pernah mengubah harga ini, jadi baru sekarang nilainya dikalikan dua",
+          "Sekarang `i` berisi 1, jadi yang dikalikan dua adalah harga kedua di slice. Loop pertama cuma mengubah salinannya, jadi baru sekarang harga ini berubah",
         ],
       },
     ],
   },
   append: {
-    title: "Saat dermaganya penuh",
-    summary: "Pahami apa yang dikembalikan append, lalu simpan",
+    title: "Menambah isi slice dengan append",
+    summary:
+      "Pahami apa yang dikembalikan append, dan kapan slice lain ikut berubah",
     blocks: [
       {
-        title: "Masih ada tempat atau tidak",
-        body: "`append` menambahkan di ujung dan memberimu bingkai baru. Masih ada tempat di belakang petimu? Petinya langsung ditaruh di situ. Dermaganya penuh? Go membangun yang lebih panjang dan menyalin semuanya ke sana, sementara bingkai lamamu tetap melihat dermaga lama. `cap(list)` bilang berapa yang muat sebelum itu. Jangan bergantung padanya, dan selalu simpan yang dikembalikan.",
-        code: `list := []int{1, 2, 3}  // penuh
-more := append(list, 4) // jadi yang ini di dermaga baru
+        title: "append bisa butuh array yang lebih panjang",
+        body: "`append(list, 4)` mengembalikan slice dengan 4 ditambahkan di ujungnya. Yang dilakukannya bergantung pada tempat di array. Berapa nilai yang muat disebut kapasitas, dan `cap(list)` memberi tahu angkanya.\n\nKalau masih ada tempat setelah nilai terakhir, `append` menulis yang baru di situ, di array yang sama. Kalau array-nya penuh, Go membuat yang lebih panjang dan menyalin semuanya ke sana. Slice yang lama tetap menunjukkan array lama, jadi `more[0] = 99` tidak mengubah `list`.\n\nDi kedua kasus itu, simpan yang dikembalikan: `list = append(list, 4)`. Kamu juga bisa mulai dari slice kosong, misalnya `var empty []int`.\n\nDi gambar ini, dermaganya adalah array, dan bingkainya adalah slice.",
+        code: `list := []int{1, 2, 3}  // array-nya penuh
+more := append(list, 4) // jadi yang ini dapat array baru
 more[0] = 99
 fmt.Println(list, more) // [1 2 3] [99 2 3 4]
 
-var empty []int // belum ada peti dan dermaga, dan itu tidak apa-apa
+var empty []int // kosong, belum punya array
 empty = append(empty, 7, 8)
 fmt.Println(empty, len(empty)) // [7 8] 2`,
       },
       {
-        title: "Cuma yang dewasa",
+        title: "Ambil yang dewasa saja",
         prompt:
-          "Tulis `adults`. Dia menerima daftar umur dan mengembalikan daftar baru berisi yang 18 tahun ke atas, dengan urutan yang sama. Daftar milik pemanggilnya tetap seperti semula",
-        cases: ["ini pesta anak-anak"],
+          "Tulis function `adults`. Function ini menerima daftar umur dan mengembalikan daftar baru yang isinya cuma umur 18 ke atas, dengan urutan yang sama. Daftar milik pemanggilnya harus tetap seperti semula",
+        cases: ["tidak ada yang berumur 18, atau daftarnya kosong"],
         hints: [
-          "Mulai dari kosong, lalu tambahkan yang boleh masuk",
-          "var out []int awal yang bagus. Lalu append tidak mengubah out sendiri, jadi jawabannya ditaruh di mana?",
-          "Telusuri ages dengan range. Kalau age >= 18, out = append(out, age). Return out setelah loop",
+          "Mulai dari daftar kosong, lalu tambahkan sebuah umur kalau 18 atau lebih",
+          "var out []int memberimu daftar kosong. append mengembalikan daftar yang lebih panjang dan tidak mengubah out sendiri, jadi hasilnya harus diapakan?",
+          "Telusuri ages dengan range. Kalau age >= 18, tulis out = append(out, age). Setelah loop, return out",
         ],
       },
       {
@@ -114,44 +116,44 @@ fmt.Println(empty, len(empty)) // [7 8] 2`,
           "`first` adalah bagian awal `row`. Isi nilainya untuk melihat kapan `append` ikut mengubah `row`",
         asks: [
           "`first` menunjukkan dua tempat pertama di `row`, dan di belakangnya masih ada ruang. Jadi `append` menulis nilai baru di tempat berikutnya, dan tempat itu milik `row` juga",
-          "`first` dan `row` melihat tempat yang sama di memori. Perubahan lewat yang satu juga terlihat di yang lain",
-          "`row` sudah penuh waktu baris 5 jalan, jadi `append` menyalin semuanya ke tempat baru untuk `long`. Baris ini cuma mengubah salinan itu",
+          "`first` dan `row` menunjukkan array yang sama. Perubahan lewat yang satu juga terlihat di yang lain",
+          "`row` sudah penuh waktu baris 5 jalan, jadi `append` menyalin semuanya ke array baru untuk `long`. Baris ini cuma mengubah salinan itu",
         ],
       },
       {
-        title: "Menambah tanpa jejak",
+        title: "Append tanpa mengubah slice lain",
         prompt:
-          "Taruh `extra` di ujung `first`, dan biarkan `row` seperti semula",
-        cases: ["first cuma berisi satu"],
+          "`first` adalah bagian dari `row`. Tambahkan `extra` di ujung `first`, tapi `row` harus tetap seperti semula",
+        cases: ["first cuma berisi satu nilai"],
         hints: [
-          "Tempat di belakang first itu milik row. Jadi first harus pindah dulu sebelum ada yang ditambahkan",
-          "Pelajaran sebelum ini punya function yang memberi slice nilai miliknya sendiri",
-          "Clone first, append extra ke hasilnya, lalu simpan lagi di first, semuanya dalam satu baris",
+          "Tempat tepat setelah first juga milik row. Jadi first butuh array sendiri dulu sebelum kamu menambahkan sesuatu",
+          "Di pelajaran tentang slice yang berbagi nilai, ada function yang menyalin nilainya ke array baru",
+          "Append extra ke slices.Clone(first), lalu simpan hasilnya di first lagi",
         ],
       },
       {
-        title: "Satu nama dicoret",
+        title: "Hapus satu nama dari daftar",
         prompt:
-          "Tulis `without`. Dia mengembalikan daftar tanpa slot `at`, dan daftar milik pemanggilnya tetap seperti semula. `append(a, b...)` menambahkan semua isi `b`",
+          "Tulis function `without`. Function ini menerima daftar nama dan sebuah posisi `at`, lalu mengembalikan daftar tanpa nama di posisi itu. Daftar milik pemanggilnya harus tetap seperti semula. `append(a, b...)` menambahkan semua nilai `b` ke `a`",
         cases: [
-          "yang dicoret yang pertama atau yang terakhir",
-          "ada dua orang bernama sama",
+          "yang dihapus nama pertama atau terakhir",
+          "ada dua orang yang namanya sama",
         ],
         hints: [
-          "Yang tersisa adalah semua yang di depan slot itu, dan semua yang di belakangnya",
-          "Itulah list[:at] dan list[at+1:]. Tapi kalau kamu append ke yang pertama, daftar milik pemanggil ikut tertimpa",
-          "Clone list[:at], lalu return append(hasilnya, list[at+1:]...) dengan tiga titik di ujungnya",
+          "Hasilnya terdiri dari dua bagian: nama-nama sebelum posisi itu, dan nama-nama setelahnya",
+          "Kedua bagian itu list[:at] dan list[at+1:]. Tapi kalau kamu append ke list[:at], kamu menulis di array milik pemanggil. Jadi apa yang harus dilakukan dulu?",
+          "Simpan slices.Clone(list[:at]) di out. Lalu return append(out, list[at+1:]...), dengan tiga titik di ujungnya",
         ],
       },
     ],
   },
   maps: {
-    title: "Cari lewat namanya",
-    summary: "Hitung dan temukan sesuatu dengan map",
+    title: "Map",
+    summary: "Menyimpan nilai dengan key, dan memakainya untuk menghitung",
     blocks: [
       {
-        title: "Nol bukan berarti tidak ada",
-        body: "Map menemukan nilai lewat key-nya. Kalau key-nya tidak ada, kamu mendapat nilai nol dari type itu, bukan error. Jadi ambil dua hasil: yang kedua bilang apakah key itu ada. Map tidak punya urutan: telusuri dua kali, dan urutannya bisa berbeda. Dan `b := a` cuma memberi nama kedua untuk map yang sama.",
+        title: "Map menyimpan nilai dengan key",
+        body: 'Map menyimpan setiap nilai dengan sebuah key. Di `map[string]int`, key-nya teks dan nilainya bilangan bulat. `make` membuat map kosong, dan `delete` menghapus sebuah key. Di JavaScript, kamu akan memakai object atau `Map`.\n\nKalau key yang kamu minta tidak ada, itu bukan error. Kamu dapat zero value dari type-nya, jadi 0 untuk `int`. Di kode ini `milk` juga 0, karena sudah habis. Untuk membedakannya, ambil dua hasil: `left, ok := stock["milk"]`. `ok` berisi true kalau key-nya ada.\n\nNilai 0 untuk key yang tidak ada juga praktis: `counts["a"]++` langsung bisa dipakai.\n\nMap tidak punya urutan yang tetap. Dan setelah `b := a`, kedua nama itu menunjuk map yang sama, jadi tidak ada yang disalin.',
         code: `stock := map[string]int{"tea": 4, "milk": 0}
 stock["sugar"] = 9
 fmt.Println(stock["cocoa"]) // 0, padahal di sini tidak ada yang jual cocoa
@@ -167,68 +169,68 @@ var none map[string]int        // belum dibuat, jadi cuma bisa dibaca
 fmt.Println(none["a"])         // 0`,
       },
       {
-        title: "Hitung suaranya",
+        title: "Hitung suara untuk tiap minuman",
         prompt:
-          "Buat map `counts`, berisi berapa suara yang didapat tiap minuman",
-        cases: ["tidak ada yang memilih"],
+          "Setiap item di `votes` adalah satu suara untuk sebuah minuman. Buat map `counts`, dengan nama minuman sebagai key dan jumlah suaranya sebagai nilai",
+        cases: ["tidak ada yang memberi suara"],
         hints: [
-          "Tiap suara menaikkan satu angka, dan nama minumannya menentukan angka yang mana",
-          "Minuman yang belum pernah muncul memberi 0, jadi tidak perlu dicek dulu. Tapi map-nya sendiri harus dibuat lebih dulu",
-          "counts := make(map[string]int), lalu telusuri votes dengan range dan tulis counts[v]++",
+          "Telusuri suaranya satu per satu. Setiap suara menambah 1 ke angka satu minuman",
+          "Minuman yang belum ada di map dihitung 0, jadi itu tidak perlu dicek. Tapi map-nya harus ada dulu sebelum kamu bisa menulis ke dalamnya",
+          "Buat map-nya dengan counts := make(map[string]int). Lalu telusuri votes dengan range, dan tulis counts[v]++",
         ],
       },
       {
-        title: "Air putih gratis",
+        title: "Gratis, atau tidak ada di menu",
         prompt:
-          "Cetak harga `item`, atau `not on the menu`. Air putih ada di menu, dan harganya 0",
+          "`menu` berisi harga tiap minuman. Cetak harga `item`, atau `not on the menu` kalau tidak ada di sana. Air putih (`water`) ada di menu, dan harganya 0",
         cases: ["ada yang minta cola", "ada yang minta teh"],
         hints: [
-          "Cola dan air putih sama-sama memberi 0, jadi harganya saja tidak bisa membedakan",
-          "Ambil dua hasil dari map-nya. Yang kedua ya atau tidak",
-          'price, ok := menu[item]. Kalau !ok, cetak "not on the menu", kalau tidak cetak price',
+          "Untuk cola dan air putih, menu[item] hasilnya 0. Jadi harganya saja belum memberi tahu apakah minuman itu ada di menu",
+          "Dari sebuah map kamu bisa mengambil dua hasil. Apa yang diberitahukan hasil kedua?",
+          'Tulis price, ok := menu[item]. Kalau ok berisi false, cetak "not on the menu". Kalau tidak, cetak price',
         ],
       },
       {
-        title: "Loop yang sama sepuluh kali",
+        title: "Urutan di sebuah map",
         question:
-          "Kamu menjalankan program ini sepuluh kali. Namanya keluar dengan urutan apa?",
+          "Kamu menjalankan program ini sepuluh kali. Namanya dicetak dengan urutan apa?",
         options: [
           "Selalu Citra, Ana, Budi",
           "Tidak selalu sama",
           "Selalu Ana, Budi, Citra",
         ],
-        why: "Go sengaja mulai dari tempat acak, supaya tidak ada yang bergantung pada urutan yang tidak dijanjikan. Mencetak seluruh map sekaligus memang mengurutkan key-nya, dan itu sering mengecoh",
+        why: "Loop pada map mulai dari tempat yang acak. Go sengaja melakukannya, supaya tidak ada kode yang bergantung pada urutan tertentu. Jangan terkecoh `fmt.Println(ages)`: kalau seluruh map dicetak sekaligus, Go memang mengurutkan key-nya",
       },
       {
-        title: "Urutan yang bisa diandalkan",
+        title: "Cetak map yang terurut menurut nama",
         prompt:
-          "Cetak tiap nama dengan umurnya, diurutkan menurut nama. `slices.Sorted(maps.Keys(m))` memberi key sebuah map sebagai daftar yang sudah terurut",
-        cases: ["orangnya lain lagi"],
+          "Cetak tiap nama di `ages` dengan umurnya, satu per baris, terurut menurut nama. `slices.Sorted(maps.Keys(m))` mengembalikan key dari map `m` sebagai daftar yang sudah terurut",
+        cases: ["ada empat orang lain"],
         hints: [
-          "Telusuri sesuatu yang memang punya urutan, dan cari sisanya sambil jalan",
-          "Key yang terurut itu daftar, jadi range memberi posisi dan nama. Mana yang kamu butuhkan?",
-          "for _, name := range slices.Sorted(maps.Keys(ages)), lalu cetak name dan ages[name] di dalamnya",
+          "Map-nya tidak punya urutan, tapi daftar key yang sudah diurutkan punya. Jadi telusuri daftar itu",
+          "Daftar itu cuma berisi nama. Bagaimana mengambil umur untuk sebuah nama dari map?",
+          "Loop dengan for _, name := range slices.Sorted(maps.Keys(ages)), lalu cetak name dan ages[name]",
         ],
       },
       {
-        title: "Belum pernah dibuat",
-        question: "Apa yang terjadi?",
+        title: "Map yang cuma dibuat dengan var",
+        question: "Apa yang terjadi kalau kode ini dijalankan?",
         options: [
           "false, lalu true",
           "Programnya tidak bisa di-build",
           "false, lalu programnya berhenti",
         ],
-        why: "Map ini nil: dia belum pernah dibuat. Membacanya memberi nol, tapi tidak ada tempat untuk menulis, jadi programnya berhenti. Go menyebutnya panic. Slice nil berbeda, karena append membangun dermaga baru saat dibutuhkan",
+        why: "`var seen map[string]bool` belum membuat map, jadi `seen` berisi nil. Membaca dari map nil memberi zero value, di sini false. Menulis ke dalamnya menghentikan program, dan di Go itu disebut panic. Buat map-nya dulu dengan `make`. Slice nil berbeda, karena `append` membuat array kalau dibutuhkan",
       },
     ],
   },
   letters: {
-    title: "Huruf dan byte",
-    summary: "Hitung dan potong teks tanpa merusak huruf",
+    title: "Huruf, byte, dan rune",
+    summary: "Hitung dan potong teks tanpa merusak hurufnya",
     blocks: [
       {
-        title: "Huruf é butuh dua",
-        body: "String di Go adalah deretan byte, dan `len` menghitung byte itu. Huruf `a` satu byte, `é` dua, dan emoji tiga atau lebih. `range` pada string memberi rune, masing-masing dengan posisi byte pertamanya. Satu rune adalah satu huruf utuh, walaupun ada emoji dan aksen yang terdiri dari beberapa. Untuk mengambil atau memotong huruf, ubah dulu jadi `[]rune`, lalu kembalikan dengan `string`.",
+        title: "Satu huruf bisa butuh beberapa byte",
+        body: 'Go menyimpan string sebagai byte. Satu byte adalah angka dari 0 sampai 255. Huruf `a` cukup satu byte, tapi `é` butuh dua, dan emoji butuh tiga atau lebih. `len` menghitung byte, jadi `len("café")` hasilnya 5.\n\nSatu karakter utuh disebut rune. Kalau `range` dipakai pada string, setiap putaran memberimu satu rune dan posisi byte pertamanya. Di `né!`, `é` mulai di posisi 1 dan butuh dua byte, jadi `!` ada di posisi 3. `string(r)` mengubah rune jadi teks.\n\nKalau mau menghitung, mengambil, atau memotong huruf, ubah dulu string-nya jadi `[]rune`. Dengan begitu tiap posisi berisi satu rune, jadi `letters[3]` itu `é`. Hati-hati: ada emoji dan huruf beraksen yang terdiri dari beberapa rune.',
         code: `word := "café"
 fmt.Println(len(word)) // 5
 
@@ -240,42 +242,42 @@ letters := []rune(word)
 fmt.Println(string(letters[3])) // é`,
       },
       {
-        title: "Tiga yang pertama",
+        title: "Memotong nama setelah 3",
         question: "Apa yang dicetak kode ini?",
-        options: ["Zoë utuh", "Zo dan satu huruf rusak", "Zo"],
-        why: "name[:3] memotong setelah tiga byte, padahal ë itu byte ke-3 dan ke-4 sekaligus. Setengah huruf muncul sebagai tanda tanya atau kotak kosong",
+        options: ["Zoë, seluruh namanya", "Zo dan satu huruf rusak", "Zo"],
+        why: "`name[:3]` memotong setelah 3 byte. Z dan o masing-masing satu byte, sedangkan ë dua byte, jadi potongannya tepat di tengah huruf ë. Setengah huruf bukan karakter yang sah, dan muncul sebagai tanda tanya atau kotak kosong",
       },
       {
-        title: "Huruf di tanda nama",
+        title: "Huruf pertama sebuah nama",
         prompt:
-          "Tulis `initial`. Dia mengembalikan huruf pertama sebuah nama, juga kalau hurufnya `É`. Untuk nama kosong, dia mengembalikan teks kosong",
+          "Tulis function `initial`. Function ini menerima sebuah nama dan mengembalikan huruf pertamanya sebagai teks, juga kalau huruf itu butuh lebih dari satu byte, seperti `É`. Untuk nama kosong, yang dikembalikan teks kosong",
         cases: ["namanya kosong"],
         hints: [
-          "name[0] itu satu byte, sedangkan É butuh dua. Jadi mintalah huruf, bukan byte",
-          "[]rune(name) adalah daftar huruf. Bagaimana kalau isinya kosong?",
-          'letters := []rune(name). Kalau len(letters) == 0, return "". Kalau tidak, return string(letters[0])',
+          "name[0] memberimu satu byte, padahal É butuh dua. Jadi yang kamu butuhkan rune pertamanya",
+          "[]rune(name) memberimu daftar hurufnya. Kalau namanya kosong, daftarnya juga kosong, dan tidak ada huruf pertama yang bisa diambil",
+          'Tulis letters := []rune(name). Kalau len(letters) itu 0, return "". Kalau tidak, return string(letters[0])',
         ],
       },
       {
-        title: "Judul yang kepanjangan",
+        title: "Pendekkan judul yang panjang",
         prompt:
-          "Tulis `shorten`. Judul yang lebih dari `most` huruf dipotong setelah huruf ke-`most`, lalu diberi `...` di belakangnya. Yang lain tetap seperti semula",
-        cases: ["judulnya pas"],
+          "Tulis function `shorten`. Function ini menerima `title` dan sebuah angka `most`. Kalau judulnya lebih dari `most` huruf, yang dikembalikan `most` huruf pertama dengan `...` di belakangnya. Kalau tidak, judulnya dikembalikan apa adanya. Huruf seperti è dan û dihitung satu",
+        cases: ["jumlah huruf judulnya tepat sama dengan batasnya"],
         hints: [
-          "Menghitung dan memotongnya sama-sama harus per huruf",
-          "Setelah jadi []rune, len menghitung huruf dan [:most] memotong di antara dua huruf",
-          'letters := []rune(title). Kalau len(letters) <= most, return title. Kalau tidak, return string(letters[:most]) + "..."',
+          "len(title) menghitung byte, dan title[:most] memotong di antara byte. Dua-duanya harus bekerja dengan huruf",
+          "Ubah dulu judulnya jadi []rune. Setelah itu len menghitung huruf, dan [:most] mengambil huruf yang utuh",
+          'Tulis letters := []rune(title). Kalau len(letters) <= most, return title. Kalau tidak, return string(letters[:most]) + "..."',
         ],
       },
     ],
   },
   structs: {
-    title: "Yang memang satu paket",
-    summary: "Gambarkan sebuah buku dengan struct",
+    title: "Struct",
+    summary: "Membuat type dengan field, untuk data yang satu paket",
     blocks: [
       {
-        title: "Peti dengan tempat berlabel",
-        body: "Judul, jumlah halaman, dan sudah dibaca atau belum itu satu paket. `struct` adalah peti dengan tempat berlabel untuk masing-masing. Kamu sebutkan sekali apa isinya, lalu isi sebanyak yang kamu mau. Yang tidak kamu isi mendapat nilai nol. Struct itu nilai, seperti angka: `b := a` mengemas peti kedua. Cuma slice atau map di dalamnya yang tetap dipakai bersama.",
+        title: "Struct menyatukan beberapa field",
+        body: 'Struct adalah nilai yang punya beberapa field, seperti object di JavaScript. Di Go, bentuknya kamu tulis dulu: `type Book struct` membuat type baru, dan tiap field punya nama dan type.\n\n`Book{Title: "Dune", Pages: 412}` membuat sebuah buku. Field yang tidak ditulis mendapat zero value, jadi `Read` berisi `false`. Dengan titik kamu membaca atau mengubah field, misalnya `dune.Pages = 420`. Di `Printf`, `%+v` mencetak struct lengkap dengan nama field-nya.\n\nStruct disalin seperti angka. Setelah `b := a`, `b` punya field sendiri. Cuma kalau ada field berupa slice atau map, kedua salinan tetap berbagi isinya.\n\nDi baris-baris terakhir, `[]Book` adalah daftar buku. Nama field-nya juga boleh tidak ditulis di situ.',
         code: `type Book struct {
 	Title string
 	Pages int
@@ -288,142 +290,143 @@ func main() {
 	fmt.Println(dune.Title, dune.Read) // Dune false
 	fmt.Printf("%+v\\n", dune)          // {Title:Dune Pages:420 Read:false}
 
-	// Tanpa label, urutannya mengikuti type-nya.
+	// Tanpa nama, nilainya mengikuti urutan field-nya.
 	shelf := []Book{dune, {"Emma", 474, true}}
 	fmt.Println(shelf[1].Title) // Emma
 }`,
       },
       {
-        title: "Sebuah lagu",
+        title: "Buat type untuk lagu",
         prompt:
-          "Tulis type `Song`, dengan tiga tempat yang dipakai `main`. Detiknya bilangan bulat",
-        cases: ["penyanyinya tidak diketahui"],
+          "Tulis type `Song`. Isinya tiga field yang dipakai `main`, masing-masing dengan type yang cocok. `Seconds` adalah bilangan bulat",
+        cases: ["yang diisi cuma judulnya"],
         hints: [
-          "main memberi tahu nama tempat-tempatnya. Kamu yang menentukan type masing-masing",
-          "Awalnya kata type, namanya, lalu kata struct. Tiap tempat punya baris sendiri, tanpa koma",
-          "type Song struct { }, dengan Title string, Artist string, dan Seconds int di tiga baris di dalamnya",
+          "Nama field-nya ada di main. Lihat apa yang diisikan ke masing-masing untuk memilih type-nya",
+          "Baris pertamanya berisi kata type, namanya, kata struct, dan {. Tiap field ditulis di barisnya sendiri, tanpa koma",
+          "Di dalam kurung kurawal type Song struct, tulis Title string, Artist string, dan Seconds int, masing-masing di barisnya sendiri",
         ],
       },
       {
-        title: "Nama kedua",
+        title: "Mengisi variabel lain dengan struct",
         question: "Apa yang dicetak kode ini?",
         options: ["Emma", "Programnya tidak bisa di-build", "Dune"],
-        why: "b := a menyalin seluruh struct, jadi b punya judul sendiri. Object di JavaScript akan jadi benda yang sama dengan dua nama",
+        why: "`b := a` menyalin seluruh struct, jadi `b` punya judul sendiri. Mengubahnya tidak mengubah `a`. Di JavaScript, `a` dan `b` akan menunjuk object yang sama, dan yang tercetak Emma",
       },
       {
-        title: "Lagu terpanjang",
+        title: "Cari lagu terpanjang",
         prompt:
-          "Tulis `longest`. Dia menerima daftar lagu dan mengembalikan yang paling panjang. Untuk daftar kosong, dia mengembalikan `Song` kosong",
-        cases: ["daftarnya kosong", "yang pertama paling panjang"],
+          "Tulis function `longest`. Function ini menerima daftar lagu dan mengembalikan lagu dengan `Seconds` terbanyak. Untuk daftar kosong, yang dikembalikan `Song` yang isinya cuma zero value",
+        cases: ["daftarnya kosong", "lagu pertama yang paling panjang"],
         hints: [
-          "Ingat yang terbaik sejauh ini, dan bandingkan tiap lagu dengannya",
-          "var best Song mulai dari 0 detik, jadi lagu apa pun mengalahkannya. Dan daftar kosong langsung mengembalikan yang itu",
-          "Telusuri songs dengan range. Kalau s.Seconds > best.Seconds, best = s. Return best setelah loop",
+          "Telusuri lagunya, dan simpan lagu terpanjang sejauh ini di sebuah variabel",
+          "var best Song membuat lagu dengan 0 detik, jadi setiap lagu sungguhan lebih panjang. Lalu apa yang dikembalikan kalau daftarnya kosong?",
+          "Telusuri songs dengan range. Kalau s.Seconds > best.Seconds, isi best dengan s. Setelah loop, return best",
         ],
       },
       {
-        title: "Yang tipis sudah selesai",
+        title: "Ubah struct di dalam slice",
         prompt:
-          "Tandai semua buku yang halamannya kurang dari 100 sebagai sudah dibaca, langsung di `books`",
-        cases: ["ada buku yang halamannya tepat 100"],
+          "Isi `Read` dengan `true` untuk setiap buku di `books` yang halamannya kurang dari 100. Baris terakhir mencetak `books`, jadi yang berubah harus slice itu",
+        cases: ["satu buku halamannya tepat 100"],
         hints: [
-          "Dengan for _, b := range books, b itu salinan. Apa yang terjadi pada tanda yang kamu taruh di salinan?",
-          "Telusuri slotnya, seperti waktu harganya harus dikali dua",
-          "for i := range books. Kalau books[i].Pages < 100, isi books[i].Read = true",
+          "Di for _, b := range books, b adalah salinan sebuah buku. Mengubah salinannya tidak mengubah slice-nya",
+          "Masalahnya sama seperti waktu harga di sebuah slice dikalikan dua. Di sana loop kedua memakai posisinya",
+          "Loop dengan for i := range books. Kalau books[i].Pages di bawah 100, isi books[i].Read dengan true",
         ],
       },
       {
-        title: "Perahu dari dalam map",
+        title: "Mengubah struct dari dalam map",
         question: "Apa yang dicetak kode ini?",
         options: ["100", "5", "0"],
-        why: 'Map memberimu salinan. Menulis fleet["Luna"].Fuel = 100 juga tidak bisa di-build, dan Go bilang: cannot assign to struct field fleet["Luna"].Fuel in map. Ubah salinannya lalu masukkan lagi: fleet["Luna"] = b',
+        why: '`fleet["Luna"]` memberimu salinan, jadi `b.Fuel = 100` cuma mengubah salinan itu. Menulis `fleet["Luna"].Fuel = 100` juga tidak bisa. Programnya gagal di-build, dan Go bilang: cannot assign to struct field fleet["Luna"].Fuel in map. Jadi ubah salinannya, lalu masukkan lagi ke map: `fleet["Luna"] = b`',
       },
       {
-        title: "Berkurang satu di rak",
+        title: "Jual barang dari stok",
         prompt:
-          "Tulis `sell`. Dia mengurangi `Left` barang dengan nama itu sebanyak satu, langsung di `stock`, dan mengembalikan `true`. Kalau barangnya tidak ada, atau sudah habis, dia tidak mengubah apa-apa dan mengembalikan `false`",
-        cases: ["sisanya masih banyak"],
+          "Tulis function `sell`. Function ini menerima map `stock` dan nama sebuah barang. `Left` adalah sisa barang itu. Kalau masih ada minimal satu, `Left` di map dikurangi 1 dan yang dikembalikan `true`. Kalau sudah habis, atau barangnya tidak ada di map, tidak ada yang diubah dan yang dikembalikan `false`",
+        cases: ["sisanya masih beberapa"],
         hints: [
-          "Lihat dulu apakah barangnya bisa dijual. Barang yang tidak ada juga sisanya 0",
-          "Yang kamu ambil dari map itu salinan. Jadi yang sudah diubah harus ke mana?",
-          "item := stock[name]. Kalau item.Left == 0, return false. Lalu kurangi item.Left satu, tulis stock[name] = item, dan return true",
+          "Cari tahu dulu apakah barangnya bisa dijual. Apa yang diberikan map untuk barang yang tidak ada, dan berapa Left-nya?",
+          "Yang kamu ambil dari map itu salinan. Setelah diubah, bagaimana supaya perubahannya masuk ke map?",
+          "Tulis item := stock[name]. Kalau item.Left itu 0, return false. Lalu kurangi item.Left dengan 1, tulis stock[name] = item, dan return true",
         ],
       },
     ],
   },
   pointers: {
-    title: "Tempat aslinya",
-    summary: "Biarkan function mengubah struct-mu",
+    title: "Pointer",
+    summary: "Biarkan function mengubah nilai aslinya, bukan salinannya",
     blocks: [
       {
-        title: "Kirim talinya, bukan perahunya",
-        body: "Function mendapat salinan struct-mu, jadi nama atau angka baru di dalamnya hilang setelah itu. Ingin punyamu yang berubah? Kirim tali yang terikat ke perahunya. `&boat` adalah tali itu, sebuah pointer, dan type-nya `*Boat`. Ikuti dengan titik, dan kamu sampai di perahu yang asli. Tali yang tidak terikat ke apa-apa disebut `nil`, dan mengikuti yang itu membuat programnya berhenti.",
+        title: "Pointer menunjuk ke nilai yang asli",
+        body: "Kalau kamu memberikan struct ke sebuah function, yang diterimanya salinan. Perubahannya hilang setelah function itu selesai. Supaya struct-mu bisa diubah, berikan pointer. Pointer adalah nilai yang memberi tahu di mana nilai lain berada di memori.\n\n`&boat` membuat pointer ke `boat`. Type pointer itu `*Boat`. Di dalam `fill`, `b.Fuel = 100` mengikuti pointer-nya dan mengubah perahu yang asli. Pointer yang tidak menunjuk ke apa-apa isinya `nil`. Meminta field dari pointer nil menghentikan program dengan panic.\n\nDi gambar ini, `fill(boat)` awalnya mendapat salinan perahunya. Lalu `fill(&boat)` mendapat tali yang terikat ke perahu asli, dan tali itulah pointer-nya. Di kode, `same` juga menunjuk ke `boat`.",
       },
       {
-        title: "Nama baru di lambungnya",
+        title: "Ganti nama sebuah perahu",
         prompt:
-          "Tulis `rename`, yang memberi perahu nama baru. `main` harus ikut melihatnya",
-        cases: ["perahunya diambil dari daftar"],
+          "Tulis function `rename`. Function ini menerima pointer ke sebuah perahu dan nama baru, lalu memberi perahu itu nama tersebut. Tidak ada yang dikembalikan. Setelah itu `main` mencetak perahunya, jadi yang berubah harus perahu yang asli",
+        cases: ["perahunya ada di sebuah slice"],
         hints: [
-          "Lihat pemanggilannya: apa yang diserahkan oleh &?",
-          "Type sebuah pointer ke Boat diawali bintang. Dengan titik kamu sampai di perahu yang asli",
-          "func rename(b *Boat, name string), dan di dalamnya b.Name = name",
+          "Lihat cara main memanggil rename. Apa yang dibuat tanda & di depan boat?",
+          "Type untuk pointer ke Boat ditulis dengan * di depan Boat. Setelah itu kamu memakai titik, sama seperti perahunya sendiri",
+          "Baris pertamanya func rename(b *Boat, name string). Di dalamnya, isi b.Name dengan name",
         ],
       },
       {
-        title: "Perahu yang asli",
+        title: "Kembalikan pointer ke isi daftar",
         prompt:
-          "Tulis `find`. Dia mengembalikan pointer ke perahu dengan nama itu di dalam daftar, supaya yang menerimanya bisa mengubah yang asli. Kalau tidak ada, dia mengembalikan `nil`",
-        cases: ["perahunya yang pertama"],
+          "Tulis function `find`. Function ini menerima daftar perahu dan sebuah nama, lalu mengembalikan pointer ke perahu dengan nama itu di dalam daftar. Dengan pointer itu, pemanggilnya bisa mengubah perahu yang asli. Kalau tidak ada perahu dengan nama itu, yang dikembalikan `nil`",
+        cases: ["perahunya yang pertama, atau daftarnya kosong"],
         hints: [
-          "Talinya harus terikat ke perahu di dalam daftar, bukan ke salinannya",
-          "Di for _, b := range boats, b itu salinan, jadi &b menuju salinan itu. Telusuri slotnya saja",
-          "for i := range boats. Kalau boats[i].Name == name, return &boats[i]. Setelah loop, return nil",
+          "Pointer-nya harus menunjuk ke perahu di dalam daftar. Pointer ke salinan perahu itu tidak berguna buat pemanggilnya",
+          "Di for _, b := range boats, b itu salinan, jadi &b menunjuk ke salinannya. Lewat posisinya, kamu bisa sampai ke perahu di dalam daftar",
+          "Loop dengan for i := range boats. Kalau boats[i].Name sama dengan namanya, return &boats[i]. Setelah loop, return nil",
         ],
       },
       {
-        title: "Talinya dan dermaga baru",
+        title: "Pointer, lalu append",
         question: "Apa yang dicetak kode ini?",
         options: ["5", "100", "7"],
-        why: "Dermaganya penuh, jadi append membangun yang lebih panjang dan menyalin perahunya ke sana. Talinya masih terikat ke perahu di dermaga lama. Jadi pakai pointer ke isi slice saat itu juga, jangan disimpan, dan minta lagi setelah append",
+        why: "Array milik `boats` sudah penuh, jadi `append` membuat yang lebih panjang dan menyalin perahunya ke sana. `first` masih menunjuk ke perahu di array lama, jadi `first.Fuel = 100` tidak mengubah `boats`. Jangan simpan pointer ke isi slice kalau kamu masih mau append. Ambil yang baru setelah itu",
       },
       {
-        title: "Salinan atau tali",
-        question: "Apa yang sebaiknya diterima function-nya?",
+        title: "Salinan atau pointer",
+        question:
+          "Ini semua tugas sebuah function yang menerima struct. Apa yang sebaiknya kamu berikan?",
         groups: ["Salinan", "Pointer"],
         items: [
           {
             text: "Mencetak struk untuk sebuah pesanan",
-            why: "Dia cuma membaca, dan pesanannya sama saja setelah itu",
+            why: "Function-nya cuma membaca pesanannya. Tidak ada yang perlu berubah",
           },
           {
-            text: "Mengambil satu tiket dari sisa yang ada di loket",
-            why: "Untuk pembeli berikutnya, tiketnya harus sudah berkurang satu",
+            text: "Mengurangi sisa tiket di sebuah loket dengan satu",
+            why: "Untuk pembeli berikutnya angkanya harus sudah berkurang, jadi yang diubah nilai aslinya",
           },
           {
             text: "Menentukan mana dari dua tanggal yang lebih awal",
-            why: "Dua nilai kecil masuk, dan yang keluar ya atau tidak",
+            why: "Function-nya cuma membaca dua nilai kecil dan mengembalikan jawabannya",
           },
           {
             text: "Mengisi pengaturan yang dipakai seluruh program",
-            why: "Yang diisi di sini akan dibaca di tempat lain nanti",
+            why: "Bagian lain dari program membaca pengaturan ini nanti, jadi isinya harus masuk ke struct yang asli",
           },
           {
             text: "Menghitung luas sebuah ruangan",
-            why: "Ruangannya tidak berubah karena diukur",
+            why: "Menghitung luasnya tidak mengubah apa-apa di ruangan itu",
           },
         ],
-        hint: "Apakah pemanggilnya harus melihat perubahannya setelah itu?",
+        hint: "Setelah pemanggilan, apa pemanggilnya harus melihat ada yang berubah?",
       },
     ],
   },
   methods: {
-    title: "Yang bisa dilakukan sebuah benda",
-    summary: "Beri sebuah type function miliknya sendiri",
+    title: "Method",
+    summary: "Menulis function yang jadi milik sebuah type",
     blocks: [
       {
-        title: "Di depan namanya",
-        body: "Method adalah function milik sebuah type. Type-nya ditulis di depan nama, di dalam `( )` sendiri, bersama nama pendek untuk bendanya. Di JavaScript, itu `this`. Apakah method-nya mengubah benda itu? Berarti dia butuh pointer. Kebanyakan orang lalu memakai pointer untuk semua method type itu, supaya tidak ada yang perlu bertanya-tanya.",
+        title: "Method adalah function milik sebuah type",
+        body: "Method adalah function milik sebuah type. Type itu ditulis di depan namanya, di dalam kurungnya sendiri: `func (c *Counter) Click()`. Cara memanggilnya dengan titik: `c.Click()`. Di dalam method, `c` adalah counter yang ditulis di depan titik itu. Ini disebut receiver, dan di JavaScript namanya `this`.\n\n`Click` mengubah counter-nya, jadi receiver-nya pointer, `*Counter`. Waktu memanggil kamu tidak perlu menulis `&c`, karena Go yang melakukannya.\n\n`Total` cuma membaca, jadi sebenarnya tidak butuh pointer. Tapi kalau satu method sudah memakai pointer, kebanyakan orang memakainya untuk semua method type itu. Jadi kamu tidak perlu mengecek mana yang pakai dan mana yang tidak.\n\nDi kode ini `Click` jalan dua kali, jadi `Total` mengembalikan 2.",
         code: `type Counter struct {
 	clicks int
 }
@@ -444,36 +447,40 @@ func main() {
 }`,
       },
       {
-        title: "Kurang satu bintang",
-        question: "Click kehilangan bintangnya. Apa yang tercetak?",
+        title: "Click tanpa tanda bintang",
+        question:
+          "Di kode ini, receiver dari `Click` adalah `Counter`, tanpa `*`. Apa yang dicetak?",
         options: ["0", "2", "1"],
-        why: "Benda di depan titik masuk seperti nilai lain, jadi Click mendapat salinan dan menghitung di situ. Dua kali",
+        why: "Tanpa `*`, receiver-nya salinan, sama seperti struct lain yang kamu berikan ke function. Setiap `Click` menambah 1 ke salinannya sendiri, dan salinan itu hilang setelahnya. Jadi `c` di `main` tidak pernah berubah",
       },
       {
-        title: "Tidak bisa luber",
+        title: "Isi tangki sampai batasnya",
         prompt:
-          "Tulis method `Fill` untuk `Tank`. Dia menambahkan sejumlah liter, tapi isinya tidak pernah lebih dari `size`",
-        cases: ["isinya pas penuh", "tangkinya kecil"],
+          "Tulis method `Fill` untuk `Tank`. Method ini menerima jumlah liter sebagai bilangan bulat dan menambahkannya ke `liters`. Isi tangki tidak pernah lebih dari `size`, jadi yang tidak muat terbuang. `Fill` tidak mengembalikan apa-apa",
+        cases: [
+          "liternya muat dengan pas",
+          "sekali isi sudah lebih banyak dari seluruh tangki",
+        ],
         hints: [
-          "Setelah itu tangkinya harus lebih penuh, jadi salinan tidak cukup",
-          "Di depan namanya tertulis (t *Tank). Lalu tambahkan, dan lihat apakah kelebihan",
-          "func (t *Tank) Fill(liters int). Tambahkan liters ke t.liters, dan kalau lebih dari t.size, jadikan t.size",
+          "Setelah Fill, isi tangki itu sendiri harus bertambah. Jadi receiver-nya harus salinan atau pointer?",
+          "Di depan namanya tulis (t *Tank). Lalu tambahkan liternya, dan cek apakah sekarang lebih dari ukurannya",
+          "Baris pertamanya func (t *Tank) Fill(liters int). Tambahkan liters ke t.liters. Kalau hasilnya lebih dari t.size, isi t.liters dengan t.size",
         ],
       },
       {
-        title: "Sebutkan seberapa penuh",
+        title: "Tentukan cara tangki dicetak",
         prompt:
-          "`fmt.Println` melihat apakah sebuah nilai punya method `String() string`, dan mencetak yang dikembalikannya. Di sini dia menerima pointer ke `Tank`. Tulis method-nya, supaya tercetak seperti `30 of 50 liters`",
+          "Kalau sebuah nilai punya method `String() string`, `fmt.Println` memanggilnya dan mencetak teks yang dikembalikannya. Tulis method itu untuk `Tank`, supaya tangki dicetak seperti `30 of 50 liters`. `main` memberi `Println` pointer ke sebuah tangki",
         cases: ["tangkinya kosong"],
         hints: [
-          "Di sini tidak ada yang memanggil method-mu. fmt mencarinya lewat nama, jadi namanya harus persis",
-          "Dia mengembalikan teks, dan tidak mencetak sendiri. Function apa dari fmt yang memberimu teks?",
-          'func (t *Tank) String() string, dengan return fmt.Sprintf("%d of %d liters", t.liters, t.size)',
+          "Kodemu sendiri tidak pernah memanggil method ini. fmt mencarinya lewat nama, jadi nama dan type-nya harus persis",
+          "Method ini mengembalikan teksnya, dan tidak mencetak apa-apa sendiri. Function mana dari fmt yang mengembalikan teks berisi nilai?",
+          'Baris pertamanya func (t *Tank) String() string. Di dalamnya, return fmt.Sprintf("%d of %d liters", t.liters, t.size)',
         ],
       },
       {
-        title: "Punya perahu, bukan perahu",
-        body: "Struct bisa berisi struct lain. Beri nama, seperti `Home Address`, dan kamu lewat nama itu: `ana.Home.City`. Kalau namanya tidak ditulis, Go menyebutnya embed: tempat dan method-nya bisa dipakai seolah-olah ada di luar. Ini bukan induk seperti di class. Feri punya perahu di dalamnya, tapi dia bukan `Boat`.",
+        title: "Embed satu struct di struct lain",
+        body: "Struct bisa punya struct lain sebagai field. Kalau field itu punya nama, misalnya `Home Address`, kamu harus lewat nama itu: `ana.Home.City`.\n\nKamu juga bisa menulis type-nya saja, tanpa nama. Itu disebut embedding. Dengan begitu, field dan method struct yang di dalam bisa dipakai langsung di struct luarnya. Di kode ini, `Ferry` meng-embed `Boat`. Jadi `f.Fill()` bisa dipakai dan itu singkatan dari `f.Boat.Fill()`, dan `f.Name` singkatan dari `f.Boat.Name`.\n\nIni mirip class di JavaScript yang memperluas class lain, tapi ada bedanya. `Ferry` punya `Boat` di dalamnya, dan bukan `Boat` itu sendiri. Buat Go, keduanya type yang terpisah.",
         code: `type Boat struct {
 	Name string
 	Fuel int
@@ -493,81 +500,82 @@ func main() {
 }`,
       },
       {
-        title: "Ferinya berangkat",
-        question: "Apa yang terjadi?",
+        title: "Ferry di tempat yang butuh Boat",
+        question: "Apa yang terjadi kalau kode ini dijalankan?",
         options: [
-          'Yang tercetak "Rosa is out"',
-          'Yang tercetak "is out", tanpa nama',
+          'Mencetak "Rosa is out"',
+          'Mencetak "is out", tanpa nama di depannya',
           "Programnya tidak bisa di-build",
         ],
-        why: "Ferry punya sebuah Boat, sedangkan launch minta Boat. Serahkan yang ada di dalamnya: launch(f.Boat). Supaya beberapa type bisa masuk, Go punya cara lain, dan itu pelajaran berikutnya",
+        why: "`launch` minta `Boat`. `Ferry` punya `Boat` di dalamnya, tapi type-nya sendiri `Ferry`, jadi programnya tidak bisa di-build. Dari sebuah feri `f`, kamu bisa memberikan perahu di dalamnya: `launch(f.Boat)`. Untuk function yang menerima beberapa type, Go punya interface, dan itu pelajaran berikutnya",
       },
       {
-        title: "Anggota klub",
+        title: "Anggota adalah orang yang punya poin",
         prompt:
-          "`Member` adalah orang yang punya poin. Tulis type-nya, dengan `Person` di-embed di dalamnya, supaya `main` bisa langsung menyapa",
-        cases: ["ada yang ganti nama"],
+          "Tulis type `Member`. Isinya `Person` yang di-embed, dan field `Points` berupa bilangan bulat. Setelah itu `main` bisa memanggil `m.Hello()` langsung dari anggotanya",
+        cases: ["namanya diganti lewat anggotanya"],
         hints: [
-          "Ada dua hal di dalamnya. Yang satu punya nama dan type, yang satunya cuma type",
-          "m.Hello() harus jalan tanpa m.Person di tengahnya. Kapan Go melakukan itu?",
-          "type Member struct { }, dengan Person sendirian di satu baris, dan Points int di baris berikutnya",
+          "Struct-nya punya dua bagian: orang dan angka. Cuma angkanya yang diberi nama field sendiri",
+          "main memanggil m.Hello(), tanpa m.Person di tengahnya. Bagaimana Ferry di langkah bacaan membuat itu bisa?",
+          "Di type Member struct, tulis Person saja di baris pertama, dan Points int di baris kedua",
         ],
       },
     ],
   },
   interfaces: {
-    title: "Apa saja yang cocok",
-    summary: "Tulis satu function untuk banyak type",
+    title: "Interface",
+    summary: "Menulis satu function yang bisa dipakai banyak type",
     blocks: [
       {
-        title: "Cincin di dermaga",
-        body: "Di dermaga ada sebuah cincin besi, dan perahu apa pun yang punya kait bisa bersandar. Tidak ada perahu yang harus mendaftar dulu. Interface adalah cincin itu: daftar pendek berisi method. Semua type yang punya method-nya langsung cocok, tanpa menuliskannya di mana pun. `Price` cuma membaca, jadi dia method milik `Tea` sendiri. Kalau dia milik `*Tea`, yang cocok cuma `&Tea{2}`.",
+        title: "Interface meminta method",
+        body: "Interface adalah type yang berisi daftar method. Isi `Priced` cuma satu: `Price() int`. Semua type yang punya method itu cocok, dan itu tidak perlu ditulis di mana pun. Jadi `total` bisa menerima daftar berisi `Tea` dan `Book`. Yang dipakainya cuma `Price`, dan keduanya punya. Tehnya 2 × 3 = 6 dan bukunya 12, jadi totalnya 18.\n\nDi gambar ini, cincinnya adalah interface, dan kaitnya adalah method `Price()`. Semua perahu yang punya kait itu bisa bersandar.\n\nPerhatikan receiver-nya. Di sini receiver dari `Price` adalah `Tea`, jadi sebuah `Tea` cocok. Kalau receiver-nya `*Tea`, yang cocok cuma pointer seperti `&Tea{2}`.",
       },
       {
-        title: "Kue di tagihan",
-        prompt: "Sepotong kue harganya 4. Buat `Cake` juga bisa masuk tagihan",
-        cases: ["isinya cuma kue"],
+        title: "Buat Cake cocok dengan interface-nya",
+        prompt:
+          "`total` menerima daftar nilai `Priced`. Buat `Cake` juga bisa masuk ke daftar itu. Sepotong kue harganya 4, dan `Slices` adalah jumlah potongnya",
+        cases: ["yang ada cuma kue"],
         hints: [
-          "Priced cuma meminta satu hal. Apa yang belum dimiliki Cake?",
-          "Tidak ada yang perlu bilang bahwa Cake itu Priced. Yang harus tepat cuma nama method-nya dan apa yang dikembalikannya. Dia cuma membaca, jadi tidak butuh pointer",
-          "func (c Cake) Price() int, dan return c.Slices * 4",
+          "Lihat apa yang diminta interface Priced. Tea sudah punya, sedangkan Cake belum",
+          "Kamu tidak perlu menulis di mana pun bahwa Cake itu Priced. Yang dibutuhkan cuma method dengan nama dan hasil yang tepat. Isi daftarnya sebuah Cake, bukan pointer, jadi apa receiver-nya?",
+          "Baris pertamanya func (c Cake) Price() int. Di dalamnya, return c.Slices * 4",
         ],
       },
       {
-        title: "Siapa yang bilang",
+        title: "Kapan Go mengecek apakah sebuah type cocok",
         question:
-          "Di kode ini tidak ada yang menulis bahwa Cake itu Priced. Kapan Go tahu apakah dia cocok?",
+          "Kamu tidak pernah menulis bahwa `Cake` cocok dengan `Priced`. Kapan Go mengeceknya?",
         options: [
           "Saat di-build, di tempat Cake dipakai sebagai Priced",
           "Saat jalan, di pemanggilan Price yang pertama",
-          "Tidak pernah, karena Cake harus bilang dulu",
+          "Tidak pernah, karena Cake harus menyebut dulu bahwa dia Priced",
         ],
-        why: "Compiler membandingkan method-nya di tempat kamu menyerahkannya. Kalau ada yang kurang, programnya tidak bisa di-build, dan Go menyebutkan method yang mana. Karena itu orang menulis interface kecil di tempat mereka membutuhkannya, bukan di sebelah type-nya",
+        why: "Compiler membandingkan method-nya di tempat `Cake` dipakai sebagai `Priced`. Kalau ada method yang kurang, programnya tidak bisa di-build, dan error-nya menyebut method yang mana. Jadi kesalahannya ketahuan sebelum programnya dipakai siapa pun",
       },
       {
-        title: "Temukan cincinnya",
+        title: "Tulis interface untuk yang bisa bicara",
         prompt:
-          "`announce` menerima apa saja yang bisa bicara. Tulis type `Speaker` untuknya",
+          "`announce` harus bisa menerima `Dog`, `Robot`, dan type lain apa pun yang bisa bicara. Tulis interface `Speaker` yang dipakainya. Jangan minta lebih dari yang dibutuhkan `announce`",
         hints: [
-          "Apa yang dilakukan announce dengan s? Lebih dari itu dia tidak butuh",
-          "Interface adalah type berisi daftar method: namanya, apa yang masuk, dan apa yang keluar, tanpa kodenya",
-          "type Speaker interface { }, dengan Speak() string di satu baris di dalamnya",
+          "Lihat apa yang dilakukan announce dengan s. Cuma itu yang perlu ada di interface-nya",
+          "Di dalam interface, method ditulis tanpa func dan tanpa kodenya: namanya, yang masuk, dan type hasilnya. Apa yang dikembalikan Speak di Dog dan Robot?",
+          "Di dalam type Speaker interface { }, tulis satu baris: Speak() string",
         ],
       },
       {
-        title: "Jam yang tidak bergerak",
+        title: "Jam untuk menguji",
         prompt:
-          "Untuk menguji `greet` kamu harus menunggu sampai malam. Tulis `Fixed`, jam yang selalu menunjukkan pukul yang diberikan kepadanya",
+          "`greet` menerima `Clock`, dan sapaannya di pagi hari beda dengan setelahnya. Untuk mengujinya, kamu tidak mau menunggu sampai jamnya pas. Tulis type `Fixed`, jam yang `Hour`-nya selalu mengembalikan angka yang diberikan waktu dibuat. Cara membuatnya kelihatan di `main`",
         cases: ["jamnya tepat tengah hari"],
         hints: [
-          "Kamu butuh dua hal: sebuah type, dan yang membuatnya cocok",
-          "main menunjukkan tempat apa yang ada di struct-nya. Dan greet cuma pernah menanyakan satu hal ke sebuah jam",
-          "type Fixed struct { hour int }, dan func (f Fixed) Hour() int yang mengembalikan f.hour",
+          "Kamu butuh dua hal: type yang menyimpan jam, dan method yang membuatnya cocok dengan Clock",
+          "Nama field-nya ada di main, di dalam kurung kurawal. Method yang kamu butuhkan ada di interface Clock",
+          "Tulis type Fixed struct dengan field hour int. Lalu tulis func (f Fixed) Hour() int, yang mengembalikan f.hour",
         ],
       },
       {
-        title: "Apa yang ada di baliknya",
-        body: "Di balik sebuah interface bisa ada banyak type, dan kadang kamu perlu tahu yang mana. `x.(Tea)` menanyakannya. Ambil dua hasilnya, karena kalau cuma satu, tebakan yang salah jadi panic. Untuk beberapa type, `switch` pada `x.(type)` lebih enak dibaca: di tiap case, `v` punya type itu. `any` adalah interface tanpa method, jadi semuanya cocok.",
+        title: "Cari tahu type apa yang ada di dalamnya",
+        body: "Variabel dengan type interface bisa berisi nilai dari banyak type. `any` adalah interface tanpa method, jadi semua nilai cocok. Sebelum bisa menghitung dengan nilai seperti itu, kamu harus tahu dulu type-nya.\n\n`n, ok := x.(int)` menanyakan apakah isi `x` itu `int`. Ini disebut type assertion. Kalau bukan, `ok` berisi false dan `n` berisi 0. Ambil dua-duanya, karena kalau cuma satu, type yang salah menghasilkan panic.\n\nUntuk mengecek beberapa type, pakai type switch: `switch v := x.(type)`. Tiap `case` menyebut satu type, dan di case itu `v` punya type tersebut. Jadi untuk `describe(4)`, `v` itu `int`. 2.5 adalah `float64`, yang tidak punya case di sini, jadi `default` yang jalan.",
         code: `func describe(x any) string {
 	switch v := x.(type) {
 	case int:
@@ -590,93 +598,91 @@ func main() {
 }`,
       },
       {
-        title: "Ukuran dari formulir",
+        title: "Baca ukuran dengan type apa pun",
         prompt:
-          "Sebuah formulir mengirim ukuran sebagai angka atau sebagai teks seperti `42`. Tulis `size`. Dia mengembalikan bilangan bulatnya untuk keduanya, dan `-1` untuk yang lain",
-        cases: ["ada yang mengetik large"],
+          'Sebuah formulir mengirim ukuran sebagai angka seperti 40, atau sebagai teks seperti `"42"`. Tulis function `size`. Function ini menerima nilai dengan type `any` dan mengembalikan ukurannya sebagai bilangan bulat. Untuk teks yang bukan angka, dan untuk type lain, yang dikembalikan `-1`',
+        cases: ["teksnya large, atau ukurannya 0 atau 2.5"],
         hints: [
-          "Tanyakan dulu type apa yang ada di balik x, baru kamu tahu harus diapakan",
-          "Di switch v := x.(type), v itu int di satu case dan string di case lain. Package apa yang mengubah teks jadi angka?",
-          "case int: return v. case string: n, err := strconv.Atoi(v), dan return n kalau err isinya nil. Setelah switch, return -1",
+          "Yang harus dilakukan bergantung pada type di dalam x. Jadi cari tahu itu dulu",
+          "Pakai type switch dengan v := x.(type). Di case int, v sudah berupa angka. Di case string, teksnya masih harus diubah jadi angka, dan itu bisa gagal",
+          "Di case int, return v. Di case string, tulis n, err := strconv.Atoi(v) dan return n kalau err berisi nil. Setelah switch, return -1",
         ],
       },
     ],
   },
   errors: {
-    title: "Error itu nilai",
-    summary: "Kembalikan sebuah error, dan tangani",
+    title: "Mengembalikan error",
+    summary:
+      "Mengembalikan error kalau ada yang gagal, dan mengeceknya setelah pemanggilan",
     blocks: [
       {
-        title: "Tidak ada yang dilempar",
-        body: "Di Go tidak ada yang dilempar. Kalau sebuah function bisa gagal, hasil terakhirnya berupa `error`, nilai biasa yang bisa kamu lihat. `nil` berarti semuanya lancar. Jadi setelah memanggilnya kamu periksa, dan sering kali kamu teruskan ke yang memanggilmu. Mengetiknya lebih banyak daripada `try`, tapi semua tempat yang bisa gagal kelihatan.",
+        title: "Error adalah nilai yang dikembalikan",
+        body: "Di JavaScript, function melempar error dan `catch` menangkapnya di tempat lain. Di Go, error itu nilai biasa. Function yang bisa gagal mengembalikan `error` sebagai hasil terakhirnya, dan isinya `nil` kalau semuanya lancar. `errors.New` membuat error dengan teks yang kamu berikan.\n\nTepat setelah pemanggilan, kamu cek apakah `err` bukan `nil`. Lalu kamu tangani di situ, atau kamu kembalikan ke function yang memanggil function-mu. Barisnya lebih banyak daripada `try` dan `catch`, tapi semua tempat yang bisa gagal jadi kelihatan.\n\nDi kode ini, 80 lebih besar dari saldo 50. Jadi `withdraw` mengembalikan saldo yang tidak berubah, bersama sebuah error. `main` mencetak error itu lalu berhenti.",
       },
       {
-        title: "Umur yang masuk akal",
+        title: "Ubah teks jadi umur",
         prompt:
-          "Tulis `parseAge`. Dia mengubah teks jadi umur. Kalau bukan angka, dia mengembalikan 0 dan error dari `strconv.Atoi`. Kalau di bawah 0, dia mengembalikan 0 dan error yang berbunyi `below zero`",
-        cases: ["bayinya berumur 0", "angkanya terlalu panjang"],
+          "Tulis function `parseAge`. Function ini menerima teks dan mengembalikan umurnya sebagai bilangan bulat, dan sebuah error. Kalau semuanya lancar, error-nya `nil`. Kalau teksnya bukan angka, kembalikan 0 dan error dari `strconv.Atoi`. Kalau angkanya di bawah 0, kembalikan 0 dan error baru dengan teks `below zero`",
+        cases: ["bayi berumur 0 tahun", "angkanya terlalu besar untuk int"],
         hints: [
-          "Ada dua hal yang bisa salah, dan salah satunya sudah datang bersama error",
-          "Teruskan error pertama apa adanya. Yang kedua kamu buat sendiri, dengan errors.New. Lalu apa yang ditaruh di tempat error kalau semuanya lancar?",
-          'age, err := strconv.Atoi(text). Kalau err != nil, return 0, err. Kalau age < 0, return 0, errors.New("below zero"). Di akhir, return age, nil',
+          "Ada dua hal yang bisa salah di sini: teksnya bukan angka, atau angkanya di bawah 0. Cek satu per satu",
+          "Untuk yang pertama kamu sudah punya error, jadi kembalikan itu. Untuk yang kedua, buat dengan errors.New. Apa nilai keduanya kalau tidak ada yang salah?",
+          'Tulis age, err := strconv.Atoi(text). Kalau err bukan nil, return 0, err. Kalau age < 0, return 0, errors.New("below zero"). Di akhir, return age, nil',
         ],
       },
       {
-        title: "Tidak ada yang melihat",
+        title: "Error yang tidak dicek",
         question: "Apa yang dicetak kode ini?",
         options: [
-          '"disk is full", lalu berhenti',
-          "Tidak ada, programnya tidak bisa di-build",
+          '"disk is full", lalu programnya berhenti',
+          "Tidak ada, karena programnya tidak bisa di-build",
           "Saved",
         ],
-        why: "Error itu cuma nilai, dan yang ini tidak diambil siapa pun. Jadi programnya jalan terus dan mengatakan sesuatu yang tidak benar. Alat seperti errcheck menemukan pemanggilan seperti ini",
+        why: "`save` mengembalikan error, tapi `main` tidak melihatnya. Error tidak menghentikan program dengan sendirinya, jadi baris berikutnya jalan dan mencetak Saved, padahal tidak ada yang tersimpan. Go juga tetap mau mem-build kode ini. Alat seperti errcheck menemukan pemanggilan yang error-nya diabaikan",
       },
       {
-        title: "Berhenti di kesalahan pertama",
+        title: "Jumlahkan harga sampai ada yang salah",
         prompt:
-          "Tulis `sum`. Dia menjumlahkan harga yang datang sebagai teks. Begitu ketemu yang bukan angka, dia berhenti dan mengembalikan 0 dan error itu",
-        cases: [
-          "tidak ada yang dijumlahkan",
-          "harga pertamanya terlalu panjang",
-        ],
+          "Tulis function `sum`. Function ini menerima daftar harga berupa teks, lalu mengembalikan totalnya sebagai bilangan bulat, dan sebuah error. Kalau semua harganya angka, error-nya `nil`. Di harga pertama yang bukan angka, function-nya berhenti dan mengembalikan 0 dan error dari `strconv.Atoi`",
+        cases: ["daftarnya kosong", "harga pertamanya terlalu besar untuk int"],
         hints: [
-          "Ini loop yang sudah kamu kenal, dengan pemeriksaan di tengahnya",
-          "return di dalam loop mengakhiri seluruh function, dan di sini memang itu yang kamu mau",
-          "Di dalam loop: price, err := strconv.Atoi(text), dan kalau err != nil, return 0, err. Setelah loop, return total, nil",
+          "Telusuri harganya seperti menjumlahkan biasa, tapi ubah dulu tiap teks jadi angka. Itu bisa gagal, jadi cek di setiap putaran",
+          "return di dalam loop mengakhiri seluruh function, jadi harga setelahnya diabaikan. Apa yang kamu kembalikan di situ?",
+          "Di dalam loop, tulis price, err := strconv.Atoi(text). Kalau err bukan nil, return 0, err. Kalau tidak, tambahkan price ke total. Setelah loop, return total, nil",
         ],
       },
       {
-        title: "Masalah biasa atau bug",
+        title: "Error atau panic",
         question:
-          "Go juga punya panic. Dia dipakai untuk kesalahan di kode, dan programnya berhenti kecuali ada yang menangkapnya. Masing-masing ini termasuk yang mana?",
-        groups: ["Beri error", "Bug, panic"],
+          "Selain error, Go punya `panic`. Panic menghentikan program kecuali ada yang menangkapnya, dan dipakai untuk kesalahan di kodenya sendiri. Mana dari keduanya yang pas di sini?",
+        groups: ["Kembalikan error", "Pakai panic"],
         items: [
           {
             text: "Wifi putus saat menunya sedang dimuat",
-            why: "Ini terjadi pada program yang bagus setiap hari, dan pemanggilnya bisa mencoba lagi",
+            why: "Wifi selalu bisa putus, walaupun kodenya benar. Pemanggilnya bisa mencoba lagi",
           },
           {
-            text: "Kodenya meminta slot 5 dari daftar yang isinya 3",
-            why: "Ada yang salah hitung waktu menulisnya, dan jalan terus cuma menyembunyikan itu",
+            text: "Kodenya meminta posisi 5 dari daftar yang isinya 3",
+            why: "Yang menulis kodenya salah hitung. Kalau programnya jalan terus, tidak ada yang sadar",
           },
           {
             text: "Pelanggan mengetik tanggal lahir di tempat harga",
-            why: "Orang memang begitu, dan mereka perlu pesan yang ramah",
+            why: "Orang bisa salah ketik. Programnya harus memberi tahu mereka, lalu mereka bisa mencoba lagi",
           },
           {
             text: "Bank menolak sebuah kartu",
-            why: "Tidak ada yang rusak di sini. Ini salah satu jawaban yang bisa diberikan bank",
+            why: "Tidak ada yang rusak di kodenya. Kartu yang ditolak itu salah satu jawaban biasa dari bank",
           },
           {
             text: "Kodenya menulis ke map yang tidak pernah dibuat",
-            why: "Tidak ada pelanggan yang bisa menyebabkan atau membereskan ini, cuma yang menulis kodenya",
+            why: "Tidak ada pelanggan yang bisa menyebabkan atau memperbaiki ini. Yang menulis kodenya lupa membuat map itu",
           },
         ],
-        hint: "Bisakah ini juga terjadi pada program yang tidak punya satu kesalahan pun?",
+        hint: "Apa ini juga bisa terjadi kalau di kodenya tidak ada satu kesalahan pun?",
       },
       {
-        title: "Disimpan untuk akhir",
-        body: "`defer` menyimpan sebuah pemanggilan untuk akhir function, bagaimanapun berakhirnya: di `return`, setelah error, bahkan saat panic. Jadi kamu menulis penutupnya tepat di belakang pembukanya, dan tidak ada yang lupa. Isi `( )`-nya dihitung saat itu juga. Kalau ada beberapa, yang terakhir jalan duluan.",
+        title: "Jalankan sesuatu di akhir dengan defer",
+        body: 'Ada hal yang harus ditutup lagi, misalnya file. `defer` di depan sebuah pemanggilan menundanya sampai function-nya berakhir. Pemanggilan itu jalan di setiap `return`, setelah baris terakhir, bahkan setelah panic. Jadi kamu menulis penutupnya tepat di bawah pembukanya, dan tidak mungkin terlupa.\n\nDi kode ini, `visit("cellar")` mencetak `too dark` lalu return lebih awal. Setelah itu `close cellar` tetap dicetak, karena ada `defer`.\n\nNilai di dalam kurungnya dihitung di baris `defer` itu, bukan di akhir. Kalau sebuah function punya lebih dari satu `defer`, yang terakhir jalan duluan. Jadi urutan menutupnya kebalikan dari urutan membukanya.',
         code: `func visit(room string) {
 	fmt.Println("open", room)
 	defer fmt.Println("close", room)
@@ -694,28 +700,29 @@ func main() {
 }`,
       },
       {
-        title: "Tutup pintunya setelah keluar",
+        title: "Ruangannya selalu ditutup lagi",
         prompt:
-          "Tulis `visit`. Dia membuka sebuah ruangan dengan `open`, dan mengembalikan apa yang dikembalikan `search`. Kalau `open` gagal, dia mengembalikan error itu dan tidak ada yang perlu ditutup. Kalau berhasil, ruangannya harus ditutup dengan `shut`, bagaimanapun pencariannya berakhir",
+          "Tulis function `visit`. Function ini menerima nama sebuah ruangan dan mengembalikan error. Pertama, ruangannya dibuka dengan `open`. Kalau itu gagal, kembalikan error itu, tanpa mencari atau menutup apa pun. Kalau berhasil, kembalikan apa yang dikembalikan `search`, dan ruangannya selalu ditutup dengan `shut`, bahkan kalau `search` panic",
         cases: [
-          "ruangannya terlalu gelap",
-          "pencariannya panic, karena lantainya ambruk",
+          "pencariannya mengembalikan error",
+          "pencariannya panic, dan main menangkapnya",
         ],
         hints: [
-          "Ada tiga hal berurutan, dan yang pertama menentukan apakah sisanya terjadi",
-          "Setelah return tidak ada lagi yang jalan, kecuali yang sudah kamu simpan untuk akhir. Kapan saat yang tepat untuk menyimpannya?",
-          "if err := open(room); err != nil, return err. Lalu defer shut(room), dan return search(room)",
+          "Ada tiga pemanggilan: open, search, dan shut. Yang pertama menentukan apakah dua yang lain terjadi",
+          "Yang kamu kembalikan hasil dari search, dan setelah return tidak ada baris yang jalan lagi. Jadi bagaimana menyimpan pemanggilan shut untuk akhir, dan di mana kamu menulisnya?",
+          "Tulis if err := open(room); err != nil, dan return err di dalamnya. Lalu tulis defer shut(room), dan di bawahnya return search(room)",
         ],
       },
     ],
   },
   wrap: {
-    title: "Sebutkan di mana salahnya",
-    summary: "Tambahkan keterangan ke error tanpa menghilangkannya",
+    title: "Menambah keterangan ke error",
+    summary:
+      "Sebutkan apa yang salah dan di mana, dan simpan error pertamanya di dalam",
     blocks: [
       {
-        title: "Satu label lagi di paketnya",
-        body: '`parsing "": invalid syntax`, kata log-nya. Apanya, dan di mana? Tiap function yang dilewati error itu bisa menambahkan keterangan di depannya: `fmt.Errorf("open menu: %w", err)`. Bayangkan paket yang dikembalikan: tiap meja menempelkan label. Selama semua label memakai `%w`, `errors.Is` masih menemukan error pertama di dalamnya. Yang mencetaknya cuma meja yang menanganinya.',
+        title: "Bungkus error supaya jelas terjadi di mana",
+        body: 'Error `parsing "": invalid syntax` tidak memberi tahu ini soal harga yang mana atau file yang mana. Jadi sebelum mengembalikan error, kamu bisa menambahkan apa yang sedang kamu kerjakan: `fmt.Errorf("open menu: %w", err)`. Ini disebut membungkus error (wrapping). Hasilnya error baru dengan teks itu di depannya, dan `%w` menyimpan error lama di dalamnya.\n\nKarena error lama masih ada di dalam, `errors.Is(err, ErrSoldOut)` bisa menemukannya, berapa kali pun dibungkus. Dengan `==` tidak bisa, karena error yang sudah dibungkus itu nilai baru.\n\nDi kode ini, `order` membungkus `ErrSoldOut`, jadi pesannya `order tea: sold out`. Cetak error cuma di tempat yang akhirnya menanganinya. Kalau tidak, masalah yang sama muncul berkali-kali di log.',
         code: `var ErrSoldOut = errors.New("sold out")
 
 func order(item string) error {
@@ -725,39 +732,42 @@ func order(item string) error {
 func main() {
 	err := order("tea")
 	fmt.Println(err)                        // order tea: sold out
-	fmt.Println(err == ErrSoldOut)          // false, sudah ada labelnya
+	fmt.Println(err == ErrSoldOut)          // false, sudah dibungkus
 	fmt.Println(errors.Is(err, ErrSoldOut)) // true
 }`,
       },
       {
-        title: "Harga yang mana",
+        title: "Sebutkan harga mana yang salah",
         prompt:
-          "Tulis `price`. Dia mengubah teks jadi angka. Kalau gagal, dia mengembalikan 0 dan error yang diawali `price of`, nama barangnya, dan titik dua. Error pertamanya tetap di dalam",
-        cases: ["barangnya cocoa", "angkanya terlalu panjang"],
-        hints: [
-          "Yang berubah cuma bagian yang mengembalikan error. Sisanya seperti parseAge",
-          "Satu bagian kosong untuk barangnya, dan satu untuk error-nya. Yang mana yang menyimpannya di dalam, supaya errors.Is bisa menemukannya?",
-          'Kalau err != nil, return 0, fmt.Errorf("price of %s: %w", item, err)',
-        ],
-      },
-      {
-        title: "Tiga akhir cerita",
-        prompt:
-          "`err` datang dari sebuah pesanan. Cetak `Coming up` kalau tidak ada error, `Try again tomorrow` kalau ada yang habis, dan `Call us` untuk error lainnya",
+          "Tulis function `price`. Function ini menerima nama barang dan harganya sebagai teks, lalu mengembalikan harganya sebagai bilangan bulat, dan sebuah error. Kalau teksnya bukan angka, kembalikan 0 dan sebuah error. Di depan error itu harus tertulis barangnya, seperti `price of tea:`, lalu diikuti error dari `strconv.Atoi`. `errors.Is` harus tetap bisa menemukan error pertama itu",
         cases: [
-          "semuanya lancar",
-          "dapurnya kebakaran",
-          "error lain kebetulan berisi kata-kata yang sama",
+          "harga cocoa berupa teks kosong",
+          "angkanya terlalu besar untuk int",
         ],
         hints: [
-          "Ada tiga akhir, dan cuma satu yang boleh tercetak. Kamu sudah tahu dua cara menulisnya",
-          "Error ini sudah diberi label, jadi == tidak akan menemukan yang di dalam",
-          "Periksa err == nil dulu, lalu errors.Is(err, ErrSoldOut), dan sisanya Call us",
+          "Ini hampir sama dengan parseAge. Yang beda cuma error yang kamu kembalikan kalau teksnya bukan angka",
+          "Teks error barunya punya dua placeholder: satu untuk barangnya, dan satu untuk error lama. Mana yang menyimpan error lama di dalam?",
+          'Kalau err bukan nil, return 0 dan fmt.Errorf("price of %s: %w", item, err)',
         ],
       },
       {
-        title: "Error yang membawa sesuatu",
-        body: "Error bisa jadi type buatanmu sendiri, dengan fakta di dalamnya. Apa saja yang punya method `Error() string` cocok untuk `error`, karena itu sebuah interface. Untuk mengeluarkan faktanya lagi, pakai `errors.AsType`, dengan type yang kamu cari di dalam `[ ]`. Dia mencari di balik semua label dan memberi dua hasil: error-nya, dan apakah ketemu.",
+        title: "Pilih pesan untuk tiap error",
+        prompt:
+          "`err` adalah yang dikembalikan sebuah pesanan. Cetak `Coming up` kalau tidak ada error. Cetak `Try again tomorrow` kalau itu `ErrSoldOut`, juga kalau sudah dibungkus. Untuk semua error lain, cetak `Call us`",
+        cases: [
+          "tidak ada error",
+          "error-nya beda sekali",
+          "error lain yang kebetulan berisi kata-kata yang sama",
+        ],
+        hints: [
+          "Ada tiga pesan, dan cuma satu yang boleh dicetak. Kamu bisa memakai if dan else if, atau switch",
+          "Error-nya bisa saja sudah dibungkus, jadi == tidak menemukan yang ada di dalam. Function mana yang bisa?",
+          'Cek err == nil dulu, lalu errors.Is(err, ErrSoldOut). Selain itu, cetak "Call us"',
+        ],
+      },
+      {
+        title: "Membuat type error sendiri",
+        body: "`error` adalah interface dengan satu method: `Error() string`. Jadi semua type yang punya method itu bisa jadi error, termasuk struct buatanmu. Itu berguna kalau pemanggilnya butuh lebih dari sekadar teks. Di kode ini, `TooLongError` punya field `Most`, yaitu jumlah huruf yang dibolehkan.\n\nUntuk mengambil error buatanmu lagi, pakai `errors.AsType`. Di dalam `[ ]` kamu tulis type yang dicari. Semua error yang dibungkus ditelusuri, dan hasilnya dua: error-nya, dan apakah ketemu.\n\nDi sini error-nya dibungkus dengan `save title:`, dan `AsType` tetap menemukan `*TooLongError` di dalamnya. Setelah itu, `long.Most` memberimu angka 80.",
         code: `type TooLongError struct {
 	Most int
 }
@@ -775,32 +785,33 @@ func main() {
 }`,
       },
       {
-        title: "Kurangnya berapa",
+        title: "Error yang tahu jumlahnya",
         prompt:
-          "Tulis type `ShortByError`, error dengan satu tempat, `Amount`. Pesannya seperti `13 short`",
-        cases: ["kurangnya cuma 1"],
+          "Tulis type `ShortByError`, error dengan satu field: `Amount`, yaitu kekurangan uangnya, bilangan bulat. Pesannya jumlah itu dan kata short, seperti `13 short`. `pay` mengembalikan pointer ke error ini",
+        cases: ["jumlahnya 1, dan tidak ada yang dibungkus"],
         hints: [
-          "Ada dua bagian: struct dengan satu tempatnya, dan yang membuatnya cocok untuk error",
-          "pay menyerahkan pointer, dengan &. Jadi method-nya milik *ShortByError, dan dia mengembalikan teks",
-          'type ShortByError struct { Amount int }, dan func (e *ShortByError) Error() string yang mengembalikan fmt.Sprintf("%d short", e.Amount)',
+          "Kamu butuh dua hal: struct dengan field itu, dan method yang dimiliki semua error",
+          "pay mengembalikan &ShortByError, yaitu pointer, jadi receiver-nya *ShortByError. Apa nama method-nya, dan apa yang dikembalikannya?",
+          'Tulis type ShortByError struct dengan Amount int. Lalu tulis func (e *ShortByError) Error() string, yang mengembalikan fmt.Sprintf("%d short", e.Amount)',
         ],
       },
       {
-        title: "Log yang tidak bilang apa-apa",
+        title: "Log yang kurang jelas",
         question:
-          'Malam-malam log-nya cuma berisi `strconv.Atoi: parsing "": invalid syntax`, seratus kali. Seorang rekan setim mau memperbaikinya dengan mencetak error di tiap function sebelum diteruskan. Apa yang akan kamu lakukan, dan kenapa itu lebih baik?',
+          'Suatu malam, log programmu berisi baris yang sama seratus kali: `strconv.Atoi: parsing "": invalid syntax`. Tidak ada yang tahu ini soal harga yang mana. Seorang rekan setim mau mencetak error-nya di setiap function sebelum dikembalikan. Apa yang akan kamu lakukan sebagai gantinya, dan kenapa itu lebih baik?',
         sample:
-          'Aku akan membungkusnya di tiap function yang dilewatinya, seperti fmt.Errorf("price of %s: %w", item, err), jadi pesan di atas menceritakan semuanya: "load menu: price of tea: strconv.Atoi: parsing "": invalid syntax". Yang mencetaknya cuma main atau penangan request-nya, sekali saja. Kalau semua mencetak lalu meneruskan, satu masalah muncul lima kali. Dan karena %w, kode paling atas masih bisa memakai errors.Is untuk tahu itu sebenarnya error apa.',
+          'Aku akan membungkus error-nya di setiap function yang mengembalikannya, seperti fmt.Errorf("price of %s: %w", item, err). Jadi satu baris di log sudah menjelaskan semuanya: "load menu: price of tea: strconv.Atoi: parsing "": invalid syntax". Yang mencetaknya cuma tempat yang akhirnya menangani error itu, misalnya main. Kalau setiap function mencetaknya, satu masalah muncul lima kali di log. Dan karena %w, error pertamanya tetap ada di dalam, jadi kodenya masih bisa mengecek dengan errors.Is itu error apa.',
       },
     ],
   },
   packages: {
-    title: "Yang boleh dilihat orang lain",
-    summary: "Bagi program jadi package kecil",
+    title: "Membagi kode jadi package",
+    summary:
+      "Tentukan apa yang bisa dipakai kode lain, dan apa yang tetap di dalam",
     blocks: [
       {
-        title: "Etalase dan ruang belakang",
-        body: "Tiap folder adalah sebuah package, dan package itu seperti toko: ada etalase, dan ada ruang belakang. Nama yang diawali huruf besar ada di etalase, jadi package lain bisa memakainya. Yang diawali huruf kecil tinggal di belakang. Itu sebabnya ditulis `fmt.Println`. Untuk meng-import package-mu sendiri, tulis nama proyekmu, yang ada di file `go.mod`, lalu foldernya: `example.com/cart`.",
+        title: "Huruf besar membuat nama bisa dipakai dari luar",
+        body: "Program Go yang lebih besar dibagi jadi beberapa package, dan tiap folder adalah satu package. Nama yang diawali huruf besar itu diekspor, jadi package lain bisa memakainya. Nama yang diawali huruf kecil cuma bisa dipakai di package itu sendiri. Itu sebabnya ditulis `fmt.Println`, dengan P besar. Di JavaScript kamu menulis `export` untuk ini.\n\nDi kode ini, `Total` diekspor dan `discount` tidak. Kode lain bisa memanggil `cart.Total`, tapi dengan `cart.discount` programnya tidak bisa di-build. Jadi `discount` bisa kamu ubah nanti tanpa merusak kode orang lain.\n\nUntuk memakai package-mu sendiri, import dengan nama proyekmu, yang ada di file `go.mod`, lalu foldernya: `example.com/cart`.",
         code: `// cart/cart.go
 package cart
 
@@ -819,104 +830,105 @@ func discount(sum int) int {
 }`,
       },
       {
-        title: "Di etalase",
-        prompt: "Cetak total dari `prices`, dihitung oleh package `cart`",
-        cases: ["isi keranjangnya cuma satu"],
+        title: "Pakai function dari package lain",
+        prompt:
+          "Package `cart` bisa menjumlahkan harga dan memotong diskonnya. Cetak total dari `prices` dengan package itu. Import-nya sudah ada",
+        cases: ["harganya cuma satu"],
         hints: [
-          "Lihat cart.go: mana dari kedua function yang ada di etalase?",
-          "Import-nya sudah ada. Kamu memakainya lewat kata terakhir alamatnya, lalu titik",
-          "fmt.Println( ) dengan cart.Total(prices) di dalamnya",
+          "Lihat kedua function di cart.go. Mana yang bisa kamu pakai dari package lain?",
+          "Di kodemu, tulis nama package-nya, titik, lalu nama function-nya, seperti dengan fmt",
+          "Panggil cart.Total(prices), lalu cetak hasilnya dengan fmt.Println",
         ],
       },
       {
-        title: "Di balik etalase",
+        title: "Kunci yang merahasiakan kodenya",
         prompt:
-          "`main.go` butuh kunci dengan kode rahasia. Tulis package `lock` untuknya: type `Lock`, `New` yang membuat satu, dan method `Open` yang bilang apakah sebuah kode benar. Kode rahasianya tidak boleh terbaca dari luar package",
+          "Tulis package `lock`, sesuai cara `main.go` memakainya. Isinya type `Lock`, yang menyimpan kode rahasia berupa bilangan bulat. Function `New` menerima sebuah kode dan mengembalikan pointer ke kunci dengan kode itu. Method `Open` menerima sebuah kode dan mengembalikan `true` kalau kodenya benar. Package lain tidak boleh bisa membaca kode rahasianya",
         cases: ["kuncinya ada dua"],
         needs:
-          "Jalan, tapi main juga bisa membaca kodenya. Yang diawali huruf besar ada di etalase, jadi beri kodenya huruf kecil, dan jangan buat method yang menyerahkannya",
+          "Sudah jalan, tapi main juga bisa membaca kode rahasianya. Nama yang diawali huruf besar bisa dipakai dari luar. Jadi awali field-nya dengan huruf kecil, dan jangan buat method yang mengembalikan kodenya",
         hints: [
-          "Tiga nama ada di etalase, dan satu tinggal di ruang belakang",
-          "Ini struct dengan satu tempat, dan tempat itu diawali huruf kecil. New yang mengisinya, karena main tidak bisa",
-          "type Lock struct { code int }. func New(code int) *Lock mengembalikan &Lock{code: code}. func (l *Lock) Open(code int) bool mengembalikan code == l.code",
+          "main memakai tiga nama, jadi ketiganya diekspor. Kode rahasianya harus tetap di dalam package",
+          "Lock adalah struct dengan satu field, dan field itu diawali huruf kecil. Jadi main tidak bisa mengisinya. Function mana yang mengisinya?",
+          "Tulis type Lock struct dengan code int. New(code int) *Lock mengembalikan &Lock{code: code}. Method Open(code int) bool, dengan receiver (l *Lock), mengembalikan code == l.code",
         ],
       },
       {
-        title: "Meraih ke ruang belakang",
+        title: "Yang bisa dilakukan main dengan Cart",
         question:
-          "Package cart punya type ini. main punya c, salah satunya. Apa yang bisa dilakukan main?",
+          "Package `cart` berisi kode ini. Di `main`, variabel `c` adalah pointer ke sebuah `Cart`. Apa yang bisa dilakukan `main` dengannya?",
         options: [
           "Semuanya, karena Cart diawali huruf besar",
-          "Memakai c.Owner dan memanggil c.Add, tapi tidak menyentuh c.items",
+          "Memakai c.Owner dan memanggil c.Add, tapi tidak memakai c.items",
           "Cuma memanggil c.Add",
         ],
-        why: "Aturannya berlaku untuk tiap nama sendiri-sendiri, juga untuk tempat di dalam struct dan untuk method. Jadi Add satu-satunya cara main memasukkan sesuatu ke items",
+        why: "Go melihat tiap nama secara terpisah, termasuk field dan method. `Owner` dan `Add` diawali huruf besar, jadi `main` bisa memakainya. `items` diawali huruf kecil, jadi `main` cuma bisa mengisinya dengan memanggil `Add`",
       },
       {
-        title: "Semua diawali huruf besar",
+        title: "Semua nama diawali huruf besar",
         question:
-          "Seorang rekan setim mengawali semua nama di sebuah package dengan huruf besar, biar aman. Jadi tidak ada yang perlu minta akses. Apa yang kamu bilang kepadanya?",
+          "Seorang rekan setim mengawali semua nama di sebuah package dengan huruf besar, biar aman. Jadi kode lain selalu bisa memakai apa pun yang dibutuhkan. Masalah apa yang muncul, dan apa yang akan kamu bilang kepada rekanmu?",
         sample:
-          "Semua yang diawali huruf besar itu janji. Begitu kode lain memakainya, aku tidak bisa mengganti nama atau mengubahnya tanpa merusak kode itu. Kalau cuma ada sedikit nama di etalase, orang langsung tahu cara memakai package-nya, dan aku masih bisa membongkar ruang belakangnya. Mengubah huruf kecil jadi besar nanti itu gampang. Sebaliknya tidak.",
+          "Kalau sebuah nama diawali huruf besar, kode lain bisa memakainya, dan pasti ada yang memakainya. Setelah itu aku tidak bisa mengganti atau mengubahnya tanpa merusak kode mereka. Kalau yang diekspor cuma sedikit, cara memakai package-nya juga jelas, dan aku bebas mengubah semua yang lain di dalamnya. Jadi aku akan mulai dengan huruf kecil. Mengekspor sebuah nama nanti itu gampang, tapi menariknya kembali tidak.",
       },
     ],
   },
   "checkpoint-intermediate": {
     title: "Bank desa",
-    summary: "Pindahkan uang, atau jelaskan kenapa tidak bisa",
+    summary: "Tulis program yang memindahkan uang untuk sebuah bank kecil",
     blocks: [
       {
-        title: "Uang di atas kertas",
-        body: "Sebuah bank desa kecil mencatat semuanya di kertas, dan sekarang mau punya program. Uang berpindah dari satu orang ke orang lain. Kalau ada yang tidak beres, tidak boleh ada yang berpindah sama sekali, dan petugasnya harus tahu kenapa. Malamnya ada daftar yang ditempel di pintu. Tulis bagian yang mengerjakan semua ini.",
+        title: "Bank yang masih memakai kertas",
+        body: "Sebuah bank desa kecil mencatat semuanya di kertas. Itu makan waktu, dan kadang uang satu orang sudah dikurangi tapi belum ditambahkan ke penerimanya. Jadi bank itu mau punya program.\n\nKamu menulis bagian yang mengurus rekeningnya. Orang bisa menyetor uang dan mengirimkannya ke orang lain. Kalau ada yang tidak beres, misalnya rekeningnya tidak ada, tidak boleh ada uang yang berpindah, dan petugasnya harus tahu apa yang salah. Setiap malam, bank itu juga butuh daftar semua rekening. Lalu untuk pesta desa, programnya mengumpulkan 10 dari setiap orang yang datang.",
       },
       {
-        title: "Setoran pertama",
+        title: "Setor uang ke sebuah rekening",
         prompt:
-          "Tulis type `Bank`. Dia menyimpan map `balances`, dari nama ke jumlah uang. Method-nya, `Deposit`, menerima nama dan jumlah, lalu menambahkannya. Dia juga harus jalan pada `Bank` yang baru dibuat dan masih kosong",
-        cases: ["banknya bukan pointer"],
+          "Tulis type `Bank`. Isinya field `balances`, sebuah map dengan nama orang sebagai key dan uangnya sebagai bilangan bulat. Lalu tulis method `Deposit`, yang menerima nama dan jumlah uang, dan menambahkannya ke uang orang itu. Method ini juga harus jalan untuk `Bank` baru yang belum diisi apa-apa",
+        cases: ["banknya dibuat dengan var, dan bukan pointer"],
         hints: [
-          "Di dalam Bank{} ada map yang belum pernah dibuat. Apa yang terjadi kalau kamu menulis ke situ?",
-          "Method-nya mengubah bank itu, jadi dia butuh pointer. Dan dia bisa membuat sendiri map-nya, di kali pertama",
-          "type Bank struct { balances map[string]int }. Di Deposit: kalau b.balances == nil, buat dulu. Lalu b.balances[name] += amount",
+          "Di Bank yang baru, map-nya nil, karena belum ada yang membuatnya. Apa yang terjadi kalau kamu menulis ke map nil?",
+          "Method ini mengubah banknya, jadi receiver-nya pointer. Kalau map-nya masih nil, method ini bisa membuatnya dulu",
+          "Tulis type Bank struct dengan balances map[string]int. Di Deposit, kalau b.balances masih nil, isi dengan make(map[string]int). Setelah itu, tambahkan amount ke b.balances[name]",
         ],
       },
       {
-        title: "Dari satu ke yang lain",
+        title: "Kirim uang ke orang lain",
         prompt:
-          "Tulis method `Transfer`. Dia menerima siapa yang memberi, siapa yang menerima, dan jumlah di atas 0, lalu mengembalikan error. Orang tanpa rekening menghasilkan `ErrNoAccount`, dan pemberi yang uangnya kurang menghasilkan `ErrNoMoney`. Di depannya ada nama orang itu dan titik dua, seperti `zoe: no such account`. Kalau ada error, tidak ada uang yang berpindah",
+          "Tulis method `Transfer`. Method ini menerima nama pengirim, nama penerima, dan jumlah uang di atas 0, lalu mengembalikan error, atau `nil` kalau uangnya sudah dipindahkan. Kalau salah satunya tidak punya rekening, error-nya `ErrNoAccount`. Kalau uang pengirimnya kurang, error-nya `ErrNoMoney`. Taruh nama orang itu di depannya, seperti `zoe: no such account`, dan `errors.Is` harus tetap bisa menemukan error-nya. Kalau ada error, tidak boleh ada uang yang berpindah",
         cases: [
-          "yang memberi tidak punya rekening, atau memberikan semuanya",
-          "ada yang mengirim uang ke dirinya sendiri",
+          "pengirimnya tidak punya rekening, atau mengirim semua uangnya",
+          "seseorang mengirim uang ke dirinya sendiri",
         ],
         hints: [
-          "Periksa semuanya dulu. Baru kalau semua beres, sentuh uangnya",
-          "Orang yang saldonya 0 tetap punya rekening, jadi ambil dua hasil dari map. Dan %w menyimpan error-nya di dalam",
-          'Untuk pemberi dan penerima: _, ok := b.balances[name], dan kalau !ok, return fmt.Errorf("%s: %w", name, ErrNoAccount). Lalu periksa jumlahnya dengan cara yang sama. Di akhir kurangi yang satu, tambahkan ke yang lain, dan return nil',
+          "Lakukan semua pengecekan dulu. Ubah saldonya cuma kalau sudah tidak ada yang bisa salah",
+          "Orang yang saldonya 0 tetap punya rekening. Jadi ambil dua hasil dari map untuk mengeceknya. Lalu placeholder mana di fmt.Errorf yang menyimpan error-nya di dalam?",
+          'Untuk kedua nama, tulis _, ok := b.balances[name]. Kalau ok berisi false, return fmt.Errorf("%s: %w", name, ErrNoAccount). Kalau uang pengirimnya kurang dari amount, lakukan hal yang sama dengan ErrNoMoney. Lalu ubah kedua saldonya dan return nil',
         ],
       },
       {
-        title: "Daftar di pintu",
+        title: "Daftar semua rekening menurut nama",
         prompt:
-          "Tulis method `Report`. Dia mengembalikan daftar teks seperti `ana: 20`, satu untuk tiap orang, diurutkan menurut nama",
+          "Tulis method `Report`. Method ini mengembalikan daftar teks, satu untuk tiap rekening, terurut menurut nama. Tiap teks berisi nama dan saldonya, seperti `ana: 20`. Untuk bank tanpa rekening, daftarnya kosong",
         cases: [
-          "orangnya lebih banyak, atau tidak ada",
-          "satu nama diawali nama lain",
+          "belum ada rekening, lalu ada enam",
+          "satu nama adalah awal dari nama lain",
         ],
         hints: [
-          "Menelusuri map-nya langsung memberi urutan yang berbeda-beda",
-          "Urutkan namanya dulu, dan cari tiap jumlah sambil jalan. Apa yang dikembalikan append?",
-          'for _, name := range slices.Sorted(maps.Keys(b.balances)), dan lines = append(lines, fmt.Sprintf("%s: %d", name, b.balances[name]))',
+          "Kalau map-nya langsung ditelusuri, urutan namanya beda-beda setiap kali",
+          "Ambil dulu nama-namanya dari map sebagai daftar yang terurut. Lalu telusuri daftar itu, dan buat satu teks untuk tiap nama",
+          'Loop dengan for _, name := range slices.Sorted(maps.Keys(b.balances)). Di dalamnya, append fmt.Sprintf("%s: %d", name, b.balances[name]) ke sebuah daftar, dan return daftar itu di akhir',
         ],
       },
       {
-        title: "Patungan untuk pesta",
+        title: "Kumpulkan uang untuk pesta",
         prompt:
-          "Semua orang patungan 10 ke rekening bernama `pot`. Tulis `collect`. Dia menerima sesuatu yang bisa memindahkan uang dan daftar nama. Di error pertama dia berhenti dan mengembalikan error itu, dan yang sudah bayar tetap sudah bayar. Nilai pertamanya sebuah `Mover`. Tulis juga interface itu, supaya `Bank` dan `Practice` sama-sama cocok",
-        cases: ["tidak ada yang datang ke pestanya"],
+          "Setiap orang yang datang ke pesta membayar 10 ke rekening `pot`. Tulis function `collect`. Function ini menerima sebuah `Mover` dan daftar nama, lalu memindahkan 10 dari tiap orang ke `pot`, sesuai urutan daftarnya. Di error pertama, function-nya berhenti dan mengembalikan error itu. Yang sudah membayar sebelumnya tidak dapat uangnya kembali. Kalau semuanya lancar, yang dikembalikan `nil`. Tulis juga interface `Mover`, supaya `*Bank` dan `Practice` sama-sama cocok",
+        cases: ["daftar namanya kosong"],
         hints: [
-          "Apa yang dibutuhkan collect dari nilai pertamanya? Cuma satu hal, dan kedua type sudah punya",
-          "Interface-nya satu baris: method-nya tanpa kode. Di dalam loop, lihat error-nya sebelum lanjut",
-          'type Mover interface { Transfer(from, to string, amount int) error }. Di dalam loop: if err := m.Transfer(name, "pot", 10); err != nil, return err',
+          "Cari method yang dimiliki Bank dan Practice. Cuma itu yang dibutuhkan collect, jadi cuma itu juga isi interface-nya",
+          "Di dalam interface, tulis baris pertama method itu, tanpa func, receiver, dan kodenya. Di dalam loop, cek error dari tiap pemanggilan sebelum lanjut",
+          'Mover berisi satu baris: Transfer(from, to string, amount int) error. Di dalam loop, tulis if err := m.Transfer(name, "pot", 10); err != nil, dan return err di dalamnya. Setelah loop, return nil',
         ],
       },
     ],
