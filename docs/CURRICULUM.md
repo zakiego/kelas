@@ -126,7 +126,7 @@ The step types are `read`, `quiz`, `sort`, `write`, `essay`, `hash-lab` and `cod
 | How the web works | Yes. `http` steps read whole messages, and a small browser, CDN and server act on them. `js` steps have a `fetch` | Nothing |
 | React | Yes. `jsx` steps run real React on a small page in the worker, and the learner can use the component. No layout there, so nothing has a size | A server half for React Advanced, about pages that are drawn twice |
 | Build an API | Yes: a function from `Request` to `Response` | Nothing |
-| ui-sdk | Yes | Nothing |
+| ui-sdk | Yes, the real library since 2026-12-28 | Nothing |
 | SQL | Yes. `sql` steps run on real SQLite, 0.4 MB. It's the build of SQLite's own makers and not sql.js, because sql.js can't refuse text in double quotes, stop a query from the inside or count its steps, and that's worth 0.1 MB. PGlite is real Postgres but over 5 MB, too much for a phone. Two people at once, locks and isolation levels are drawings and questions, because one SQLite in one tab can't show them honestly | Nothing |
 | Git | No | A `git` language: a small stand-in that keeps commits, branches and files, and prints the graph. isomorphic-git is 69 KB, but it has no commands and needs a file system, so most of the work would be left |
 | Algorithms | Yes. `work` on a `write` step counts steps, so "it gives the right answer but takes too many steps" can be told | Nothing |
@@ -500,6 +500,10 @@ What writing it showed, all the agent's picks:
 **Basic, live.** After this you can build a control that works with a keyboard and a screen reader.
 
 What ui-sdk is, Compose a component, Default or controlled, Open a dialog, Style from state, Name every control, then Checkpoint: the settings dialog. One level is enough: the rest is in the library's own docs, and a lesson would only go stale. It needs React, so it comes after React Basic in the track.
+
+- 2026-12-28, the agent's pick on Zaki's go: the steps run the real ui-sdk on real React, and the learner can use the dialog and the switch. Before, a small copy of ours guessed what they would do. The questions and answers are the same, so progress stays.
+- One given line changed: the dialog in the last typed step of the checkpoint has `defaultOpen`, because nothing opens it and the real one stays closed.
+- The real library says more than the copy did. An input in a `label` has a name now, and ui-sdk's own warnings show, like a trigger without a name.
 
 ### How hashing works
 

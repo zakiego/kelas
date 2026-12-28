@@ -525,3 +525,5 @@ Code and what it prints stay in English, comments in code are translated. When a
   - A draw: the whole table is sketched again on paper, and only the second apple goes on the wall.
   - Typing first: a small sign with the letters, and a big wall of tiles that spells the same word. The duck drops the half te when an a comes, and starts again for tea.
   - Drawn twice: the server's painting comes with a stamp, and the duck lays its own on top. When one shows the morning and the other the night, the duck paints it again.
+
+- 2026-12-28, ui-sdk on the learner's page: ui-sdk has no look, so the page gives its switch, dialog and icon buttons a plain one (`live-css.ts`). The dialog opens under its button, so the button's own color stays in sight. The agent's pick, not Zaki's.
