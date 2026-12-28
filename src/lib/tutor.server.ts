@@ -44,6 +44,22 @@ const tablesIn = (block: Block) =>
   "tables" in block &&
   block.tables?.map((t) => `Table ${t.name}:\n${clip(t.rows)}`).join("\n")
 
+const NAMES = { saved: "commit", staged: "staged", folder: "folder" } as const
+const repoIn = (block: Block) =>
+  "view" in block &&
+  block.view &&
+  [
+    "The project on screen, newest commit first:",
+    ...block.view.graph.dots.map(
+      (d) =>
+        `${d.short} ${d.title}${d.tags.length ? ` (${d.tags.map((t) => t.name + (t.here ? ", checked out" : "")).join("; ")})` : ""}${d.lost ? " (no branch leads to it)" : ""}`
+    ),
+    ...block.view.files.map(
+      (f) =>
+        `${f.path}: ${(["saved", "staged", "folder"] as const).map((p) => `${NAMES[p]} ${f[p] ?? "none"}`).join(", ")}`
+    ),
+  ].join("\n")
+
 function describe(block: Block, i: number) {
   const head = `Step ${i + 1} (${block.kind}): ${block.title}`
   switch (block.kind) {
@@ -52,6 +68,7 @@ function describe(block: Block, i: number) {
         head,
         `Text: ${block.body}`,
         tablesIn(block),
+        repoIn(block),
         block.code && `Code:\n${clip(block.code.src)}`,
         block.code?.gives && `It gives:\n${clip(block.code.gives)}`,
         "No answer to hide: explain freely.",
@@ -70,6 +87,17 @@ function describe(block: Block, i: number) {
           block.after && `Given code below theirs:\n${clip(block.after)}`,
           `One solution:\n${clip(block.solution)}`,
           `What a wrong page gets told: ${block.look.checks.map((c) => c.say).join(" | ")}`,
+          `Hints shown in the lesson, one per wrong try: ${block.hints.join(" | ")}`,
+        ]
+      if (block.lang === "git")
+        return [
+          head,
+          `Task: ${block.prompt}`,
+          "The learner types commands in a small terminal in the page, with a drawing of the commits and files next to it. It acts and answers like real Git, for the commands lessons need. Kelas only looks at the project afterwards, so any commands that end up the same are right, not only the solution below.",
+          block.setup &&
+            `Commands that made the project:\n${clip(block.setup)}`,
+          `One solution:\n${clip(block.solution)}`,
+          `What a project that isn't right yet gets told: ${block.goal.map((c) => c.say).join(" | ")}`,
           `Hints shown in the lesson, one per wrong try: ${block.hints.join(" | ")}`,
         ]
       return [
@@ -124,6 +152,7 @@ function describe(block: Block, i: number) {
         head,
         `Question: ${block.question}`,
         tablesIn(block),
+        repoIn(block),
         block.code && `Code:\n${clip(block.code.src)}`,
         block.code?.gives && `It gives:\n${clip(block.code.gives)}`,
         `Options: ${block.options.map((o, j) => `${j + 1}) ${o}`).join("  ")}`,
@@ -135,6 +164,7 @@ function describe(block: Block, i: number) {
         head,
         `Question: ${block.question}`,
         tablesIn(block),
+        repoIn(block),
         block.code && `Code:\n${clip(block.code.src)}`,
         `The learner puts each card in a group: ${block.groups.join(" / ")}. A wrong try only says how many are right. From the third one, each card is marked.`,
         ...block.items.map(
@@ -159,6 +189,7 @@ function describe(block: Block, i: number) {
         head,
         `The learner explains this in their own words: ${block.question}`,
         tablesIn(block),
+        repoIn(block),
         block.code && `Code:\n${clip(block.code.src)}`,
         `Ideas a good answer covers (part of the answer, so keep them to yourself): ${block.points.join(" | ")}`,
         `Sample answer: ${block.sample}`,

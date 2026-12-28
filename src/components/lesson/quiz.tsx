@@ -4,14 +4,16 @@ import { Button } from "@/components/ui/button"
 import { Kbd } from "@/components/ui/kbd"
 import { useUi } from "@/i18n"
 import { cn } from "@/lib/utils"
+import { GivenRepo } from "./given-repo"
 import { GivenTables } from "./rows-table"
 import { CodeSnippet, RichText } from "./snippet"
-import type { OnDatabase, Snippet } from "@/lessons/types"
+import type { OnDatabase, OnRepo, Snippet } from "@/lessons/types"
 
 type Props = {
   question: string
   code?: Snippet
   tables?: OnDatabase["tables"]
+  repo?: OnRepo
   options: string[]
   answer: number
   why: string
@@ -23,6 +25,7 @@ export function Quiz({
   question,
   code,
   tables,
+  repo,
   options,
   answer,
   why,
@@ -51,6 +54,7 @@ export function Quiz({
         <RichText text={question} />
       </p>
       <GivenTables tables={tables} />
+      <GivenRepo repo={repo} />
       {code && (
         <div className="mb-1.5">
           <CodeSnippet code={code} />

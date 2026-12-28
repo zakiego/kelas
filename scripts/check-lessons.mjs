@@ -8,6 +8,7 @@ import { readFile, readdir, writeFile } from "node:fs/promises"
 import {
   dropConnection,
   load,
+  loadGit,
   loadPython,
   loadReact,
   loadSql,
@@ -29,6 +30,7 @@ const { CODES, inBoth, inCode } = await load("/src/lessons/in-code.ts")
 await loadPython()
 await loadReact()
 await loadSql()
+await loadGit()
 const { lessons } = await load("/src/i18n/id/lessons/index.ts")
 const indonesian = buildLessons(lessons)
 
@@ -151,6 +153,8 @@ for (const file of await readdir("src/components/lesson/figures/words")) {
 
 const page = await load("/src/components/lesson/page-words.ts")
 walk("page-words", page.words.en, page.words.id)
+const gitWords = await load("/src/components/lesson/git-words.ts")
+walk("git-words", gitWords.words.en, gitWords.words.id)
 
 const loadWords = await load("/src/components/lesson/load-words.ts")
 walk("load-words", loadWords.words.en, loadWords.words.id)
@@ -181,6 +185,7 @@ function text(b) {
     copies: b.copies?.map((c) => c.say),
     axes: b.visual?.axes,
     checks: b.look?.checks.map((c) => c.say),
+    goal: Array.isArray(b.goal) ? b.goal.map((c) => c.say) : undefined,
   }
 }
 // What decides an answer. It has to be the same in every language.
@@ -203,6 +208,7 @@ const logic = (b) =>
     groups: b.groups?.length,
     items: b.items?.map((i) => i.group),
     hints: b.hints?.length,
+    goal: Array.isArray(b.goal) ? b.goal.map((c) => String(c.ok)) : b.goal,
     look: b.look && {
       ...b.look,
       checks: b.look.checks.map((c) => ({ ...c, say: 0, ok: String(c.ok) })),
@@ -306,7 +312,7 @@ async function checkRows(where, block) {
   const { db, add, show = [], folded = [], code } = block
   const setup = [db, add].filter(Boolean).join(";\n")
   const queries = [...show, ...folded].map((name) => `SELECT * FROM ${name}`)
-  if (code?.run) queries.push(code.src)
+  if (code?.run && code.lang === "sql") queries.push(code.src)
   if (queries.length && !db) bad(where, "shows tables without a `db`")
   for (const src of queries) {
     const { error, table } = await runSql({ setup, src })
@@ -453,6 +459,7 @@ for (const [p, path] of english.paths.entries()) {
       const known = [block.before, block.after, block.solution, block.expected]
         .concat(
           block.sim,
+          block.setup,
           block.web,
           block.app,
           block.files?.flatMap((f) => [f.name, f.src]).join("\n"),
@@ -461,7 +468,7 @@ for (const [p, path] of english.paths.entries()) {
           block.types?.probes?.map((p) => p.code).join("\n"),
           'Response.json(value) ["", "teas", "7"] writeLog(id, text) /orders?user=budi GET Number(null) Number("abc") NaN save({ owner, text, done }) DELETE /chores/5',
           'String(5) Number("5") for...in any { handle(event: T): void }',
-          'div undefined null key={Math.random()} useMemo(() => work(a), [a]) slice(start, end) startTransition(() => { … }) disabled={true} { is: "done", books } { is: "failed" }',
+          'main div undefined null key={Math.random()} useMemo(() => work(a), [a]) slice(start, end) startTransition(() => { … }) disabled={true} { is: "done", books } { is: "failed" }',
           "toPay(80, 0) vi.advanceTimersByTime(ms)",
           'a[a > 4] DRINKS.index("latte")',
           '#000 #fff !important normal 3.5rem 14rem break split atob Date.now() exp $ true false name=value tokens.delete(id) Map Cache-Control: no-cache rows.slice(2, 4) loadPage(1) { items, more } find(text, signal) includes shift Math.floor(2.5) "ana" < "budi"'
@@ -509,7 +516,7 @@ for (const [p, path] of english.paths.entries()) {
         !tries &&
         (block.work ||
           block.tests ||
-          ["py", "sql"].includes(block.lang) ||
+          ["py", "sql", "git"].includes(block.lang) ||
           code)
       )
         bad(where, "has no other answers in scripts/tries")
@@ -531,9 +538,14 @@ for (const [p, path] of english.paths.entries()) {
             `refuses a right answer:\n${src}\n  ${error ? faultText(en, error) : notes.map((n) => noteText(en, block, n))}`
           )
       }
-      for (const src of wrong)
-        if ((await gradeWrite(block, src)).status !== "wrong")
-          bad(where, `accepts a wrong answer:\n${src}`)
+      for (const one of wrong) {
+        // For a project in Git, `say` is the number of the check that should fail.
+        const { src, say } = typeof one === "string" ? { src: one } : one
+        const { status, notes } = await gradeWrite(block, src)
+        if (status !== "wrong") bad(where, `accepts a wrong answer:\n${src}`)
+        else if (say !== undefined && notes[0]?.at !== say)
+          bad(where, `says check ${notes[0]?.at} and not ${say} about:\n${src}`)
+      }
       for (const src of slow) {
         const { status, notes } = await gradeWrite(block, src)
         if (status !== "wrong" || notes[0]?.kind !== "slow")
@@ -775,6 +787,7 @@ const broken = await load("/src/lib/grade-write.ts")
 await loadPython()
 await loadReact()
 await loadSql()
+await loadGit()
 for (const [path, code] of english.paths.flatMap((p) =>
   codesOf(p).map((c) => [p, c])
 )) {

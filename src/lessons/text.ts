@@ -2,6 +2,8 @@ import { files } from "virtual:lesson-files"
 import type { ComponentType } from "react"
 import type { FigureName } from "@/components/lesson/figures/names"
 import type { Lang } from "@/i18n/lang"
+import type { gitKit } from "@/lib/git-kit"
+import { setGit } from "@/lib/git-steps"
 import { setLoadKit } from "@/lib/load"
 import type { loadKit } from "@/lib/load-kit"
 import { setPageKit } from "@/lib/page"
@@ -26,6 +28,8 @@ export type LevelSteps = {
   reactKit?: typeof reactKit
   // The same for SQL.
   sqlKit?: typeof sqlKit
+  // Only in a level with a project in Git.
+  gitKit?: typeof gitKit
   // Only in a level with html steps.
   pageKit?: typeof pageKit
   // Only in a level with load steps.
@@ -57,6 +61,7 @@ export function loadSteps(
     if (got.pythonKit) setPython(got.pythonKit)
     if (got.reactKit) setReact(got.reactKit)
     if (got.sqlKit) setSql(got.sqlKit)
+    if (got.gitKit) setGit(got.gitKit)
     if (got.pageKit) setPageKit(got.pageKit)
     if (got.loadKit) setLoadKit(got.loadKit)
   })

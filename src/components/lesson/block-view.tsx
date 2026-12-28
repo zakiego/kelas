@@ -9,6 +9,7 @@ import { SortBlock } from "./sort-block"
 import { TokenLab } from "./token-lab"
 import { WriteBlock } from "./write-block"
 import { useLang } from "@/i18n"
+import { git } from "@/lib/git-steps"
 import { loadParts } from "@/lib/load"
 import { stepDraftKey } from "@/lib/drafts"
 import type { Block } from "@/lessons/types"
@@ -55,12 +56,29 @@ export function BlockView({
           figure={block.figure}
           code={block.code}
           tables={block.tables}
+          repo={block}
           done={done}
           hideButton={hideReadButton}
           onDone={onDone}
         />
       )
-    case "write":
+    case "write": {
+      const { GitStep } = git() ?? {}
+      if (block.lang === "git")
+        return (
+          GitStep && (
+            <GitStep
+              block={block}
+              draftKey={draftKey}
+              done={done}
+              solo={solo}
+              kept={kept}
+              onKeep={onKeep}
+              onDone={onDone}
+              onNext={onNext}
+            />
+          )
+        )
       return (
         <WriteBlock
           block={block}
@@ -74,6 +92,7 @@ export function BlockView({
           onNext={onNext}
         />
       )
+    }
     case "hash-lab":
       return (
         <HashLab
@@ -103,6 +122,7 @@ export function BlockView({
           question={block.question}
           code={block.code}
           tables={block.tables}
+          repo={block}
           options={block.options}
           answer={block.answer}
           why={block.why}
@@ -139,6 +159,7 @@ export function BlockView({
           question={block.question}
           code={block.code}
           tables={block.tables}
+          repo={block}
           sample={block.sample}
           solo={solo}
           mustPass={mustPass}

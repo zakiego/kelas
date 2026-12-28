@@ -127,6 +127,11 @@ Glossary, the same in every path:
 | clerk, capsule, tube (of the post room) | petugas, kapsul, tabung |
 | get around (a check) | mengakali, never melewati: that's also to pass through |
 | stranger (someone unknown) | orang tak dikenal, never orang asing: that's a foreigner |
+| commit, branch, merge, stash | commit, branch, merge, stash |
+| conflict | konflik |
+| tray (the staging area) | nampan |
+| jar, tag (a commit, a branch) | toples, label |
+| history (in Git) | riwayat |
 | the night fair | pasar malam |
 | the booth, clerk, big book | loket, petugas, buku besar |
 | line (of people waiting) | antrean |
@@ -563,6 +568,13 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Customers are fish: Ana is blue and Budi is green, like their browsers in the web scenes. The grey pike is whoever doesn't use the form. He isn't a hacker with tools, he just puts a capsule in the open end of the tube.
   - Facts the drawings must keep: the form works, it only isn't the one way in. In the open wall, what leaks is the error text itself, and the number on the visitor's note is the same as in the log. With the invoice, the first question has a check mark every time, and only the second one is missing.
   - A fresh reader saw only the pictures, without captions, and got the idea of all four. After that the answer is seen going up the tube, the slip hangs next to the rule it breaks, and Ana is in the picture when her invoice goes to somebody else.
+- 2026-12-28, Git steps: a terminal where the learner types real commands. The orchestrator thread asked for it, for Zaki's "Jangan cuman basic dong, desain beneran lengkap semua muanya. Di semua path". How it works is the agent's pick, not Zaki's.
+  - It answers like real Git, word for word, also the long and unfriendly answers. Learning to read those is half of not being afraid of Git. The app's own words come after them, start with "Kelas says", and look different.
+  - Enter runs a line, and the step is done as soon as the project is right. Check is for who thinks it's done and sees nothing happen: it says what isn't true yet, and that earns a hint. Looking around with `git status` never counts as a try.
+  - The drawing is next to the terminal on a wide screen and above it on a phone. Commits are a list, newest on top like in `git log`, with the names on the right. A name slides to its new commit, because "a branch is a name on a commit" is the idea people miss. Commits nobody leads to anymore stay in sight, dashed.
+  - A file is three sheets: in the commit, staged, in the folder. The same letter is the same text, so nothing rests on color.
+  - Room for the end result is there from the start, so nothing moves under the learner's hands.
+  - Up and down walk through what was typed, and Tab finishes a command, a branch or a file on screen. It never knows the solution. Touch screens get a button to run a line and a row of signs.
 - 2026-12-28, a design under load: a step where the learner changes a design, opens the doors and sees what happens to a crowd. The orchestrator thread asked for something to do and not only to read, for Zaki's "desain beneran lengkap semua muanya". How it looks and works is the agent's pick, not Zaki's.
   - The design is one list, in the order a request goes through it: a row for each part with its icon, a minus and a plus, and how busy it was. No canvas with boxes to drag, because that's fiddly on a phone and the order of the parts is never the question.
   - What can't be changed is in the list too, like the one database, or nobody sees that it's the full one. A bar turns red at 100%, and the number is next to it.
