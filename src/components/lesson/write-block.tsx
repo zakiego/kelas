@@ -397,9 +397,11 @@ export function WriteBlock({
     // left, the code on the right. The order here is the reading and Tab order.
     <div ref={root} className="flex flex-col gap-4 split:contents">
       <div className="flex flex-col gap-4 split:col-start-1 split:row-start-2">
-        <p className="font-medium">
-          <RichText text={block.prompt} />
-        </p>
+        {block.prompt.split("\n\n").map((paragraph, i) => (
+          <p key={i} className="font-medium">
+            <RichText text={paragraph} />
+          </p>
+        ))}
         {visual?.kind === "buckets" && drawn && (
           <LiveBuckets fn={visual.fn} src={drawn} onDrawn={onDrawn} />
         )}

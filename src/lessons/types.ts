@@ -85,7 +85,8 @@ export type OnRepo = {
 type WriteStep = {
   kind: "write"
   title: string
-  // Says what the result should do, not what to type.
+  // Says what the result should do, not what to type. An empty line starts a new
+  // paragraph, for a new sign that has to be explained first.
   prompt: string
   // Given code, shown read-only above and below the empty editor.
   before?: string
