@@ -2,10 +2,10 @@
 const en = {
   fingerprint: {
     captions: [
-      "Three texts, from tiny to huge. Each card is the same size",
-      "hi has 2 characters, and its hash has 64",
-      "A sentence with 24 characters: also 64",
-      "A whole book with 500,000 characters: still 64",
+      "Three texts: a short note, a sentence and a whole book. Each has an empty card of the same size for its hash",
+      "The note says hi, which is 2 characters. The fingerprint on its card is the hash, with 64 characters",
+      "The sentence has 24 characters. Its hash is a different one, but it has 64 characters too",
+      "The book has 500,000 characters, and its hash still has 64. The length of the text makes no difference",
     ],
     actions: ["Hash hi", "Hash the sentence", "Hash the book"],
     alt: [
@@ -19,12 +19,12 @@ const en = {
   },
   same: {
     captions: [
-      "The recipe is cat, and the ingredients are its letters",
-      "The first cake, with its hash on top",
-      "The same recipe again gives the same cake",
-      "And again. It never comes out different",
+      "The recipe is the text cat. Its letters c, a and t are the ingredients, and the oven is the hash function",
+      "The first cake is done. The pattern on top is the hash of cat, and it starts with 77af778b",
+      "The same letters go in again, and the second cake has exactly the same pattern",
+      "The third time gives the same pattern too. The same text always gives the same hash",
     ],
-    actions: ["Bake cat", "Bake it again", "One more time"],
+    actions: ["Bake cat", "Bake it again", "Bake it once more"],
     alt: [
       "A recipe that says cat stands next to three jars, c, a and t, and an oven. Three plates are empty",
       "The letters go into the oven and a cake comes out. The pattern on top is the hash of cat",
@@ -34,9 +34,9 @@ const en = {
   },
   change: {
     captions: (moved: number) => [
-      "Two notes that both say hello, with the same hash",
-      "Now one letter is different: hello and hellp",
-      `One letter changed, and ${moved} of 64 characters in the hash are different`,
+      "Both notes say hello, so the fingerprints under them, their hashes, are the same",
+      "On the second note, the last letter is now a p. The text is new, so it needs a new hash",
+      `Only one letter changed, but ${moved} of the 64 characters in the hash are different`,
     ],
     actions: ["Change o to p", "Hash it again"],
     alt: [
@@ -47,11 +47,11 @@ const en = {
   },
   oneWay: {
     captions: [
-      "The letters of hello are the fruit",
-      "Text to hash is easy, like fruit to smoothie",
-      "Hash back to text: no blender can do that",
+      "The five pieces of fruit are the letters of the text hello",
+      "The blender is the hash function. Out comes the smoothie, which is the hash of hello. This direction is easy",
+      "The other way doesn't work. You can't get the fruit back from the smoothie, or the text from the hash",
     ],
-    actions: ["Blend it", "Now go back"],
+    actions: ["Blend it", "Try to go back"],
     alt: [
       "Five pieces of fruit with the letters of hello lie in a bowl next to a blender and an empty glass",
       "The fruit went through the blender and the glass is full of smoothie. The hash of hello is on it",
@@ -60,10 +60,10 @@ const en = {
   },
   letters: {
     captions: [
-      "26 seats, one for every letter from a to z",
-      "c always sits in seat 99",
-      "a sits in seat 97",
-      "t sits in seat 116",
+      "The cinema has 26 seats, one for every letter from a to z. The number on a seat is the char code of its letter",
+      "c sits in seat 99, so the char code of c is 99",
+      "a is the first letter, so it sits in the first seat, number 97",
+      "t sits in seat 116. Now the whole word cat is written as numbers: 99, 97 and 116",
     ],
     actions: ["Seat c", "Seat a", "Seat t"],
     alt: [
@@ -75,17 +75,17 @@ const en = {
   },
   buckets: {
     captions: (word: string, sum: number, rounds: number, box: number) => [
-      `Which box does ${word} go in?`,
-      "Each letter is a number",
-      `${word} adds up to ${sum}, so it takes ${sum} hops along the boxes`,
-      `After box 4 it starts again at 0. That's ${rounds} full rounds, with ${box} hops left over`,
-      `The leftover hops end at box ${box}, so ${word} goes in there`,
+      `The envelope is the key ${word}. Which of the 5 boxes does it go in?`,
+      "First, look up the char code of each letter",
+      `Together they make ${sum}. So the envelope hops ${sum} times along the boxes, starting at box 0`,
+      `After box 4 it starts again at box 0. That's ${rounds} full rounds of 5 hops, and ${box} hops are left over`,
+      `Those last ${box} hops end at box ${box}, so ${word} goes in box ${box}`,
     ],
     actions: (nextWord?: string) => [
-      "Look at the letters",
+      "Show the char codes",
       "Add them up",
       "Start hopping",
-      "Drop it in",
+      "Put it in the box",
       ...(nextWord ? [`Try ${nextWord}`] : []),
     ],
     alt: (
@@ -109,10 +109,10 @@ const en = {
 const id: typeof en = {
   fingerprint: {
     captions: [
-      "Tiga teks, dari yang mungil sampai yang raksasa. Kartunya sama besar",
-      "hi cuma 2 karakter, dan hash-nya 64",
-      "Satu kalimat dengan 24 karakter: 64 juga",
-      "Satu buku dengan 500.000 karakter: tetap 64",
+      "Ada tiga teks: catatan pendek, satu kalimat, dan satu buku penuh. Masing-masing punya kartu kosong yang sama besar untuk hash-nya",
+      "Catatannya bertuliskan hi, cuma 2 karakter. Sidik jari di kartunya itu hash-nya, 64 karakter",
+      "Kalimatnya 24 karakter. Hash-nya beda, tapi panjangnya juga 64 karakter",
+      "Bukunya 500.000 karakter, dan hash-nya tetap 64. Panjang teksnya tidak berpengaruh",
     ],
     actions: ["Hash hi", "Hash kalimatnya", "Hash bukunya"],
     alt: [
@@ -126,12 +126,12 @@ const id: typeof en = {
   },
   same: {
     captions: [
-      "Resepnya cat, dan bahannya huruf-hurufnya",
-      "Kue pertama, dengan hash-nya di atas",
-      "Resep yang sama lagi, kuenya sama juga",
-      "Sekali lagi. Hasilnya tidak pernah beda",
+      "Resepnya adalah teks cat. Huruf c, a, dan t itu bahannya, dan ovennya itu hash function",
+      "Kue pertama jadi. Pola di atasnya itu hash dari cat, diawali 77af778b",
+      "Huruf yang sama dimasukkan lagi, dan pola di kue kedua persis sama",
+      "Yang ketiga polanya juga sama. Teks yang sama selalu memberi hash yang sama",
     ],
-    actions: ["Panggang cat", "Panggang lagi", "Sekali lagi"],
+    actions: ["Panggang cat", "Panggang lagi", "Panggang sekali lagi"],
     alt: [
       "Resep bertuliskan cat berdiri di samping tiga stoples, c, a, dan t, dan sebuah oven. Tiga piring masih kosong",
       "Huruf-hurufnya masuk oven dan keluar jadi kue. Pola di atasnya adalah hash dari cat",
@@ -141,9 +141,9 @@ const id: typeof en = {
   },
   change: {
     captions: (moved) => [
-      "Dua kertas sama-sama bertuliskan hello, hash-nya sama",
-      "Sekarang satu hurufnya beda: hello dan hellp",
-      `Satu huruf diganti, ${moved} dari 64 karakter di hash-nya jadi beda`,
+      "Kedua kertas bertuliskan hello, jadi sidik jari di bawahnya, yaitu hash-nya, juga sama",
+      "Di kertas kedua, huruf terakhirnya sekarang p. Teksnya baru, jadi butuh hash baru",
+      `Cuma satu huruf yang diganti, tapi ${moved} dari 64 karakter di hash-nya jadi beda`,
     ],
     actions: ["Ganti o jadi p", "Hash lagi"],
     alt: [
@@ -154,11 +154,11 @@ const id: typeof en = {
   },
   oneWay: {
     captions: [
-      "Huruf-huruf hello itu buahnya",
-      "Teks jadi hash itu gampang, seperti buah jadi jus",
-      "Hash balik jadi teks: tidak ada blender yang bisa",
+      "Kelima buah itu huruf-huruf dari teks hello",
+      "Blendernya itu hash function. Hasilnya jus, yaitu hash dari hello. Ke arah ini gampang",
+      "Arah sebaliknya tidak bisa. Jus tidak bisa jadi buah lagi, dan hash tidak bisa jadi teks lagi",
     ],
-    actions: ["Blender", "Sekarang balikkan"],
+    actions: ["Blender", "Coba kembalikan"],
     alt: [
       "Lima buah dengan huruf-huruf hello ada di mangkuk, di samping blender dan gelas kosong",
       "Buahnya sudah diblender dan gelasnya penuh jus. Hash dari hello ada di gelas itu",
@@ -167,10 +167,10 @@ const id: typeof en = {
   },
   letters: {
     captions: [
-      "26 kursi, satu untuk tiap huruf dari a sampai z",
-      "c selalu duduk di kursi 99",
-      "a duduk di kursi 97",
-      "t duduk di kursi 116",
+      "Bioskop ini punya 26 kursi, satu untuk tiap huruf dari a sampai z. Nomor di kursinya itu char code dari hurufnya",
+      "c duduk di kursi 99, jadi char code dari c itu 99",
+      "a itu huruf pertama, jadi duduk di kursi pertama, nomor 97",
+      "t duduk di kursi 116. Sekarang seluruh kata cat sudah jadi angka: 99, 97, dan 116",
     ],
     actions: ["Dudukkan c", "Dudukkan a", "Dudukkan t"],
     alt: [
@@ -182,17 +182,17 @@ const id: typeof en = {
   },
   buckets: {
     captions: (word, sum, rounds, box) => [
-      `${word} masuk kotak mana?`,
-      "Tiap huruf itu angka",
-      `Angka huruf-hurufnya dijumlahkan jadi ${sum}, jadi ${word} melompat ${sum} kali di atas kotak`,
-      `Setelah kotak 4 balik lagi ke 0. Jadi ${rounds} putaran penuh, sisa ${box} lompatan`,
-      `Sisa lompatannya berhenti di kotak ${box}, jadi ${word} masuk ke situ`,
+      `Surat ini adalah key ${word}. Dari 5 kotak itu, dia masuk ke kotak mana?`,
+      "Pertama, lihat char code dari tiap huruf",
+      `Kalau dijumlahkan hasilnya ${sum}. Jadi suratnya melompat ${sum} kali di atas kotak, mulai dari kotak 0`,
+      `Setelah kotak 4, dia mulai lagi dari kotak 0. Jadi ada ${rounds} putaran penuh berisi 5 lompatan, dan sisanya ${box} lompatan`,
+      `${box} lompatan terakhir itu berhenti di kotak ${box}, jadi ${word} masuk ke kotak ${box}`,
     ],
     actions: (nextWord) => [
-      "Lihat hurufnya",
+      "Lihat char code-nya",
       "Jumlahkan",
       "Mulai melompat",
-      "Masukkan",
+      "Masukkan ke kotak",
       ...(nextWord ? [`Coba ${nextWord}`] : []),
     ],
     alt: (word, sum, rounds, box, numbers) => [

@@ -23,6 +23,7 @@ import { Route as RoadmapGoalRouteImport } from './routes/roadmap.$goal'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as PathsPathIndexRouteImport } from './routes/paths.$path.index'
 import { Route as PathsPathLessonRouteImport } from './routes/paths.$path.$lesson'
+import { Route as PathsPathLevelLevelRouteImport } from './routes/paths.$path.level.$level'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -94,6 +95,11 @@ const PathsPathLessonRoute = PathsPathLessonRouteImport.update({
   path: '/paths/$path/$lesson',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PathsPathLevelLevelRoute = PathsPathLevelLevelRouteImport.update({
+  id: '/paths/$path/level/$level',
+  path: '/paths/$path/level/$level',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -110,6 +116,7 @@ export interface FileRoutesByFullPath {
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/paths/$path/$lesson': typeof PathsPathLessonRoute
   '/paths/$path/': typeof PathsPathIndexRoute
+  '/paths/$path/level/$level': typeof PathsPathLevelLevelRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -126,6 +133,7 @@ export interface FileRoutesByTo {
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/paths/$path/$lesson': typeof PathsPathLessonRoute
   '/paths/$path': typeof PathsPathIndexRoute
+  '/paths/$path/level/$level': typeof PathsPathLevelLevelRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -143,6 +151,7 @@ export interface FileRoutesById {
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/paths/$path/$lesson': typeof PathsPathLessonRoute
   '/paths/$path/': typeof PathsPathIndexRoute
+  '/paths/$path/level/$level': typeof PathsPathLevelLevelRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -161,6 +170,7 @@ export interface FileRouteTypes {
     | '/api/auth/$'
     | '/paths/$path/$lesson'
     | '/paths/$path/'
+    | '/paths/$path/level/$level'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -177,6 +187,7 @@ export interface FileRouteTypes {
     | '/api/auth/$'
     | '/paths/$path/$lesson'
     | '/paths/$path'
+    | '/paths/$path/level/$level'
   id:
     | '__root__'
     | '/'
@@ -193,6 +204,7 @@ export interface FileRouteTypes {
     | '/api/auth/$'
     | '/paths/$path/$lesson'
     | '/paths/$path/'
+    | '/paths/$path/level/$level'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -210,6 +222,7 @@ export interface RootRouteChildren {
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   PathsPathLessonRoute: typeof PathsPathLessonRoute
   PathsPathIndexRoute: typeof PathsPathIndexRoute
+  PathsPathLevelLevelRoute: typeof PathsPathLevelLevelRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -312,6 +325,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PathsPathLessonRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/paths/$path/level/$level': {
+      id: '/paths/$path/level/$level'
+      path: '/paths/$path/level/$level'
+      fullPath: '/paths/$path/level/$level'
+      preLoaderRoute: typeof PathsPathLevelLevelRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -330,6 +350,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   PathsPathLessonRoute: PathsPathLessonRoute,
   PathsPathIndexRoute: PathsPathIndexRoute,
+  PathsPathLevelLevelRoute: PathsPathLevelLevelRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

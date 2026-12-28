@@ -15,6 +15,7 @@ import { uiIn, useLessons, useUi } from "@/i18n"
 import { homeStats, type PathStats } from "@/lib/learner"
 import { readTrack } from "@/lib/track"
 import { cn } from "@/lib/utils"
+import { levelLink } from "@/lib/way-up"
 
 export const Route = createFileRoute("/home")({
   loader: ({ context }) => ({
@@ -244,9 +245,7 @@ function Track({ stats, after }: { stats: PathStats; after?: PathStats }) {
               <PathMark slug={after.path.slug} className="size-7 rounded-lg" />
             )}
             <Link
-              to="/paths/$path"
-              params={{ path: after.path.slug }}
-              search={{ level: after.at?.level.id }}
+              {...levelLink(after.path, after.at?.level.id)}
               className={cn(link, "text-muted-foreground")}
             >
               {up ? t.levels.names[up.level.id] : after.path.title}
