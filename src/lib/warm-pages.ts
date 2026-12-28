@@ -7,7 +7,7 @@ import { currentStats } from "@/lib/learner"
 
 // The tabs together, then a lesson, which is the biggest.
 const PAGES = [
-  ["/home", "/roadmap", "/paths/", "/paths/$path/"],
+  ["/home", "/roadmap/", "/roadmap/$goal", "/paths/", "/paths/$path/"],
   ["/paths/$path/$lesson"],
 ]
 
