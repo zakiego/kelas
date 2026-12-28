@@ -197,6 +197,12 @@ export async function loadSql() {
   setSql(sqlKit)
   return sqlKit
 }
+// And for one with Git. Its steps draw themselves, and nothing here looks at that.
+export async function loadGit() {
+  const { gradeGit } = await load("/src/lib/grade-git.ts")
+  const { setGit } = await load("/src/lib/git-steps.ts")
+  setGit({ grade: gradeGit })
+}
 export const dropConnection = () => {
   offline = true
   vite.environments.ssr.moduleGraph.invalidateAll()

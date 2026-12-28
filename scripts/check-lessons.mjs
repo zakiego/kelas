@@ -8,6 +8,7 @@ import { readFile, readdir, writeFile } from "node:fs/promises"
 import {
   dropConnection,
   load,
+  loadGit,
   loadPython,
   loadReact,
   loadSql,
@@ -29,6 +30,7 @@ const { CODES, inBoth, inCode } = await load("/src/lessons/in-code.ts")
 await loadPython()
 await loadReact()
 await loadSql()
+await loadGit()
 const { lessons } = await load("/src/i18n/id/lessons/index.ts")
 const indonesian = buildLessons(lessons)
 
@@ -146,6 +148,8 @@ for (const file of await readdir("src/components/lesson/figures/words")) {
 
 const page = await load("/src/components/lesson/page-words.ts")
 walk("page-words", page.words.en, page.words.id)
+const gitWords = await load("/src/components/lesson/git-words.ts")
+walk("git-words", gitWords.words.en, gitWords.words.id)
 
 // --- Lessons ---
 
@@ -173,6 +177,7 @@ function text(b) {
     copies: b.copies?.map((c) => c.say),
     axes: b.visual?.axes,
     checks: b.look?.checks.map((c) => c.say),
+    goal: b.goal?.map((c) => c.say),
   }
 }
 // What decides an answer. It has to be the same in every language.
@@ -193,6 +198,7 @@ const logic = (b) =>
     groups: b.groups?.length,
     items: b.items?.map((i) => i.group),
     hints: b.hints?.length,
+    goal: b.goal?.map((c) => String(c.ok)),
     look: b.look && {
       ...b.look,
       checks: b.look.checks.map((c) => ({ ...c, say: 0, ok: String(c.ok) })),
@@ -393,6 +399,7 @@ for (const [p, path] of english.paths.entries()) {
       const known = [block.before, block.after, block.solution, block.expected]
         .concat(
           block.sim,
+          block.setup,
           block.web,
           block.app,
           block.files?.flatMap((f) => [f.name, f.src]).join("\n"),
@@ -446,7 +453,7 @@ for (const [p, path] of english.paths.entries()) {
         !tries &&
         (block.work ||
           block.tests ||
-          ["py", "sql"].includes(block.lang) ||
+          ["py", "sql", "git"].includes(block.lang) ||
           code)
       )
         bad(where, "has no other answers in scripts/tries")
@@ -468,9 +475,14 @@ for (const [p, path] of english.paths.entries()) {
             `refuses a right answer:\n${src}\n  ${error ? faultText(en, error) : notes.map((n) => noteText(en, block, n))}`
           )
       }
-      for (const src of wrong)
-        if ((await gradeWrite(block, src)).status !== "wrong")
-          bad(where, `accepts a wrong answer:\n${src}`)
+      for (const one of wrong) {
+        // For a project in Git, `say` is the number of the check that should fail.
+        const { src, say } = typeof one === "string" ? { src: one } : one
+        const { status, notes } = await gradeWrite(block, src)
+        if (status !== "wrong") bad(where, `accepts a wrong answer:\n${src}`)
+        else if (say !== undefined && notes[0]?.at !== say)
+          bad(where, `says check ${notes[0]?.at} and not ${say} about:\n${src}`)
+      }
       for (const src of slow) {
         const { status, notes } = await gradeWrite(block, src)
         if (status !== "wrong" || notes[0]?.kind !== "slow")
@@ -710,6 +722,7 @@ const broken = await load("/src/lib/grade-write.ts")
 await loadPython()
 await loadReact()
 await loadSql()
+await loadGit()
 for (const [path, code] of english.paths.flatMap((p) =>
   codesOf(p).map((c) => [p, c])
 )) {
