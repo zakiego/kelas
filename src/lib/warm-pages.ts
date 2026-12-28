@@ -8,7 +8,14 @@ import { readTrack } from "@/lib/track"
 
 // The tabs together, then a lesson, which is the biggest.
 const PAGES = [
-  ["/home", "/roadmap/", "/roadmap/$goal", "/paths/", "/paths/$path/"],
+  [
+    "/home",
+    "/roadmap/",
+    "/roadmap/$goal",
+    "/paths/",
+    "/paths/$path/",
+    "/paths/$path/level/$level",
+  ],
   ["/paths/$path/$lesson"],
 ]
 

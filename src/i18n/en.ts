@@ -29,6 +29,8 @@ export const en = {
     sidebar: "Sidebar",
     sidebarAbout: "Links to every page",
     toggleSidebar: "Toggle sidebar",
+    // The name of the page above follows.
+    backTo: "Back to",
   },
 
   common: {
@@ -52,6 +54,7 @@ export const en = {
       n < 90 ? `${n} min` : `${Math.round(n / 30) / 2} h`,
     lessons: (n: number) => `${n} ${n === 1 ? "lesson" : "lessons"}`,
     pathProgress: "Path progress",
+    levelProgress: "Level progress",
     roadmapProgress: "Roadmap progress",
   },
 
@@ -169,7 +172,6 @@ export const en = {
     skipped: (n: number) => `${n} skipped`,
     pick: "Pick a goal",
     others: "Other goals",
-    all: "All goals",
     mine: "Your goal",
     choose: "Make this my goal",
     nextLesson: "Next lesson",
@@ -186,7 +188,12 @@ export const en = {
     nextOnRoadmap: "Next on the roadmap",
     python:
       "The code here runs in Python. That's a 5 MB download, only once, so wifi helps",
-    backToPath: "Back to path",
+    levels: "Levels",
+    comingUp: "Coming up",
+    alwaysOpen: "always open",
+    opens: "Each one opens after the one before it",
+    backTo: (page: string) => `Back to ${page}`,
+    lastStep: "See the last step",
     finishFirst: (title: string) => `Finish ${title} first`,
     lessonComplete: "Lesson complete",
     pathComplete: "Path complete",
@@ -201,7 +208,6 @@ export const en = {
 
   player: {
     replay: "Replay",
-    leave: "Leave lesson",
     progress: "Lesson progress",
     noHelp: "You skipped lessons to get here, so there are no hints",
     selectToAsk: "Select text to ask about it",

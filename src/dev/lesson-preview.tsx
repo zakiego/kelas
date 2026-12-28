@@ -36,7 +36,8 @@ export function LessonPreview({ at }: { at: string }) {
         // From this step on, because what's done is kept in the browser.
         blocks={blocks.slice(Number(step) - 1)}
         progressKey={`dev/${at}`}
-        onExit={() => {}}
+        up={<a href="/paths" />}
+        page={{ name: "Preview", short: "Preview" }}
         next={null}
         finishTitle="Done"
       />
