@@ -1,9 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router"
 import type Anthropic from "@anthropic-ai/sdk"
+import { env } from "cloudflare:workers"
 import { isLang, type Lang } from "@/i18n/lang"
 import { isCode, type CodeLang } from "@/lessons/in-code"
+import { isAiOn, offResponse } from "@/lib/ai-switch"
 import { aiClient } from "@/lib/ai.server"
+import { readJson } from "@/lib/read-json.server"
 import { checkSession } from "@/lib/session.server"
+import { recentTurns, type Turn } from "@/lib/tutor"
 import {
   TUTOR_RULES,
   findLesson,
@@ -11,7 +15,6 @@ import {
   stepNote,
 } from "@/lib/tutor.server"
 
-type Turn = { role: "user" | "assistant"; content: string }
 type Body = {
   lesson: string
   step: number
@@ -26,29 +29,24 @@ type Body = {
 export type TutorEvent =
   { t: "text"; v: string } | { t: "end"; v: "done" | "refusal" | "error" }
 
-const MAX_TURNS = 30
-const MAX_CHARS = 4000
-
 function parse(raw: unknown): Body | null {
   if (!raw || typeof raw !== "object") return null
   const b = raw as Partial<Body>
   if (typeof b.lesson !== "string" || typeof b.step !== "number") return null
   if (!Array.isArray(b.messages) || b.messages.length === 0) return null
   // Untrusted input: check every field, keep only well-formed turns.
-  const messages = (b.messages as unknown[])
-    .slice(-MAX_TURNS)
-    .flatMap((item): Turn[] => {
+  const messages = recentTurns(
+    (b.messages as unknown[]).flatMap((item): Turn[] => {
       const m = item as Partial<Record<keyof Turn, unknown>> | null
       const role = m?.role
       const content = m?.content
       return (role === "user" || role === "assistant") &&
         typeof content === "string" &&
         content.trim()
-        ? [{ role, content: content.slice(0, MAX_CHARS) }]
+        ? [{ role, content }]
         : []
     })
-  // The API wants the conversation to start with the learner.
-  while (messages[0]?.role === "assistant") messages.shift()
+  )
   if (messages.at(-1)?.role !== "user") return null
   return {
     lesson: b.lesson,
@@ -61,6 +59,7 @@ function parse(raw: unknown): Body | null {
 }
 
 async function handle(request: Request) {
+  if (!isAiOn()) return offResponse()
   const { user, checked } = await checkSession()
   if (!user) {
     return checked
@@ -68,11 +67,14 @@ async function handle(request: Request) {
       : new Response("Couldn't check the session", { status: 503 })
   }
 
-  const body = parse(await request.json().catch(() => null))
+  const body = parse(await readJson(request))
   const hit = body && (await findLesson(body.lesson, body.lang, body.code))
   if (!body || !hit || !hit.lesson.blocks[body.step]) {
     return new Response("Bad request", { status: 400 })
   }
+
+  const { success } = await env.TUTOR_LIMIT.limit({ key: user.id })
+  if (!success) return new Response("Too many questions", { status: 429 })
 
   const client = aiClient()
 

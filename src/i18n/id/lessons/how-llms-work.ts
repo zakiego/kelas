@@ -7,7 +7,7 @@ export const howLlmsWork: LessonTexts["paths"]["how-llms-work"] = {
   levels: {
     basic: {
       goal: "menebak chatbot jago di soal apa dan payah di soal apa",
-      needs: "JavaScript Dasar",
+      needs: "Python Dasar atau JavaScript Dasar",
     },
     intermediate: {
       goal: "menulis kode di sekitar LLM yang menjaganya tetap terkendali",
@@ -60,7 +60,7 @@ export const howLlmsWork: LessonTexts["paths"]["how-llms-work"] = {
         {
           title: "Biar kode yang menghitung",
           prompt:
-            "Kode bisa melihat hurufnya: loop bisa menelusuri sebuah kata huruf demi huruf, sama seperti array. Tulis isi `count`, supaya mengembalikan berapa kali huruf `wanted` ada di `word`",
+            "Kode bisa melihat hurufnya: loop bisa menelusuri sebuah kata huruf demi huruf, sama seperti {{list|array}}. Tulis isi `count`, supaya mengembalikan berapa kali huruf `wanted` ada di `word`",
           cases: ["yang dihitung huruf a di banana", "hurufnya tidak ada"],
           hints: [
             "Kamu butuh angka yang mulai dari nol dan sesekali naik",
@@ -81,12 +81,12 @@ export const howLlmsWork: LessonTexts["paths"]["how-llms-work"] = {
         {
           title: "Apa yang muncul setelahnya",
           prompt:
-            "Latih model mungil dengan satu kalimat, dan di sini satu kata dihitung satu token. `i` menghitung slotnya satu per satu, kecuali yang terakhir. Tiap kali slot `i` di `words` isinya `word`, tambahkan kata yang tepat setelahnya ke `next`",
+            "Latih model mungil dengan satu kalimat, dan di sini satu kata dihitung satu token. `i` menghitung slotnya satu per satu, kecuali yang terakhir. Tiap kali slot `i` di `words` isinya `word`, tambahkan kata yang tepat setelahnya ke `{{next_words|next}}`",
           cases: ["katanya cat", "teksnya soal teh"],
           hints: [
             "Kebanyakan slot tidak penting. Yang penting yang mana?",
             "words[i] itu kata yang sedang kamu lihat. Kata setelahnya ada satu slot lebih jauh",
-            "Kalau words[i] sama dengan word, push words[i + 1] ke next",
+            "Kalau words[i] sama dengan word, {{append words[i + 1] ke next_words|push words[i + 1] ke next}}",
           ],
         },
         {
@@ -101,7 +101,7 @@ export const howLlmsWork: LessonTexts["paths"]["how-llms-work"] = {
           hints: [
             "Sebuah pasangan menang kalau dua hal benar: isinya memang soal kata ini, dan munculnya lebih sering dari yang terbaik sejauh ini",
             "Kalau sebuah pasangan menang, ada dua hal yang harus diingat. Kalau tidak, pasangan berikutnya dibandingkan dengan angka yang salah",
-            "Pakai if dengan pair.word === word && pair.times > most. Di dalamnya, masukkan pair.next ke best dan pair.times ke most",
+            'Pakai if dengan {{pair["word"] == word and pair["times"] > most|pair.word === word && pair.times > most}}. Di dalamnya, masukkan {{pair["next"]|pair.next}} ke best dan {{pair["times"]|pair.times}} ke most',
           ],
         },
         {
@@ -155,7 +155,7 @@ export const howLlmsWork: LessonTexts["paths"]["how-llms-work"] = {
           hints: [
             "Luna berakhir di 60. Milo berakhir di mana?",
             "Edge bertambah sebesar chance dari irisan ini. Setelah itu lihat apakah spin ada sebelumnya. Return juga menghentikan loop, jadi irisan pertama yang cocok yang menang",
-            "Tambahkan option.chance ke edge dulu. Lalu, kalau spin < edge, return option.name",
+            'Tambahkan {{option["chance"]|option.chance}} ke edge dulu. Lalu, kalau spin < edge, return {{option["name"]|option.name}}',
           ],
         },
         {
@@ -169,7 +169,7 @@ export const howLlmsWork: LessonTexts["paths"]["how-llms-work"] = {
           hints: [
             "Tiap angka lama jadi satu angka baru, jadi datangi satu per satu",
             "Totalnya sudah dihitung. Untuk 60: 60 dikali 60, dibagi total itu, dikali 100",
-            "Telusuri chances dengan loop dan push chance * chance / total * 100 ke sharper",
+            "Telusuri chances dengan loop dan {{append|push}} chance * chance / total * 100 ke sharper",
           ],
         },
         {
@@ -211,8 +211,8 @@ export const howLlmsWork: LessonTexts["paths"]["how-llms-work"] = {
           cases: ["chat-nya baru, jadi masih kosong"],
           hints: [
             "Modelnya harus dapat semua yang dia butuhkan, sesuai urutan diucapkannya",
-            "Pesan lama itu array, jadi masuk ke meja satu per satu. Pertanyaannya cuma satu teks",
-            "Telusuri chat dengan loop dan push tiap pesan ke desk. Setelah loop, push question",
+            "Pesan lama itu {{list|array}}, jadi masuk ke meja satu per satu. Pertanyaannya cuma satu teks",
+            "Telusuri chat dengan loop dan {{append|push}} tiap pesan ke desk. Setelah loop, {{append|push}} question",
           ],
         },
         {
@@ -234,7 +234,7 @@ export const howLlmsWork: LessonTexts["paths"]["how-llms-work"] = {
           hints: [
             "Sebelum menaruh pesan, hitung dulu mejanya bakal sepenuh apa",
             "Bandingkan used ditambah token pesan ini dengan room. Kalau pesannya masuk ke meja, used harus bertambah",
-            "Telusuri newestFirst dengan loop. Kalau used + message.tokens <= room, push message.says dan tambahkan tokennya ke used",
+            'Telusuri newestFirst dengan loop. Kalau used + {{message["tokens"]|message.tokens}} <= room, {{append message["says"]|push message.says}} dan tambahkan tokennya ke used',
           ],
         },
         {
@@ -277,7 +277,7 @@ export const howLlmsWork: LessonTexts["paths"]["how-llms-work"] = {
           hints: [
             "Lihat isi awal best, dan kapan isinya berubah",
             'Teks kosong itu "", dua tanda kutip tanpa isi. Bandingkan best dengan itu',
-            'Kalau best === "", return favorite. Setelah if, return best',
+            'Kalau best {{==|===}} "", return favorite. Setelah if, return best',
           ],
         },
         {
@@ -447,7 +447,7 @@ export const howLlmsWork: LessonTexts["paths"]["how-llms-work"] = {
           hints: [
             "Isi meja bot seperti yang dilakukan aplikasinya, lalu lihat apa yang tersisa",
             "Hitung tokennya di used. Kalau pesannya muat, used bertambah. Kalau tidak, itu pesan yang kamu cari",
-            "Telusuri log dengan loop. Kalau used + message.tokens <= room, tambahkan tokennya ke used. Kalau tidak, cetak message.says",
+            'Telusuri log dengan loop. Kalau used + {{message["tokens"]|message.tokens}} <= room, tambahkan tokennya ke used. Kalau tidak, cetak {{message["says"]|message.says}}',
           ],
         },
         {
@@ -461,7 +461,7 @@ export const howLlmsWork: LessonTexts["paths"]["how-llms-work"] = {
           hints: [
             "Dia tidak tahu aturan Nadia. Jadi dia berpegang pada apa?",
             "Datangi pilihannya satu per satu, dan ingat yang times-nya paling tinggi sejauh ini",
-            "Mulai dengan pilihan pertama di let, ganti kalau option.times lebih tinggi, lalu cetak days-nya setelah loop",
+            'Mulai dengan pilihan pertama di {{variabel|let}}, ganti kalau {{option["times"]|option.times}} lebih tinggi, lalu cetak days-nya setelah loop',
           ],
         },
         {
