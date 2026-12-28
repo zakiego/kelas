@@ -156,7 +156,9 @@ export function LoadStep({
   const design = { ...start, ...mine }
 
   const number = (n: number) =>
-    new Intl.NumberFormat(lang === "id" ? "id-ID" : "en-US").format(n)
+    new Intl.NumberFormat(lang === "id" ? "id-ID" : "en-US", {
+      maximumFractionDigits: 1,
+    }).format(n)
 
   const set = (knob: Knob, n: number) => {
     const next = { ...mine, [knob]: n }
