@@ -18,6 +18,7 @@ import { javascript } from "./paths/javascript"
 import { jwt } from "./paths/jwt"
 import { logInWithAnotherSite } from "./paths/log-in-with-another-site"
 import { machineLearning } from "./paths/machine-learning"
+import { passkeys } from "./paths/passkeys"
 import { passwords } from "./paths/passwords"
 import { python } from "./paths/python"
 import { sql } from "./paths/sql"
@@ -43,6 +44,7 @@ const paths = [
   jwt,
   auth,
   logInWithAnotherSite,
+  passkeys,
   go,
   howLlmsWork,
   machineLearning,

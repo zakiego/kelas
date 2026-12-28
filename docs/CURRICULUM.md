@@ -101,7 +101,8 @@ A level's `needs` line in the app says this to the learner. It never locks anyth
 | Build an API | JavaScript Intermediate, How the web works Basic |
 | Passwords | JavaScript Basic, Hashing Basic |
 | Web attacks | How the web works Basic, Auth Basic |
-| Log in with another site, Passkeys | Auth Intermediate |
+| Log in with another site | Auth Intermediate |
+| Passkeys | Passwords, Auth Intermediate |
 | Testing Basic | JavaScript Intermediate |
 | Deploys | How the web works Basic, Git Basic |
 | System design | How the web works, SQL Basic, Hash tables Basic |
@@ -131,7 +132,8 @@ The step types are `read`, `quiz`, `sort`, `write`, `essay`, `hash-lab` and `cod
 | Testing | Basic, yes. `tests` on a `write` step runs a learner's tests on the code and on other copies of it, see the README | For Intermediate: a fake clock and stand-ins (`vi`) in `src/lib/test-lite.ts` |
 | System design | Yes, with small simulations in `js` and essays | Nothing |
 | Docker and deploys | Reading, quizzes and essays only | Nothing. Real containers don't run in a browser, so it stays short |
-| Passwords, Web attacks, Log in with another site, Passkeys | Yes, with `js`, `http` and essays. Cookies, CORS and redirects work in `http` | A `Content-Security-Policy` in `web-lite.ts`, for Web attacks Intermediate |
+| Passwords, Log in with another site, Passkeys | Live, with `js` steps and essays | Nothing |
+| Web attacks | Yes, with `js`, `http` and essays. Cookies, CORS and redirects work in `http` | A `Content-Security-Policy` in `web-lite.ts`, for Web attacks Intermediate |
 | Go Basic, the rest | No. `go-lite.ts` knows `main`, variables, `if`, `for` and printing | Functions with more than one result |
 | Go Intermediate | No | Slices, maps, structs, methods, errors and interfaces in `go-lite.ts` |
 | Python | Yes, in real CPython, with given files, and NumPy (2.1 MB more) on the steps that import it | Nothing |
@@ -832,17 +834,27 @@ Sources, checked on 2026-12-28: RFC 6749, RFC 6750 (section 3.1), RFC 7636, RFC 
 
 ### Passkeys (new)
 
-**Intermediate, next.** After this you can explain why a passkey can't be phished.
+**Intermediate, live.** After this you can explain why a passkey resists phishing and plan the switch.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Two keys | One signs, the other checks | Say which one the server keeps |
-| Sign this | A fresh challenge can't be replayed | Check a signed answer |
-| Only for this site | The browser ties a key to an address | Say why a copy of the site gets nothing |
-| Lost phone | Synced keys and a way back in. A password as backup can still be phished | Design recovery |
-| Checkpoint: the switch | | Plan the move from passwords for real users |
+| Two keys | One signs, the other checks | Say who has which, and why a finger never leaves the phone |
+| Sign this | A fresh number can't be used again | Check a signed answer |
+| Only for this site | The browser ties a key to an address | Say why a copy of the site gets nothing, and what still works for an attacker |
+| A new key to the door | Adding a passkey needs proof first | Add one safely, and tell the owner |
+| Lost phone | Synced keys, keys in one thing, and a way back in | Judge a way back in, and never lock someone out |
+| Checkpoint: the clinic's switch | | Check a login, fix a plan and move 8,000 people |
 
-Source: WebAuthn Level 3 and the passkeys.dev docs.
+What writing it showed, all the agent's picks:
+
+- A new key to the door is new. Whoever adds a passkey has a login of their own, and a new password doesn't take it away. People who switch from passwords don't expect that.
+- The private key is a stamp and the public key a picture of its mark. That goes one step further than the seal in the JWT path, where the same stamp seals and checks.
+- Codes on paper are a way back in, not a way to log in: a fake page can ask for them too (NIST SP 800-63B-4, section 3.1.2). So someone without a phone gets a security key.
+- "Never leaves the phone" is wrong for most passkeys, because they're synced. The text says the site never gets it.
+- Wrong ideas it aims at: a passkey is a fingerprint sent to the server, stolen public keys are like stolen hashes, a fake page can pass the number on, a new password throws everyone out, keeping the password just in case does no harm.
+- Left out: attestation, signature counters, the exact data format, related origins and public suffixes.
+
+Sources, checked on 2026-12-28: WebAuthn Level 3 (W3C Recommendation of 25 August 2026, sections 5.1.4, 5.8.6, 7.2 and 13.4.9), NIST SP 800-63B-4 (sections 3.1.2, 3.2.5 and appendix B), passkeys.dev, and the OWASP cheat sheet on multifactor authentication.
 
 ### Machine learning (new)
 
@@ -1013,7 +1025,7 @@ Each wave makes at least one track better on its own. One thread per path. Two t
 5. **On top of that.** NumPy and given files in the Python runner, and Python Intermediate, live. Next: Machine learning Intermediate. Testing Basic is live. Next to that: Build an API and How LLMs work Basic in Python. TypeScript Intermediate and Advanced are live.
 6. **React in the worker.** Then React Basic and Intermediate, and ui-sdk moves behind them. The `html` steps and HTML and CSS Basic at the same time.
 7. **The `sql` steps** and SQL Basic and Intermediate. **The `git` steps** and Git at the same time.
-8. **More `http` headers.** Live, and How the web works Intermediate too. Next: Web attacks Intermediate, Log in with another site, Passkeys.
+8. **More `http` headers.** Live, and How the web works Intermediate too. Log in with another site and Passkeys are live. Next: Web attacks Intermediate.
 9. **Bigger `go-lite.ts`.** Then Go Functions and Go Intermediate.
 10. **Going deep.** JavaScript Advanced is live. Machine learning Advanced, How LLMs work Advanced, Algorithms Intermediate and Advanced, React Advanced if real React works, System design Basic and Intermediate, Deploys.
 
