@@ -28,6 +28,7 @@ import { sql } from "./paths/sql"
 import { testing } from "./paths/testing"
 import { typescript } from "./paths/typescript"
 import { uiSdk } from "./paths/ui-sdk"
+import { webAttacks } from "./paths/web-attacks"
 import { tracks } from "./tracks"
 import type { LevelOutline, Outline, Path } from "./types"
 
@@ -49,6 +50,7 @@ const paths = [
   passwords,
   jwt,
   auth,
+  webAttacks,
   logInWithAnotherSite,
   passkeys,
   go,

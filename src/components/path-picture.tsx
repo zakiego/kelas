@@ -854,6 +854,64 @@ const ART: Record<Slug, Art> = {
     ),
   },
 
+  // A page in a wall of bricks. One brick is missing, and something looks through it.
+  "web-attacks": {
+    hue: 5,
+    scene: (
+      <>
+        {[0, 1, 2, 3, 4].map((row) =>
+          [0, 1, 2, 3, 4].map((i) => {
+            const x = 40 + i * 68 - (row % 2 ? 34 : 0)
+            // The hole is in the middle.
+            if (row === 2 && i === 2) return null
+            return (
+              <rect
+                key={`${row}-${i}`}
+                x={x}
+                y={36 + row * 38}
+                width={62}
+                height={32}
+                rx={7}
+                strokeWidth={1.5}
+                className={(row * 3 + i) % 4 === 1 ? mid : card}
+              />
+            )
+          })
+        )}
+        <rect x={176} y={112} width={62} height={32} rx={7} className={ink} />
+        {[196, 218].map((x) => (
+          <g key={x}>
+            <circle cx={x} cy={128} r={7.5} className="fill-card" />
+            <circle cx={x + 2} cy={128} r={3.5} className={ink} />
+          </g>
+        ))}
+      </>
+    ),
+    mark: (
+      <>
+        {[
+          [5, 8, 17],
+          [26, 8, 17],
+          [5, 34, 17],
+          [26, 34, 17],
+        ].map(([x, y, w]) => (
+          <rect
+            key={`${x}-${y}`}
+            x={x}
+            y={y}
+            width={w}
+            height={9}
+            rx={2.5}
+            className={mid}
+          />
+        ))}
+        <rect x={12} y={20} width={24} height={11} rx={3} className={ink} />
+        <circle cx={20} cy={25.5} r={2.6} className="fill-card" />
+        <circle cx={28} cy={25.5} r={2.6} className="fill-card" />
+      </>
+    ),
+  },
+
   // Two sites and the way between them: over with a question, back with a key.
   "log-in-with-another-site": {
     hue: 170,
