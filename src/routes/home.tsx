@@ -19,7 +19,7 @@ import { cn } from "@/lib/utils"
 export const Route = createFileRoute("/home")({
   loader: ({ context }) => ({
     snapshot: readSnapshot(context.learner),
-    track: readTrack(),
+    track: readTrack(context.learner),
   }),
   head: ({ match }) => ({
     meta: [{ title: `${uiIn(match.context.lang).meta.home} · Kelas` }],

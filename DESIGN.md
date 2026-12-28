@@ -655,7 +655,8 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Steps made without an account belong to whoever signs in first, as before.
   - Signing out saves first. When that doesn't work, or someone else signs in after a session ran out, the steps are set aside in this browser under the account's id. Nobody else sees them, and they come back when that person signs in again.
   - Other open tabs start again right away, because what they show isn't theirs anymore.
-  - The language, the code size and the chosen track stay. They're settings of the device, and the account doesn't have them, so clearing them would lose them.
+  - The chosen goal goes with the progress. The account doesn't have it, so it's set aside like unsaved steps and comes back with its owner.
+  - The language and the code size stay. They're settings of the device.
 - 2026-12-28, Roadmap goals: `/roadmap` shows the goals themselves, and a click opens one on its own page, `/roadmap/<goal>`. Zaki: "UI roadmap ini aneh, jangan pakai top sidebar gini, ya klik aja", with a desktop screenshot of the row of five tabs. The rest of this entry is the agents' pick, not Zaki's.
   - No tabs, no filter and no menu to switch goals. The way from one goal to another is back to all of them.
   - A goal is a place you walk to, drawn from what you can do there: a web page being built like a house, a tree that splits in two at every fork, a castle whose gate is a lock, a shop with its machine room under the ground, a robot that puts pictures in the right place. They're in `goal-picture.tsx`, and the typecheck asks for one when a goal is added.
@@ -686,6 +687,8 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Tab writes in the code editor and in the terminal, so Escape and then Tab leaves them. Screen readers say so with the field, and someone who tabs into the editor and on again sees the same line under the code. A new field that takes Tab uses `useLeaveKey()`.
   - After Continue and Back the focus is on the title of the step, without a ring, because it isn't something to press. In the Ask AI window it stays where it is.
   - Text stands out at least 4.5 to 1. `text-ok`, `text-bad` and `bg-ok-strong` (under white text, like Run) are darker than `bg-ok`, and code colors go through `readable()`, for samples and the editor alike. Comments were at 2.1, and they often hold the answer.
+  - The focus ring of a button is half the text color, about 3.8 to 1. The gray one couldn't be seen on a button without a border.
+  - The header and the tab bar lie over the page, so `scroll-padding` keeps what Tab reaches out from under them. A new bar like that needs the same.
 - 2026-12-28, scenes for Web attacks Intermediate: three more in the shelter, in `damage-scenes.tsx`. The agent's pick, not Zaki's.
   - Guest list: the browser is the helper with a window for a head, as in the auth scenes. The hole in the page stays open in every picture, also in the last one, because a policy doesn't close it. The list has a tag that says server, or it looks like the browser made it up.
   - Messenger: the wall stops Zed and the slot doesn't, because the server lives inside. What it finds goes back out to Zed, as a gold key.

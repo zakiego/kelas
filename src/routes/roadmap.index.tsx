@@ -26,7 +26,7 @@ export const Route = createFileRoute("/roadmap/")({
   },
   loader: ({ context }) => ({
     snapshot: readSnapshot(context.learner),
-    saved: readTrack(),
+    saved: readTrack(context.learner),
   }),
   head: ({ match }) => ({
     meta: [{ title: `${uiIn(match.context.lang).nav.roadmap} · Kelas` }],
