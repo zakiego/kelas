@@ -329,6 +329,6 @@ Ask AI is gone then, and essays go to "Compare it yourself". `wrangler secret de
 pnpm deploy
 ```
 
-`src/server.ts` sends any path the app doesn't own to the same path on belajar.zakiego.com, so old links keep working. A missing file under `/assets/` is a 404, never the login page.
+`src/server.ts` sends the addresses belajar.zakiego.com had here to that site, so old links keep working (`src/lib/old-site.ts` has the list). Every other address the app doesn't have gets Kelas' own 404, so a new page needs nothing there. A missing file under `/assets/` is a 404, never the login page.
 
 A deploy also carries the files of earlier releases for two days after they were replaced (`scripts/keep-files.ts`), so a page that was open before it keeps working. The list is in `/release.json`.

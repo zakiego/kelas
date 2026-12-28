@@ -88,6 +88,7 @@ export const en = {
   notFound: {
     title: "Page not found",
     back: "Back to lessons",
+    start: "Go to the front page",
   },
 
   loadFailed: {
