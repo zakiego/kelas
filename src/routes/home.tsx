@@ -17,7 +17,10 @@ import { readTrack } from "@/lib/track"
 import { cn } from "@/lib/utils"
 
 export const Route = createFileRoute("/home")({
-  loader: () => ({ snapshot: readSnapshot(), track: readTrack() }),
+  loader: ({ context }) => ({
+    snapshot: readSnapshot(context.learner),
+    track: readTrack(),
+  }),
   head: ({ match }) => ({
     meta: [{ title: `${uiIn(match.context.lang).meta.home} · Kelas` }],
   }),
