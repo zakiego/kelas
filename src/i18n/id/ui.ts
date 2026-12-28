@@ -43,7 +43,10 @@ export const ui: Ui = {
     tryAgain: "Coba lagi",
     run: "Jalankan",
     code: "Kode",
-    minutes: (n) => `${n} menit`,
+    minutes: (n) =>
+      n < 90
+        ? `${n} menit`
+        : `${(Math.round(n / 30) / 2).toLocaleString("id")} jam`,
     lessons: (n) => `${n} pelajaran`,
     pathProgress: "Progres materi",
     roadmapProgress: "Progres roadmap",
