@@ -18,7 +18,7 @@ import { Separator } from "@/components/ui/separator"
 import { useUi } from "@/i18n"
 import { CODE_SIZES, currentCodeSize, saveCodeSize } from "@/lib/code-size"
 import { cn } from "@/lib/utils"
-import { CODE_COLORS } from "./code-editor"
+import { CODE_COLORS } from "@/lib/code-colors"
 
 // Settings a learner needs mid-lesson. Each one gets the control that fits it, and
 // the panel stays open and short, so the lesson behind it shows the change.

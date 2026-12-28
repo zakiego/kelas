@@ -23,6 +23,7 @@ import type {
   OnRepo,
   Snippet,
 } from "@/lessons/types"
+import { readable } from "@/lib/code-colors"
 import { viewOf } from "@/lib/git/view"
 import { startOf, transcript } from "@/lib/grade-git"
 import { makeEngine } from "@/lib/sql-engine"
@@ -65,7 +66,7 @@ function withColors(code: Snippet): Snippet {
   }
   tokens.forEach((line, i) => {
     if (i > 0) add("\n", "")
-    for (const t of line) add(t.content, t.color ?? "")
+    for (const t of line) add(t.content, t.color ? readable(t.color) : "")
   })
   return { ...code, colors }
 }
