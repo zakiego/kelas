@@ -13,6 +13,39 @@ Source code: https://github.com/python/cpython
 Change: the standard library holds only some of its modules, compiled and without
 docstrings.
 
+Go 1.27
+https://go.dev
+Copyright 2009 The Go Authors. BSD 3-Clause License, https://go.dev/LICENSE
+Source code: https://github.com/golang/go
+Change: the compiler, the linker and gofmt are one program, compiled to WebAssembly,
+that only makes WebAssembly. A program it makes gets at most 256 MB of memory.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+   * Redistributions of source code must retain the above copyright
+notice, this list of conditions and the following disclaimer.
+   * Redistributions in binary form must reproduce the above
+copyright notice, this list of conditions and the following disclaimer
+in the documentation and/or other materials provided with the
+distribution.
+   * Neither the name of Google LLC nor the names of its
+contributors may be used to endorse or promote products derived from
+this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
 React 19, with React DOM and Scheduler
 https://react.dev
 Copyright (c) Meta Platforms, Inc. and affiliates.
@@ -24,6 +57,12 @@ https://sqlite.org
 In the public domain, https://sqlite.org/copyright.html
 The WebAssembly build is from https://github.com/sqlite/sqlite-wasm
 Apache License 2.0, https://www.apache.org/licenses/LICENSE-2.0
+
+Optical Recognition of Handwritten Digits, in the lessons about machine learning
+E. Alpaydin and C. Kaynak, 1998. UCI Machine Learning Repository.
+https://doi.org/10.24432/C50P49
+Creative Commons Attribution 4.0 International, https://creativecommons.org/licenses/by/4.0/
+Change: 500 of the 1,797 digits that come with scikit-learn, written down in letters.
 
 NumPy 2.4
 https://numpy.org
@@ -63,3 +102,9 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+all-MiniLM-L6-v2
+https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2
+Apache License 2.0, https://www.apache.org/licenses/LICENSE-2.0
+The six short lists of numbers in How LLMs work were made with it. The model itself isn't
+part of Kelas.

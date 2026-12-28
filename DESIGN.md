@@ -79,6 +79,14 @@ Glossary, the same in every path:
 | the trip (network time) | perjalanan |
 | knock (preflight) | mengetuk |
 | slope (of the loss) | kemiringan |
+| bend (of a neuron) | tekukan |
+| start (of a neuron, its bias) | nilai awal |
+| to nudge (a knob) | menyenggol, senggolan |
+| the walk back (backpropagation) | jalan mundur |
+| asleep, awake (a neuron with ReLU) | tertidur, bangun |
+| to turn a table (`.T`) | merebahkan |
+| cut (of a cake, a paper) | potongan |
+| to pay back (a loan) | melunasi |
 | scaling, baseline | scaling, baseline |
 | valley, hill | lembah, bukit |
 | piece (of a word) | potongan |
@@ -125,6 +133,9 @@ Glossary, the same in every path:
 | window (over a list) | jendela |
 | stop (on a route) | tujuan |
 | clerk, capsule, tube (of the post room) | petugas, kapsul, tabung |
+| hole (in security) | celah |
+| blank (in a query) | isian, `?` |
+| boss (of the shelter) | pengelola, never kepalanya: that's also his head |
 | get around (a check) | mengakali, never melewati: that's also to pass through |
 | stranger (someone unknown) | orang tak dikenal, never orang asing: that's a foreigner |
 | commit, branch, merge, stash | commit, branch, merge, stash |
@@ -143,7 +154,7 @@ Glossary, the same in every path:
 | worker (of a queue) | worker |
 | copy (of a database) | salinan |
 
-Stay in English, because Indonesian developers say them that way: array, string, function, loop, object, type, field, union, slot, key, hash, hash table, bucket, collision, token, payload, header, signature, secret, session id, cookie, flag, script, server, browser, request, database, password, encode, component names, component, JSX, props, state, hook, effect, ref, focus, screen reader, dialog, switch, trigger, output, error, deploy, machine learning, model, loss, learning rate, gradient descent, training set, test set, weight, LLM, chatbot, prompt, temperature, context window, training, promise, closure, export, import, method, destructuring, response, status code, HTML, CSS, tag, element names, attribute names, placeholder, label (of a field), class, selector, padding, margin, border, flex, layout, DNS, GET, POST, https, link, tab, wifi, salt, reset, backup, library, password manager, cache, CDN, CORS, API, balancer, bottleneck, microservices, worker, preflight, idempotent, JSON, fetch, stack, queue, tree, graph, call stack, query, join, primary key, foreign key, transaction, passkey, security key. Explain one in plain Indonesian where the lesson introduces it.
+Stay in English, because Indonesian developers say them that way: array, string, function, loop, object, type, field, union, slot, key, hash, hash table, bucket, collision, token, payload, header, signature, secret, session id, cookie, flag, script, server, browser, request, database, password, encode, component names, component, JSX, props, state, hook, effect, ref, focus, screen reader, dialog, switch, trigger, output, error, deploy, machine learning, model, loss, learning rate, gradient descent, training set, test set, weight, neuron, layer, backpropagation, softmax, cross-entropy, batch, epoch, drift, ReLU, LLM, chatbot, prompt, temperature, context window, training, promise, closure, export, import, method, destructuring, response, status code, HTML, CSS, tag, element names, attribute names, placeholder, label (of a field), class, selector, padding, margin, border, flex, layout, DNS, GET, POST, https, link, tab, wifi, salt, reset, backup, library, password manager, cache, CDN, CORS, API, balancer, bottleneck, microservices, worker, preflight, idempotent, JSON, fetch, stack, queue, tree, graph, call stack, query, join, primary key, foreign key, transaction, passkey, security key. Explain one in plain Indonesian where the lesson introduces it.
 
 Code and what it prints stay in English, comments in code are translated. When a prompt names an output, put it in backticks, exactly as in `expected`.
 
@@ -162,7 +173,7 @@ Code and what it prints stay in English, comments in code are translated. When a
 - 2026-12-05, lesson flow (round 3): Focus (one step per screen, Continue bar that turns green), Workbench (steps left, hands-on bench right), Guide (tutor chat). Zaki kept Focus. Before that: "Still bad styling and layout and flow. Please dont too atach with belajar.zakiego style, please use your style ass learning coding platform". Home and path pages follow the Focus look.
 - 2026-12-05, code surfaces: light editor (Vitesse Light colors, file name bar, green Run in the bar, output attached inside the same frame), no dark terminal blocks. Zaki: "i dont like the current terminak style, make it better". Editable code is 16px on phones and wraps, so iOS never zooms on focus ("avoid zoom in phonne").
 - 2026-12-05, phone keyboard: the Continue bar hides while a text field has focus on touch screens, so it never rides up over the step. Zaki: "sometimes input doesnt need to be up", "I mesn the continue button".
-- 2026-12-05, name: the app is Kelas at kelas.zakiego.com (code name was Ulik). Unknown paths there 301 to the same path on belajar.zakiego.com, so old kelas links keep working.
+- 2026-12-05, name: the app is Kelas at kelas.zakiego.com (code name was Ulik). Its old lesson links 301 to the same path on belajar.zakiego.com. Until 2026-12-28 every unknown path did.
 - 2026-12-05, accounts: sign in with GitHub (Google turns on when its keys are set). Progress stays in the browser first and syncs to the Lumbung database `kelas` when signed in; sign-in merges both, so no device erases another. Signing out clears this browser, see shared computers.
 - 2026-12-05, app size on desktop: the whole app scales up from 1024px wide (root font 112.5%, then 125% from 1280px) so screens fill the window. Every size is in rem so it all grows together, and phones stay at 16px. Zaki: "Feels like too many empty size, i mean i want to more zoom in", then "not only hashing, but the whole app".
 - 2026-12-05, landing page: round 1 offered Desk (split hero with a real lesson card you play), Stage (the page is a 3-step lesson) and Paper (warm paper, serif, a big hash grid). All three are light, so the page doesn't look like the dark landing pages of the other zakiego OSS repos ("use separated design, dont like other oss"). Zaki kept Desk, but not its mint green and teal: "i dont like the color". Round 2 tried Desk in Tomato, Butter and Blush. Zaki: "Give calm color". Round 3 offered low-chroma palettes: Stone (warm greige, clay accent), Mist (cool white, dusty blue) and Sage (soft paper, muted sage). Zaki kept Mist. It is scoped to the `.landing` class, so the app keeps its own colors until he says otherwise. The landing lives at `/` and the app home moved to `/home`. The landing is the one page open without signing in; every app page still requires sign-in. Its look was replaced on 2026-12-28, see the last landing page entry.
@@ -174,7 +185,7 @@ Code and what it prints stay in English, comments in code are translated. When a
 - 2026-12-25, typed questions: the learner writes the code from an empty editor, a line or a short piece at a time. Zaki: "Quiz input masih terllau gampang, buat lebih sulit agar user dipaksa memahami dan mmenginput sendiri dari 0". The 50 `fill` and `run` steps in the seven paths became `write` steps in the same place, so saved progress still fits. The 2026-12-05 rule stays: never a whole program at once. What makes them harder is understanding, not size.
   - The prompt says what the result should do, never which token to type. It uses a situation the reading step didn't show, so copying the example isn't enough. The first lesson of a path stays gentle and later ones ask for more.
   - Hints come one per different wrong try: the idea, where to look, nearly there. "Show answer" comes after the fourth, and the learner still types it in.
-  - Code is checked by running it, also with values that aren't on screen, never by comparing text. TypeScript steps go through the real compiler (about 1 MB, loaded only on those steps), Go through a small runner in `go-lite.ts`, and ui-sdk steps through a stand-in that presses and types on the component (`ui-lite.ts`).
+  - Code is checked by running it, also with values that aren't on screen, never by comparing text. TypeScript steps go through the real compiler (about 1 MB, loaded only on those steps), Go through the real one too, and ui-sdk steps through a stand-in that presses and types on the component (`ui-lite.ts`).
   - Touch screens get a row of code symbols under the editor, and curly quotes and long dashes from the phone keyboard turn back into plain ones.
 - 2026-12-25, auth typed questions: the 13 `fill` and `run` steps in the auth path are `write` steps now too, in the same place, under the rules of the typed questions entry above. The orchestrator thread asked for it because of the same feedback from Zaki. How it's checked is the agent's pick, not Zaki's.
   - Cookie headers are written in full as `http` steps. `cookie-lite.ts` reads them the way RFC 6265bis says a browser does, then the step prints where the cookie goes: a page on the site, plain HTTP, a form on another site, a script. So flags pass in any order and letter case, `Strict` is as good as `Lax`, and `Expires` in the past logs out as well as `Max-Age=0`.
@@ -199,11 +210,11 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Names from the code come first, then common words, six at most. After a dot the whole list is there to scroll. The order is how common a name is, the same in every step, so the first one is never a clue. Lists where one name is the usual right answer, like an element's `innerHTML` and `textContent`, go by the alphabet.
   - On touch screens it's one row of 44px names under the line being typed, or above it when the keyboard is in the way. A tall list would cover the given code. With a mouse it's a small list at the word.
   - Enter always makes a new line until the learner moves into the list with the arrow keys. Tab takes the first name, and still indents when no list is open. Escape closes it.
-  - It works in js, ts, tsx and go, and go only offers what `go-lite.ts` can run. `http` has none. It's a small reader of our own (`suggest.ts`), not the TypeScript compiler, so js steps don't download the compiler and all four act the same.
+  - It works in js, ts, tsx and go. `http` has none. It's a small reader of our own (`suggest.ts`), not the TypeScript compiler, so js steps don't download the compiler and all four act the same.
   - The field stays a plain textarea. The list is a `listbox` tied to it with `aria-activedescendant`. A field with many lines can't have the `combobox` role. The number of suggestions is spoken only after a pause in typing.
 - 2026-12-26, two languages: the whole app and every lesson are in English and Indonesian, with a setting to switch. Zaki: "Tambah bahasa indoensia, bisa disetting". The rest of this entry is the agent's pick, not Zaki's.
   - The setting is behind the lesson's gear next to Code size, behind the account picture, and as its own button on the landing and login pages, which have no account button before signing in. Picking a language applies right away and keeps the step and anything typed, so never put the language in a React `key`.
-  - Saved in the `kelas_lang` cookie, so the server renders the right language with nothing moving after load. A first visit follows the browser's language, Indonesian or else English. It isn't in the URL, because `src/server.ts` sends unknown paths to belajar.zakiego.com, and it isn't in the database, so each device has its own choice.
+  - Saved in the `kelas_lang` cookie, so the server renders the right language with nothing moving after load. A first visit follows the browser's language, Indonesian or else English. It isn't in the URL, because `/id/...` belongs to the old links of belajar.zakiego.com, and it isn't in the database, so each device has its own choice.
   - A translation only holds words. Code, solutions, expected output, checks, the right quiz option, slugs and step order exist once, so grading and saved progress can't differ. The types are read from the English lessons, and a missing step, option or hint fails the typecheck.
   - Feedback travels as a key with its values (`fault.ts`), not as a sentence, so a note already on screen changes language too. TypeScript and the browser only speak English: the errors beginners hit are translated in `src/i18n/id/errors.ts`, the rest stay in English.
   - The Indonesian text is its own download, so English readers don't pay for it.
@@ -216,7 +227,7 @@ Code and what it prints stay in English, comments in code are translated. When a
   - The header and the Continue bar are as wide as a code step (72rem) on every step, so they don't move between steps. Reading, quiz and essay steps keep their 42rem column in the middle.
 - 2026-12-26, home, roadmap and paths: redesigned. Zaki: "UI ux dashboar sekarang jelek, semua punya bentuk ui yang sama, reduentant. Rombak dashboard ui ux, buat selayaknya dsshboard kelas". The rest of this entry is the agent's pick, not Zaki's.
   - Three layouts were sketched with real lessons. Stage: one lesson with a big picture, its path as a line of lessons below. Trail: the path runs down the page and the current lesson is open on it. Wall: every path as a picture tile with a dot per lesson. Stage won because the button is in view on every screen and its parts don't look alike. Trail looked like the roadmap and pushed the button down on long paths. Wall was the Paths page again, so its tiles went there.
-  - Each page has one job. Home says what to do now, Roadmap shows how far the whole goal is, Paths is for browsing. So of these three, only Roadmap has a progress bar, only Home has a Continue button, and Paths shows how long a path takes and only marks finished ones.
+  - Each page has one job. Home says what to do now, Roadmap shows how far the whole goal is, Paths is for browsing. So of these three, only Roadmap has a progress bar, only Home has a Continue button (Roadmap has one too since 2026-12-28, see Roadmap goals), and Paths shows how long a path takes and only marks finished ones.
   - Home has three parts, each with its own shape: the lesson to do now, the line of lessons in its path (ending in the path that follows), and the other paths left open, named by the lesson they stopped at. No fact shows twice, so the current stop on the line says "Now" and not the title again. A part with nothing to say isn't there.
   - Every path has its own picture and hue, from its own subject (values in slots for JavaScript, a hash of "hello" for hashing, a key in a cookie for auth). They're in `path-picture.tsx`, as plain shapes and code, so both languages share them. Only the hue differs, never how strong the color is, so they stay calm together. A new path needs one, and the typecheck asks for it. The pictures don't move, because Home is opened many times a day.
   - Right after a path is finished, Home says so and offers a path that's already started, else the next one on the roadmap. Changed on 2026-12-28 for people who picked a goal, see the end of this list. When everything is finished it shows all the pictures and a way to review.
@@ -300,7 +311,7 @@ Code and what it prints stay in English, comments in code are translated. When a
   - In every checkpoint, seeing the sample essay doesn't finish the step. The learner still writes their own.
   - Home goes by the level someone is in. So a checkpoint they never did, in a level below, doesn't pull them back.
   - Levels have one sign: a staircase of three steps, filled up to the level, next to its name. It comes from the Kelas mark. Home shows it at the line of lessons, which is one level long now. Paths shows how far a path goes. The roadmap shows each level's state in words, because that page is about how far you are.
-  - The roadmap's tracks are line tabs that are links, so a track can be shared. The last one picked is in the `kelas_track` cookie, and Home and the finish screens use it to say what comes next.
+  - The roadmap's tracks were line tabs. They became pages on 2026-12-28, see Roadmap goals. The one picked is still in the `kelas_track` cookie, and Home and the finish screens use it to say what comes next.
   - On the path page the level someone is in is open and the others are closed, because a path can get 27 lessons long. Opening one slides, but nothing moves when the page loads.
   - Sorted: hashing is ideas first (Basic) and building one second (Intermediate). In hash tables, using `Map` moved before building a table, and storing a value with a key became its own lesson. Auth goes from who's asking (Basic) to attacks (Intermediate) to expiry and logging out (Advanced). Everything else is Basic. "Pick the storage" stays a lesson, because its cases cover the whole path but not logging out.
   - Fixed on the way, after a review by a fresh reader as a teacher: the password lesson says real sites use a slow hash with something random mixed in, JWTs say base64url, the right answer is no longer the first option in every hashing quiz, and signs like `%`, `!` and `&&` are explained before a step needs them.
@@ -397,6 +408,10 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Someone who picks JavaScript never downloads Python.
   - Python prints `325.0` where JavaScript prints `325`. The lessons show what Python really prints, but 750 and 750.0 both count, because that isn't what a step is about.
   - scikit-learn is only shown to read. It would be another 21.6 MB to download, for two lines.
+- 2026-12-28, How LLMs work Basic in Python: the same switch as in Machine learning Basic, for all 12 code steps. The orchestrator thread asked for Python versions, so this path could move up in the AI track. The rest is the agent's pick, not Zaki's.
+  - In Python the list of words that came after is `next_words`, because `next` is one of Python's own functions. The key in the pairs is still "next".
+  - Intermediate has no switch. Half of it waits for a model, and a switch that disappears halfway a level helps nobody.
+  - The AI track is now Python, How LLMs work, machine learning, more Python, more machine learning, and only then JavaScript for the level that needs it. Nobody loses progress, because a track is only an order.
 - 2026-12-28, web scenes: six drawn scenes in a world of their own, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
   - The world is a snowy valley at dawn (hue 325), in `web-world.tsx`. A browser is a window on legs with its eyes in the bar on top, and what it shows is the page. The server is a bear behind a bakery's counter. What travels between them hangs in a cable car, so distance and "on the way" are something you see.
   - One role each, the same in every scene: the owl with the book is DNS and only has the number, the fox is whoever reads along. A request is an envelope or a slip, an answer is the page itself. Ana's browser is blue and Budi's is green, with their names next to them.
@@ -499,10 +514,20 @@ Code and what it prints stay in English, comments in code are translated. When a
   - The border comes from asking the learner's code at 925 places. So a wrong answer draws a wrong border, and a deep tree draws islands around single people.
   - The sentence above it counts the points on the wrong side, and says if that's better than the last run. The last border stays as a dashed line.
   - With two curves, the first is thin and dashed and the second thick, and the sentence says where the second one is lowest.
+- 2026-12-28, three kinds of points and small pictures: the chart can show three kinds with the borders between them, and a step can show pictures of 8 by 8 squares next to the code. The orchestrator thread asked for both, for Machine learning Advanced. How they look is the agent's pick, not Zaki's.
+  - The third kind is a cross, next to the open and the filled circle, so all three can be told apart without color. Each kind but the first has its own tint, and the names under the chart carry the same tint.
+  - At every place the kind with the highest number wins. The border is where the first two are equal, so it's smooth, and wrong code draws wrong borders.
+  - A picture is drawn from the same numbers the code gets. With only one, every square has its number in it, because the point is that a picture is a table.
+  - Under a picture stand the digit the code sees and how sure it is. A wrong one is crossed out, with what it really is below it, so it isn't only red. That room is there before the first run, so nothing moves.
 - 2026-12-28, scenes for judging a model: six more in the robot's town, for Machine learning Intermediate, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
   - They're in `forecast-scenes.tsx`. One idea each: a block of flats where the robot says healthy to everyone, a forest with a basket, a sealed envelope, a ring that grows around somebody new, a fence around every single sheep, and a tick that comes from tomorrow.
   - Facts the drawings must keep: 99 of 100 is counted, with one red window. Precision is on the card with the basket and recall on the one with the tree, 3/4 and 3/6, then 6/10 and 6/6. The envelope stays sealed until nothing is left to choose. The three neighbors are worked out from where people stand. The new sheep that go wrong are the ones where an odd one stood.
   - A fresh reader saw only the pictures, without captions, and named the idea of all six. The leak was the hardest, so the tick now carries tomorrow's sun with it, and an arrow shows the form going back.
+- 2026-12-28, scenes inside a network: six more in the robot's town, for Machine learning Advanced, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
+  - They're in `network-scenes.tsx`. One idea each: a cloth that gets folded so one rope is enough, three cogs that multiply a turn, a note that walks back past two robots, a cake that always gets shared out completely, a second ice cream cart, and a bank's old book.
+  - Facts the drawings must keep: the cogs have 36, 12 and 6 teeth, so 3 and 2 times are real. The note goes from -4 to -2, and the knobs get -24 and -4, the numbers of the lesson, and with a step of 0.01 the ball ends at 4.5. The slices are worked out from the scores 2, 1 and 0, and add up to 100. The cloth folds the two dark lamps onto each other, and the code of that lesson folds another way, so the lesson says so.
+  - In the book scene both people look the same and have as many coins. Only where they live differs. The robot never smiles there, and the bus numbers are in the book from the start, so it can be seen how a covered column still gets through.
+  - A fresh reader saw only the pictures and named the idea of all six. After that the robots got their rule under their feet (× 3 and × 0.5), and the bus numbers went into the book.
 - 2026-12-28, steps with tests: the orchestrator thread asked for a check where the learner's test passes on good code and fails on broken code, and shows which bug slipped through. How it looks is the agent's pick, not Zaki's.
   - The place where other steps show their output has two lists: every test with what it wanted and what it got, and what the tests have to do. Before the first run the second one only says how many broken copies there are. After it, each copy has a line of its own: Caught, or Slipped through, with what was wrong in it.
   - Naming what slipped through isn't giving the answer away. It's the moment where someone sees what their test didn't look at, and that's the lesson. It costs a try like any wrong answer.
@@ -585,6 +610,47 @@ Code and what it prints stay in English, comments in code are translated. When a
   - A file is three sheets: in the commit, staged, in the folder. The same letter is the same text, so nothing rests on color.
   - Room for the end result is there from the start, so nothing moves under the learner's hands.
   - Up and down walk through what was typed, and Tab finishes a command, a branch or a file on screen. It never knows the solution. Touch screens get a button to run a line and a row of signs.
+- 2026-12-28, Git scenes: five drawn scenes for Basic in a world of their own, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
+  - The world is a pink workshop, in `jar-world.tsx`. The path's own hue is 337. A squirrel builds a little town on a table and keeps copies of it in jars. The town is the project, the table is the folder, a jar is a commit, a tray is the staging area, and a tag on a string is a branch. The tag you're on is dark, like in the drawing next to the terminal.
+  - A jar always holds the whole town, also the house nobody touched. That's the idea of the whole path, so never draw one with only what's new in it.
+  - Making a jar leaves the town on the table, and taking one back leaves the jar full. Nothing in the picture may look like it was moved away.
+  - The key stays in jar 2 until the end. What helps is another lock, never a cleaner jar.
+  - A fresh reader saw only the pictures and got the idea of all five. After that half a bridge became half a wall of bricks, because nobody could tell what it was, jar 2 got a shelf of its own, and the raccoon holds his magnifier.
+- 2026-12-28, Git scenes for working together: four more in the same workshop, under the same words of Zaki. The rest is the agent's pick, not Zaki's.
+  - The server is a shelf in a tower, and Budi is a hedgehog with a shelf. Everybody's copy is whole, so every shelf has the same jars once they're brought there.
+  - A copy travels and the jar it came from stays. Only a tag ever moves.
+  - A mistake is a town that's knocked over. After a revert the new jar looks like the first one, and the knocked over one is still between them.
+  - What nobody leads to anymore gets dusty, but stays where it was. It's never thrown away in the picture, because that's the idea people miss.
+- 2026-12-28, Docker scenes: three drawn scenes at a market by the sea, in `market-scenes.tsx`, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". All of it is the agent's pick, not Zaki's.
+  - The cook is a penguin who sells cake. The cake is the app, a kitchen in a yellow box is a container, customers are visitors, and a stall with a number is a version. The path's own hue is 258.
+  - The cake always stands on what baked it. A burnt one keeps its cherry and icing, so it's still a cake.
+  - Layers: the bottom is the first line of the file. A pencil shows what somebody changed, and only what's above it comes off.
+  - Stalls: customers are never sent to a shutter that's down, and the old stall is folded, not thrown away. That's the way back.
+  - A fresh reader saw only the pictures and got the idea of all three. After that the burnt cake got its icing, the pencil and the arrows of the swap came, and the folded stall became a roll on planks, because it looked like a mat.
+- 2026-12-28, docker steps: the editor is the one of the other steps, with the file's name on top. What comes out is said in sentences and never dressed up as Docker's own output, because nothing really ran. The agent's pick.
+- 2026-12-28, Go is real Go: steps in Go run on Go's own compiler. The orchestrator thread asked for a decision with numbers. All of it is the agent's pick, not Zaki's.
+  - Until now a small translator of ours turned Go into JavaScript. The release audit found that it added text to numbers, printed 2026.5 for `4053 / 2` and refused `fmt.Sprintf`. For a path that says "Learn Go" that's teaching something wrong.
+  - Go's compiler and linker compiled to WebAssembly are 9.6 MB with the packages for most lessons. That's twice Python, and worth it: of Go's own 726 tests of the language that only need packages Kelas has, all pass. A program is built and started in 0.1 seconds on a laptop and in half a second on slow cores.
+  - yaegi, a Go interpreter, was the other way. Version 0 gets generics and some conversions wrong. Version 2 was a month old, calls itself experimental and has no data for WebAssembly. TinyGo needs LLVM, and its download is 165 MB.
+  - The other chips are cut out of the compiler, which took it from 44 to 38 MB before compressing. Nothing about how it reads Go or what it says is changed.
+  - What Go says comes first, in Go's own words and in English, because reading that is something Go people do all day. The line comes under it, and then a sentence in the learner's language about what to look at. When Go finds more, only the number is told, so nobody starts with the wrong one. A name or an import that isn't used never comes first when there's another mistake, because it's often only there because of that one.
+  - Imports are added by themselves, like in every editor for Go. A lesson says so.
+  - Time is ours, so waiting an hour takes no time and the order of things is the same on every device.
+- 2026-12-28, Go Basic: eight new lessons around the three that were live, under Zaki's "Jangan cuman basic dong, desain beneran lengkap semua muanya". The rest of this entry is the agent's pick, not Zaki's.
+  - Learners come from JavaScript Basic. A lesson starts from what's different in Go, and explains what that level never taught, like `i++` and `else if`.
+  - The three live lessons keep their steps, so nobody's progress changes. Only their texts and samples are better.
+  - `error` comes in the last lesson as a second result that says why. Lists are used with `range`, `[0]` and `len`. How they work under the hood waits for Intermediate.
+  - The drawings of the whole path are in a harbor, in `harbor-world.tsx`: a small harbor by day in the path's own blue, crates with names, and pelicans that do the work. There's no Go gopher, because that's somebody else's character. A pelican is a function or a goroutine, a crate is a value, and a flag says if it worked: green for true, red for false.
+  - Two hands: the pelican always comes back with two things. In the last step someone ignores the red flag, reads place 0 and gets Ana, because that's the bug the lesson is about.
+  - The learner's own reviewers got stuck on Go's words for mistakes like `name text` and `if n = 1; n > 0`. Those have a sentence of their own now, and `pnpm check:go` holds them.
+- 2026-12-28, Go Intermediate: eleven lessons and a checkpoint, under the same words of Zaki's as Go Basic. The rest of this entry is the agent's pick, not Zaki's.
+  - One harbor for the whole level. A slice is a frame in front of a row of crates, an array is the quay they stand on, a struct is a crate with labeled places, a pointer is a rope tied to the real boat, and an interface is a ring that any boat with a hook can tie up to.
+  - Frames: painting a crate through one frame shows in the other, because there's one row. Only `slices.Clone` puts a second row on the quay.
+  - New quay: the old quay stays where it is, with the old frame in front of it. That's why changing the new one doesn't show in the old one. The empty places at the end are dashed, and the next `append` uses them.
+  - Rope: without `&` the pelican fills a boat that fades away, and the real tank stays empty. Never show the copy sailing on, because nobody has it anymore.
+  - Ring: cake floats loose until it has a hook. The hook is the method, and nothing else about the boat matters.
+  - The steps go after the wrong ideas people bring: a slice is an array that grows, `append` always changes the original, a map keeps its order, an error is an exception, and a type has to say which interface it fits.
+  - In the Backend track Go moved from the first stage to one of its own after shipping. A learner who picks Backend starts with one language, and meets Go when they know what a server has to do.
 - 2026-12-28, home follows the goal: a release audit found that someone who picked AI got JavaScript on Home. The rules are the agent's pick.
   - With a goal picked, the next thing is the first level in the goal's order that isn't passed. Home, "You're here" and the finish screens ask the same function in `learner.ts`, so they can't disagree. `pnpm check:home` walks every goal.
   - Someone halfway a level stays in it, also when it isn't part of the goal, because they opened it themselves. Only opening a lesson isn't enough, one step has to be done. After a level outside the goal, its own path goes on first.
@@ -610,4 +676,49 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Steps made without an account belong to whoever signs in first, as before.
   - Signing out saves first. When that doesn't work, or someone else signs in after a session ran out, the steps are set aside in this browser under the account's id. Nobody else sees them, and they come back when that person signs in again.
   - Other open tabs start again right away, because what they show isn't theirs anymore.
-  - The language, the code size and the chosen track stay. They're settings of the device, and the account doesn't have them, so clearing them would lose them.
+  - The chosen goal goes with the progress. The account doesn't have it, so it's set aside like unsaved steps and comes back with its owner.
+  - The language and the code size stay. They're settings of the device.
+- 2026-12-28, Roadmap goals: `/roadmap` shows the goals themselves, and a click opens one on its own page, `/roadmap/<goal>`. Zaki: "UI roadmap ini aneh, jangan pakai top sidebar gini, ya klik aja", with a desktop screenshot of the row of five tabs. The rest of this entry is the agents' pick, not Zaki's.
+  - No tabs, no filter and no menu to switch goals. The way from one goal to another is back to all of them.
+  - A goal is a place you walk to, drawn from what you can do there: a web page being built like a house, a tree that splits in two at every fork, a castle whose gate is a lock, a shop with its machine room under the ground, a robot that puts pictures in the right place. They're in `goal-picture.tsx`, and the typecheck asks for one when a goal is added.
+  - The places stand on the page without a card around them, so each has its own outline. Home has a card with a picture in it and Paths has colored tiles, so the three pages don't look alike.
+  - The learner's own goal comes first and is the only one with a road. Its stops are the stages, with the learner standing at the one they're in. So the drawing says how far they are, and the number of lessons is under it. The line turns green behind a stage that's passed, the same as on the goal's page.
+  - Someone new has no goal yet, so nothing is first and nothing is marked. They get all five and "Pick a goal".
+  - Opening a goal saves nothing. "Make this my goal" does, and then the same spot has the button to the next lesson. Someone who has progress but never picked gets the goal their lessons belong to, which is the one Home goes by too.
+  - On the landing page a goal is a pick for someone new or without one, because that's what a stranger means by pressing "AI and machine learning". For everyone else it only opens.
+  - Facts the drawings must keep: the tree is a real search tree. Smaller numbers are on the left at every fork, and 60 is found in three looks. The ladder at the castle is too short.
+  - Old links with `?track=` go to the goal's page.
+  - A reader who had never seen the app knew what to press on every page and what all five drawings mean. They took the lesson's name next to Continue for stray text, so "Next lesson" stands above it now.
+- 2026-12-28, Web attacks scenes: three drawn scenes in the auth world, in `attack-scenes.tsx`, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
+  - The place is a cat shelter. The attacker is the same as in the auth scenes and is called Zed here, so the lessons can talk about him. The bad script is still the burglar. The path's own hue is 97, the yellow green of a warning sign.
+  - Note: what a visitor writes is red and slanted, so we see where it starts. The helper doesn't, and that's the point. In the end everything Zed wrote sits in one box, and the helper only wonders who's called that.
+  - Guest book: the burglar stays in the book, also in the last picture. Escaping happens on the way into the page, never in what's saved.
+  - Curtain: it only hangs there for Zed. In the end it's gone, because the clerk at the door is what stops him.
+  - A fresh reader saw only the pictures, without captions, and got the idea of all three. After that the red writing came, the burglar holds a mask of Ana's face, and the sign at the empty cage is struck through.
+- 2026-12-28, AI turned off: one setting hides Ask AI, and an essay is written first and then compared with the sample. The orchestrator thread asked for it. How it looks is the agent's pick, not Zaki's.
+  - The button of the step says "Compare it yourself" from the start, and needs an answer like Check does. No line about AI being off, because nothing is wrong and there's nothing to wait for.
+  - Asking the tutor too much at once gives a quiet line with Try again, not an error.
+- 2026-12-28, System design scenes for Intermediate: six more at the same fair, in `fair-grow-scenes.tsx`. The agent's pick, not Zaki's.
+  - One idea each: a clerk's own notebook and a shared book, slips on a line with cooks, a slip that's done twice after the power fails, bumper cars with a bowl of tokens, a copy that still says Ana, and a board that's wiped.
+  - A worker is a penguin with a cook's hat. The second one has a purple band around it, or people think it's the same one again.
+  - A yellow sign means the same moment told another way. Before that, readers thought the story went back in time.
+  - Facts the drawings must keep: the jar holds what Budi paid, 20 or 40. The slip is crossed out only when somebody could see that it was done. However many rabbits come, no more get in than tokens dropped.
+  - A fresh reader saw only the pictures and got five of six at once. After that the check mark for "done" fits its note, every cook has a pan, the riders carry their token, and one penguin writes the board again.
+- 2026-12-28, keyboard and contrast: the orchestrator thread asked for both, before Kelas opens to everybody. How is the agent's pick, not Zaki's.
+  - Tab writes in the code editor and in the terminal, so Escape and then Tab leaves them. Screen readers say so with the field, and someone who tabs into the editor and on again sees the same line under the code. A new field that takes Tab uses `useLeaveKey()`.
+  - After Continue and Back the focus is on the title of the step, without a ring, because it isn't something to press. In the Ask AI window it stays where it is.
+  - Text stands out at least 4.5 to 1. `text-ok`, `text-bad` and `bg-ok-strong` (under white text, like Run) are darker than `bg-ok`, and code colors go through `readable()`, for samples and the editor alike. Comments were at 2.1, and they often hold the answer.
+  - The focus ring of a button is half the text color, about 3.8 to 1. The gray one couldn't be seen on a button without a border.
+  - The header and the tab bar lie over the page, so `scroll-padding` keeps what Tab reaches out from under them. A new bar like that needs the same.
+- 2026-12-28, scenes for Web attacks Intermediate: three more in the shelter, in `damage-scenes.tsx`. The agent's pick, not Zaki's.
+  - Guest list: the browser is the helper with a window for a head, as in the auth scenes. The hole in the page stays open in every picture, also in the last one, because a policy doesn't close it. The list has a tag that says server, or it looks like the browser made it up.
+  - Messenger: the wall stops Zed and the slot doesn't, because the server lives inside. What it finds goes back out to Zed, as a gold key.
+  - New cook: the good way comes first, the new box waits shut. Then comes what happens when nobody looks. The other way around it seemed as if stolen keys come back.
+  - A fresh reader saw only the pictures, without captions, and got the idea of all three. After that the guard got a cap, the burglar in the page a warning sign instead of a cross, and the order of the cook changed.
+- 2026-12-28, System design scenes for Advanced: five more at the fair, in `fair-split-scenes.tsx`. The agent's pick, not Zaki's.
+  - One idea each: twelve slips sorted into four books by two rules, a carousel from above whose riders walk on to the next database, two gates with a dead phone line, a clerk who's back and still buried in old knocks, and three stops that are turned around from the back.
+  - Facts the drawings must keep: which slip or key goes where is worked out by the code, with the rule from the lesson. Nine of twelve slips are for one show. Two of twelve keys move when the green one comes, and it gets all four of blue's when blue leaves. The clerk has 18 knocks from three visitors.
+  - A fresh reader saw only the pictures, without captions, and got the idea of all five. After that every slip stays visible with only the red ones bright, a dashed place shows where blue was, the penguins at the gates hold their phones, one visitor goes past the barrier, and the jar has a lid.
+- 2026-12-28, which scripts may run: the orchestrator thread asked for a real policy, because the Web attacks path teaches people to have one. How is the agent's pick, not Zaki's.
+  - It only reports for now. A policy that blocks a lesson is worse than none, and nobody sees why a step doesn't work.
+  - Reports are logged without anything about the person: the rule, what it would have blocked, and the page without what's after its `?`.

@@ -17,7 +17,9 @@ import { isMac, useLessonTutor } from "./tutor/lesson-tutor"
 import { useUi } from "@/i18n"
 import { useProgress } from "@/hooks/use-progress"
 import type { CodeLang } from "@/lessons/in-code"
+import { useAi } from "@/lib/ai-switch"
 import type { Block } from "@/lessons/types"
+import { go as goSteps, goPacks } from "@/lib/go"
 import { python, usesNumpy } from "@/lib/python"
 import { react } from "@/lib/react"
 import { takePlace, usePlace } from "@/lib/release"
@@ -111,7 +113,7 @@ export function FocusPlayer({
 
   usePlace(progressKey, index)
 
-  // Python and SQLite are big downloads. They start while they read the first step.
+  // Python, SQLite and Go are big downloads. They start while they read the first step.
   const writes = (lang: string) =>
     blocks.some((b) => b.kind === "write" && b.lang === lang)
   const hasPython = writes("py")
@@ -122,11 +124,17 @@ export function FocusPlayer({
     (b) => b.kind === "write" && b.lang === "jsx" && b.ssr !== undefined
   )
   const hasNumpy = blocks.some(usesNumpy)
+  const hasGo = writes("go")
+  const goNeeds = [...new Set(blocks.flatMap(goPacks))].join()
   useEffect(() => {
     if (hasPython) python()?.warm(hasNumpy)
     if (hasSql) sql()?.warm()
     if (hasReact) react()?.warm({ server: hasServer, ui: hasUi })
   }, [hasPython, hasNumpy, hasSql, hasReact, hasServer, hasUi])
+  useEffect(() => {
+    if (hasGo) goSteps()?.warm(blocks.flatMap(goPacks))
+    // Only when the lesson needs something else.
+  }, [hasGo, goNeeds])
 
   const finished = index >= total
   const block = blocks[Math.min(index, total - 1)]
@@ -140,6 +148,7 @@ export function FocusPlayer({
   const mine = kept.get(`${code}:${index}`)
   const shown = inOther ? !!mine : stepDone
   const contentRef = useRef<HTMLElement>(null)
+  const ai = useAi()
   const tutor = useLessonTutor({
     lessonKey: progressKey,
     step: Math.min(index, total - 1),
@@ -148,7 +157,7 @@ export function FocusPlayer({
     stepDone,
     code,
     content: contentRef,
-    enabled: loaded && !finished && !alone,
+    enabled: loaded && !finished && !alone && ai,
   })
   const tutorOn = tutor.open
   const [mac, setMac] = useState(true)
@@ -157,6 +166,13 @@ export function FocusPlayer({
   // A step slides in when the learner moves to it, but a lesson that was just
   // opened is there right away.
   const [moved, setMoved] = useState(false)
+  const title = useRef<HTMLHeadingElement>(null)
+  // The button they pressed is gone or off now, so the focus would be lost. On the title
+  // a screen reader reads it, and Tab goes on from there.
+  useEffect(() => {
+    if (!moved || document.activeElement?.closest("[data-tutor]")) return
+    title.current?.focus({ preventScroll: true })
+  }, [index, moved])
 
   const go = () => {
     setMoved(true)
@@ -199,7 +215,7 @@ export function FocusPlayer({
             {Math.min(index + 1, total)}/{total}
           </span>
           {ready && !finished && <LessonSettings />}
-          {ready && !finished && !alone && (
+          {ready && !finished && !alone && ai && (
             <Tooltip>
               <TooltipTrigger
                 render={
@@ -229,7 +245,11 @@ export function FocusPlayer({
               <CheckIcon className="size-9" strokeWidth={3} />
             </span>
             <div className="flex animate-rise flex-col gap-1.5">
-              <h1 className="text-2xl font-semibold tracking-tight">
+              <h1
+                ref={title}
+                tabIndex={-1}
+                className="text-2xl font-semibold tracking-tight outline-none"
+              >
                 {finishTitle}
               </h1>
               {finishNote && (
@@ -290,7 +310,11 @@ export function FocusPlayer({
                     />
                   )}
                 </div>
-                <h1 className="text-2xl leading-tight font-semibold tracking-tight">
+                <h1
+                  ref={title}
+                  tabIndex={-1}
+                  className="text-2xl leading-tight font-semibold tracking-tight outline-none"
+                >
                   {block.title}
                 </h1>
                 {alone && index === 0 && (
@@ -385,7 +409,10 @@ export function LessonFooter({
         >
           {praised && (
             <>
-              <CheckIcon className="size-4 shrink-0" /> {t.niceWork}
+              {/* On the smallest phones the words need its room, or they end up under
+                  Continue. */}
+              <CheckIcon className="size-4 shrink-0 max-[22.5rem]:hidden" />{" "}
+              {t.niceWork}
             </>
           )}
         </p>

@@ -22,6 +22,12 @@ export function lastAt(address: string): Last | null {
   return hit ? { path: hit.path.slug, lesson: hit.lesson.slug } : null
 }
 
+// Whose cookie it is, without reading the rest.
+export function ownerOf(raw: string | undefined) {
+  const owner = raw?.startsWith("2|") ? raw.split("|")[4] : undefined
+  return owner ? decodeURIComponent(owner) : undefined
+}
+
 export const emptySnapshot = (): Snapshot => ({ progress: {}, last: null })
 
 const known: Known = new Map(
@@ -83,8 +89,8 @@ export function decodeSnapshot(
 ): Snapshot {
   if (!raw?.startsWith("2|")) return decodeFirst(raw)
   const snap = emptySnapshot()
-  const [, finished = "", started = "", last = "", owner] = raw.split("|")
-  if (owner) snap.owner = decodeURIComponent(owner)
+  const [, finished = "", started = "", last = ""] = raw.split("|")
+  snap.owner = ownerOf(raw)
   const keys = new Map([...lessons.keys()].map((k) => [lessonId(k), k]))
 
   for (let at = 0; at < finished.length; at += ID) {

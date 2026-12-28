@@ -103,6 +103,11 @@ export function AccountProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => watchSignOut(load), [load])
   useEffect(watchOwner, [])
+  useEffect(() => {
+    if (!window.kelasGoalBack) return
+    window.kelasGoalBack = false
+    void router.invalidate()
+  }, [router])
 
   // Every page needs an account, so signing out goes straight to the sign-in page.
   const signOut = useCallback(async () => {

@@ -1,6 +1,8 @@
 import type { LessonTexts } from "@/lessons/all"
 import { algorithms } from "./algorithms"
 import { auth } from "./auth"
+import { dockerAndDeploys } from "./docker-and-deploys"
+import { git } from "./git"
 import { go } from "./go"
 import { hashTables } from "./hash-tables"
 import { hashing } from "./hashing"
@@ -21,6 +23,7 @@ import { systemDesign } from "./system-design"
 import { testing } from "./testing"
 import { typescript } from "./typescript"
 import { uiSdk } from "./ui-sdk"
+import { webAttacks } from "./web-attacks"
 
 export const lessons: LessonTexts = {
   tracks: {
@@ -72,6 +75,7 @@ export const lessons: LessonTexts = {
         "Cari data dengan cepat",
         "Buat orang bisa login",
         "Siap dirilis",
+        "Pelajari bahasa untuk server",
         "Bertumbuh",
       ],
     },
@@ -81,19 +85,21 @@ export const lessons: LessonTexts = {
         "Dari baris kode pertamamu sampai model yang belajar dari contoh",
       stages: [
         "Tulis kode",
-        "Belajar dari contoh",
-        "Tambah JavaScript",
         "Pakai dengan paham",
-        "Tulis program sungguhan",
-        "Bangun dengan LLM",
+        "Belajar dari contoh",
         "Python untuk data",
         "Percaya angkanya",
+        "Tambah JavaScript",
+        "Tulis program sungguhan",
+        "Bangun dengan LLM",
+        "Lihat isinya",
       ],
     },
   },
   paths: {
     javascript,
     python,
+    git,
     html,
     sql,
     "how-the-web-works": howTheWebWorks,
@@ -102,12 +108,14 @@ export const lessons: LessonTexts = {
     react,
     "ui-sdk": uiSdk,
     testing,
+    "docker-and-deploys": dockerAndDeploys,
     hashing,
     "hash-tables": hashTables,
     algorithms,
     passwords,
     jwt,
     auth,
+    "web-attacks": webAttacks,
     "log-in-with-another-site": logInWithAnotherSite,
     passkeys,
     "system-design": systemDesign,

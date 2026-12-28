@@ -4,6 +4,7 @@ import { loadLang } from "./i18n"
 import { readLang } from "./i18n/lang"
 import { loadStepsAt } from "./lessons/text"
 import { signInGate } from "./lib/auth-gate"
+import { readNonce } from "./lib/policy"
 import { recoverOnce, watchReleases } from "./lib/release"
 import { routeTree } from "./routeTree.gen"
 
@@ -24,6 +25,7 @@ export function getRouter() {
 
   const router = createTanStackRouter({
     routeTree,
+    ssr: { nonce: readNonce() },
 
     scrollRestoration: true,
     defaultPreload: "intent",

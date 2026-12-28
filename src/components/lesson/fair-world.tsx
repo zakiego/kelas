@@ -495,10 +495,13 @@ export const Phone = ({ children }: { children?: ReactNode }) => (
 export const Sign = ({
   w,
   h = 30,
+  other = false,
   children,
 }: {
   w: number
   h?: number
+  // The same moment as an earlier picture, told another way.
+  other?: boolean
   children: ReactNode
 }) => (
   <>
@@ -507,9 +510,10 @@ export const Sign = ({
       width={w}
       height={h}
       rx={7}
-      fill={ink.cream}
+      fill={other ? ink.lamp : ink.cream}
       stroke={ink.plank}
       strokeWidth={3}
+      style={{ transition: "fill 200ms ease" }}
     />
     {children}
   </>

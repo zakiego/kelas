@@ -486,7 +486,7 @@ const decor = (repo: Repo, id: string) => {
   return names.length ? ` (${names.join(", ")})` : ""
 }
 
-const says = (message: string) =>
+const indented = (message: string) =>
   message.split("\n").map((l) => (l ? `    ${l}` : "    "))
 
 function full(repo: Repo, c: Commit): string[] {
@@ -498,7 +498,7 @@ function full(repo: Repo, c: Commit): string[] {
     `Author: ${c.author.name} <${c.author.email}>`,
     `Date:   ${dateOf(c.author.at)}`,
     "",
-    ...says(c.message),
+    ...indented(c.message),
   ]
 }
 
@@ -575,13 +575,19 @@ export function log(ctx: Ctx, args: string[]) {
     )
   if (files.length && commits.some((c) => c.parents.length > 1))
     cant("logMerges")
-  const words = o.get("grep")
-  const who = o.get("author")
+  const search = (text?: string) => {
+    if (text === undefined) return () => true
+    // Only plain words, because Git reads anything else as a pattern of its own kind.
+    if (/[\\^$.*[\]]/.test(text)) cant("logPattern")
+    return (line: string) => line.includes(text)
+  }
+  const [words, who] = [o.get("grep"), o.get("author")]
+  const [says, isBy] = [search(words), search(who)]
   const piece = o.get("S")
   commits = commits.filter(
     (c) =>
-      (!words || c.message.includes(words)) &&
-      (!who || `${c.author.name} <${c.author.email}>`.includes(who)) &&
+      says(c.message) &&
+      isBy(`${c.author.name} <${c.author.email}>`) &&
       (!piece ||
         (c.parents.length < 2 &&
           changedIn(repo, c, files).some(
@@ -598,8 +604,11 @@ export function log(ctx: Ctx, args: string[]) {
   )
     cant("graphWith")
   const most = o.get("max-count")
+  if (most !== undefined && !/^-?\d+$/.test(most))
+    fatal(`'${most}': not an integer`)
   const all = commits
-  if (most !== undefined) commits = commits.slice(0, Number(most))
+  if (most !== undefined)
+    commits = commits.slice(0, Number(most) < 0 ? undefined : Number(most))
   if (o.on.has("reverse")) commits = commits.reverse()
 
   const one = o.on.has("oneline")
@@ -624,7 +633,9 @@ export function show(ctx: Ctx, args: string[]) {
   const { repo } = ctx
   const o = options("show", args, [...SHOWN, "--oneline"])
   const things = o.rest.length ? o.rest : ["HEAD"]
-  if (o.paths?.length) cant("showPaths")
+  const isFile = (p: string) =>
+    !find(repo, p) && (ctx.folder.files.has(p) || repo.index.has(p))
+  if (o.paths?.length || o.rest.some(isFile)) cant("showPaths")
   if (!headOf(repo) && !o.rest.length)
     fatal(
       `your current branch '${branchOf(repo)}' does not have any commits yet`

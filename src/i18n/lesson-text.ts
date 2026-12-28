@@ -34,9 +34,7 @@ type WriteText<TBlock> = {
   (TBlock extends { visual: { axes: unknown } }
     ? { axes: [x: string, y: string] }
     : unknown) &
-  (TBlock extends { visual: { kinds: unknown } }
-    ? { kinds: [zero: string, one: string] }
-    : unknown)
+  (TBlock extends { visual: { kinds: infer K } } ? { kinds: Each<K> } : unknown)
 
 type BlockText<TBlock> = TBlock extends { kind: "write" }
   ? WriteText<TBlock>
@@ -65,7 +63,7 @@ type BlockText<TBlock> = TBlock extends { kind: "write" }
           : TBlock extends { kind: "essay" }
             ? // The key points stay in English. Only the grader reads them, so an
               // answer is checked the same way in every language.
-              { title: string; question: string; sample: string }
+              { title: string; question: string; sample: string; code?: string }
             : { title: string }
 
 type LessonText<TLesson> = TLesson extends { blocks: infer B }
@@ -128,7 +126,7 @@ type AnyBlockText = {
   checks?: string[]
   goal?: string[]
   axes?: [x: string, y: string]
-  kinds?: [zero: string, one: string]
+  kinds?: [zero: string, one: string] | [zero: string, one: string, two: string]
 }
 export type AnyPathText = Omit<PathText<Path>, "levels" | "lessons"> & {
   levels: Partial<Record<LevelId, { goal: string; needs?: string }>>

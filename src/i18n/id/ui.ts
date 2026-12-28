@@ -2,9 +2,6 @@ import type { Ui } from "../en"
 import { explainError, explainType } from "./errors"
 
 // The glossary and the tone rules are in DESIGN.md, under Languages.
-const KINDS: Partial<Record<string, string>> = { text: "teks", number: "angka" }
-const kind = (k: string) => KINDS[k] ?? k
-
 export const ui: Ui = {
   lang: "id",
   settings: {
@@ -86,6 +83,7 @@ export const ui: Ui = {
   notFound: {
     title: "Halaman tidak ditemukan",
     back: "Kembali ke pelajaran",
+    start: "Ke halaman depan",
   },
 
   loadFailed: {
@@ -134,6 +132,7 @@ export const ui: Ui = {
     unchanged: "Ini hash dari hello",
     goals: "Pilih arah yang kamu mau",
     end: "Mulai dari langkah pertama",
+    licenses: "Lisensi",
     madeBy: "Dibuat oleh Zakiego",
   },
 
@@ -151,7 +150,13 @@ export const ui: Ui = {
   roadmap: {
     doneOf: (n, total) => `${n} dari ${total} pelajaran`,
     skipped: (n) => `${n} dilewati`,
-    tracks: "Jalur belajar",
+    pick: "Pilih tujuanmu",
+    others: "Tujuan lain",
+    all: "Semua tujuan",
+    mine: "Tujuanmu",
+    choose: "Jadikan tujuanku",
+    nextLesson: "Pelajaran berikutnya",
+    reached: "Kamu sudah sampai",
     stages: "Tahapan",
     here: "Kamu di sini",
   },
@@ -222,6 +227,7 @@ export const ui: Ui = {
     indent: "Geser baris ke kanan",
     dedent: "Geser baris ke kiri",
     suggestions: "Saran",
+    leave: "Untuk keluar dari editor, tekan Escape, lalu Tab",
     suggested: (n) => `${n} saran`,
     suggestedKeys: (n) => `${n} saran, panah bawah untuk memilih`,
     format: "Rapikan",
@@ -265,6 +271,10 @@ export const ui: Ui = {
       both: "Menyalakan Python dan NumPy",
     },
     power: "^ bukan pangkat di Python. Pangkat ditulis **, misalnya 3 ** 2",
+    goLoading: (percent, mb) =>
+      `Mengambil Go, ${percent}%. Ukurannya ${mb} MB, dan cuma sekali di awal`,
+    goStarting: "Membangun programmu",
+    goMore: (n) => `Go menemukan ${n} hal lain. Perbaiki yang ini dulu`,
     sqlLoading: "Mengambil database. Ukurannya 0,5 MB, dan cuma sekali ini",
     boundOne: "Isi tanda ?",
     boundMany: "Isi setiap tanda ?, sesuai urutan",
@@ -430,6 +440,10 @@ export const ui: Ui = {
         ? `Semua ${all} titik ada di sisi yang benar`
         : `${n} dari ${all} titik ada di sisi yang salah`,
     border: "Batasmu",
+    read: (n, all) => `${n} dari ${all} terbaca benar`,
+    really: (n) => `Aslinya ${n}`,
+    picture: (n, real) => `Gambar ${n}, angka ${real}`,
+    says: (n, chance) => `kodemu bilang ${n}, ${chance}`,
     lowest: (curve, x) => `${curve}: paling rendah di ${x}`,
     line: "Garismu",
     before: "Tadi",
@@ -467,6 +481,7 @@ export const ui: Ui = {
     thinking: "Berpikir…",
     stopped: "Dihentikan",
     failed: "Gagal membalas",
+    busy: "Pertanyaannya banyak sekali sekaligus. Tunggu sebentar, lalu coba lagi",
     refused: "Yang ini tidak bisa kubantu",
     simplerThis: "Jelaskan ini lebih sederhana",
     simplerStep: "Jelaskan langkah ini lebih sederhana",
@@ -480,6 +495,19 @@ export const ui: Ui = {
     line: (line, code, text) => `Baris ${line}: ${explainType(code, text)}`,
     stopped: (seconds) =>
       `Dihentikan setelah ${seconds} detik. Loop-nya tidak pernah selesai?`,
+    dockerWord: (word) =>
+      `Baris di Dockerfile tidak bisa dimulai dengan ${word}`,
+    dockerEmpty: (word) => `Di belakang ${word} harus ada sesuatu`,
+    dockerFrom: () => "Baris pertama harus FROM",
+    dockerList: () =>
+      "Bagian di dalam [ ] butuh tanda petik dua di tiap kata, koma di antaranya, dan tidak ada apa-apa di belakangnya",
+    dockerStages: () => "Pelajaran ini cuma membaca file dengan satu FROM",
+    dockerHere: () =>
+      "Pelajaran ini tidak bisa membaca <<. Tulis perintahnya di satu baris",
+    dockerName: (line) =>
+      `Tiap baris isinya satu nama, tanpa tanda petik atau koma. Ini bukan: ${line}`,
+    dockerCopy: (rest) =>
+      `COPY butuh dua hal: apa yang diambil dan ditaruh di mana. Di sini cuma ada ${rest}`,
     timersForever: () =>
       "Ada timer yang terus berulang dan tidak ada yang menghentikannya, jadi kodenya tidak pernah selesai",
     tooDeep: () =>
@@ -576,6 +604,7 @@ export const ui: Ui = {
       `"${line}" tidak bisa jadi baris pertama. Request diawali seperti GET /menu, jawaban seperti HTTP/1.1 200 OK`,
     noRequest: () => "Request-nya belum ada. Awalnya seperti GET /menu",
     noAnswer: () => "Jawabannya belum ada. Awalnya seperti HTTP/1.1 200 OK",
+    noHtml: () => "Belum ada HTML yang bisa dilihat. Sudah mengembalikan teks?",
     noResponse: (name: string) =>
       `${name} tidak mengembalikan Response, jadi tidak ada yang bisa dikirim`,
     methodCase: (method) =>
@@ -588,28 +617,6 @@ export const ui: Ui = {
       `ETag diapit kutip ganda, seperti "${value.replace(/"/g, "")}"`,
     sqlStopped: (seconds) =>
       `Dihentikan setelah ${seconds} detik. Baris yang dilewati terlalu banyak`,
-    goQuotes: () => "Teks di Go pakai kutip ganda",
-    goOpenText: () => "Ada teks yang belum ditutup kutipnya",
-    goHasNo: (word) => `Go tidak punya ${word}`,
-    goUnknown: (char) => `Go tidak mengerti ${char}`,
-    goExpected: (want, found) =>
-      `Harusnya ada ${want}, tapi ${found ? `yang ketemu ${found}` : "barisnya sudah habis"}`,
-    goUnexpected: (token) => `${token} tidak cocok di sini`,
-    goAdd: (a, b) => `Go tidak bisa menjumlahkan ${kind(a)} dan ${kind(b)}`,
-    goBrace: () => "Taruh { di baris yang sama",
-    goUndefined: (name) => `${name} belum didefinisikan (undefined)`,
-    goOneValue: () => "Tiap nama butuh satu nilai",
-    goLeftName: () => "Sisi kiri harus berupa nama",
-    goHold: (name, k) => `${name} tidak bisa diisi ${kind(k)}`,
-    goNoValue: () => "Ada nilai yang belum ditulis",
-    goVar: () => "var butuh type atau nilai",
-    goMissing: (char) => `${char} belum ditulis`,
-    goRange: () => "range butuh := di depannya",
-    goNoName: () => "Ada nama yang belum ditulis",
-    goFunc: () => "Tulis kodemu di dalam main",
-    goOutside: () => "Kode di luar function harus diawali keyword",
-    goUnused: (name) => `${name} dibuat tapi tidak dipakai`,
-    goUnusedFmt: () => '"fmt" di-import tapi tidak dipakai',
   },
   engine: explainError,
 }

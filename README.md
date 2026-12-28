@@ -7,13 +7,13 @@ Live at [kelas.zakiego.com](https://kelas.zakiego.com).
 ## What's inside
 
 - **Two languages**: English and Indonesian, picked in the settings and kept in a cookie.
-- **Tracks**: a goal, like Web developer or Security, made of stages. A path can be in many of them. They're at `/roadmap`.
+- **Tracks**: a goal, like Web developer or Security, made of stages. A path can be in many of them. They're at `/roadmap`, each on its own page at `/roadmap/<track>`, with a drawing in `src/components/goal-picture.tsx`.
 - **Paths and levels**: a path is one subject with up to three levels: Basic, Intermediate and Advanced. Any level can be started right away. Inside one, a lesson opens once the one before it is passed.
 - **Checkpoints**: every level ends with one small, real task. It's open from the start, so someone who knows the subject can pass it and move on.
 - **Steps**: every lesson is a few steps, shown one per screen: read (the analogy lives in the text, plus a demo you click through), try it, quiz, sort cards into groups, change a design and send a crowd through it, write a line or two of code from an empty editor, or explain it in your own words and have AI check it.
 - **Pages in the browser**: an HTML and CSS step shows the learner's page next to the editor while they type, and what a screen reader says about it. The page is in a frame where nothing can run or load.
 - **A terminal in the browser**: in Git steps the learner types real commands. A small Git of our own answers like the real one, and a drawing of the commits and files moves along.
-- **Code in the browser**: JavaScript, TypeScript, Python, SQL, small Go snippets, React and ui-sdk components run in a Web Worker with a time limit, so a loop can't freeze the page. TypeScript steps are also checked by the real compiler, which loads only there.
+- **Code in the browser**: JavaScript, TypeScript, Python, SQL, Go, React and ui-sdk components run in a Web Worker with a time limit, so a loop can't freeze the page. TypeScript steps are also checked by the real compiler, which loads only there.
 
 ## Stack
 
@@ -22,6 +22,7 @@ Live at [kelas.zakiego.com](https://kelas.zakiego.com).
 - [Shiki](https://shiki.style) for the colors of code samples (while building, see `scripts/lessons`), [sugar-high](https://sugar-high.vercel.app) for the editor, [Sucrase](https://sucrase.io) to strip TypeScript types
 - [Pyodide](https://pyodide.org) for Python: real CPython, compiled to WebAssembly
 - [SQLite](https://sqlite.org/wasm/doc/trunk/index.md) for SQL, in the WebAssembly build its own makers publish
+- [Go](https://go.dev) for Go: its own compiler and linker, which `scripts/go/build.mjs` turns into WebAssembly
 
 ## Run it
 
@@ -30,7 +31,9 @@ pnpm install
 pnpm dev
 ```
 
-`pnpm check:lessons` checks the lessons (`--only=python` runs the code of one path), `pnpm check:runner` the worker that runs a learner's code, `pnpm check:react` how React steps run, `pnpm check:web` the small web behind `http` and `fetch` steps, `pnpm check:html` the html steps in Chrome and in Safari's engine (it needs Chrome, and Swift on a Mac), `pnpm check:python` the same for Python (it needs [uv](https://docs.astral.sh/uv/), to compare with a real Python), `pnpm check:sql` the SQL runner, `pnpm check:git` the small Git, next to the real one on your computer, and `pnpm check:home` what Home, the roadmap and the finish screens offer next for every goal.
+`pnpm check:lessons` checks the lessons (`--only=python` runs the code of one path), `pnpm check:runner` the worker that runs a learner's code, `pnpm check:react` how React steps run, `pnpm check:web` the small web behind `http` and `fetch` steps, `pnpm check:html` the html steps in Chrome and in Safari's engine (it needs Chrome, and Swift on a Mac), `pnpm check:python` the same for Python (it needs [uv](https://docs.astral.sh/uv/), to compare with a real Python), `pnpm check:sql` the SQL runner, `pnpm check:go` how Go runs, `pnpm check:git` the small Git, next to the real one on your computer, and `pnpm check:home` what Home, the roadmap and the finish screens offer next for every goal.
+
+`/licenses.txt` names everything Kelas serves that others made. Programs and data are written by hand in `public/licenses.txt`. The build adds the token list, the fonts and every package that ends up in a file for the browser (`scripts/licenses/plugin.ts`), and fails when one has no license. A new build that makes files for the browser needs `notePackages()` too.
 
 ## Add a path
 
@@ -38,7 +41,7 @@ pnpm dev
 2. Add it to the list in `src/lessons/all.ts` and to a stage of at least one track in `src/lessons/tracks.ts`.
 3. Write the Indonesian in `src/i18n/id/lessons/`, one file per path, and add it to `src/i18n/id/lessons/index.ts`. It holds only the words, in the same step order. `pnpm typecheck` lists whatever is missing. The glossary and the voice are in [DESIGN.md](DESIGN.md) under Languages.
 4. Draw its picture in `src/components/path-picture.tsx`: a scene, a small mark and a hue, from the path's own subject. `pnpm typecheck` fails until it's there.
-5. Run `pnpm check:lessons --save` and commit `src/lessons/released.json`. Python, SQL and Git steps also need other right and wrong answers in `scripts/tries/`. The check looks for English left in the Indonesian text, checks that every `write` step accepts its own solution in both languages, and checks the teaching rules.
+5. Run `pnpm check:lessons --save` and commit `src/lessons/released.json`. Python, SQL, Git and Go steps also need other right and wrong answers in `scripts/tries/`. The check looks for English left in the Indonesian text, checks that every `write` step accepts its own solution in both languages, and checks the teaching rules.
 
 What to write is in [docs/CURRICULUM.md](docs/CURRICULUM.md), and how to write it in [docs/AUTHORING.md](docs/AUTHORING.md).
 
@@ -46,7 +49,7 @@ What to write is in [docs/CURRICULUM.md](docs/CURRICULUM.md), and how to write i
 
 Progress is saved as `path/lesson` with step numbers, in the browser, a cookie and the account. So a live lesson never gains a step, and `released.json` holds what's live so the check can tell. When a lesson moves or gets another slug, give it `was: ["old-path/old-lesson"]`: the old link redirects, and its progress stays under the first address. `src/lib/learner.ts` works out what's open, passed and next.
 
-The browser's copy has an owner (`src/lib/owner.ts`): the account's id, or nobody's. Anything personal you keep in the browser has to go in `handOver()` too, which clears it on sign-out and when another account signs in. The server only takes and gives steps when the browser says whose they are and that's the one signed in.
+The browser's copy has an owner (`src/lib/owner.ts`): the account's id, or nobody's. Anything personal you keep in the browser has to go in `handOver()` too, which clears it on sign-out and when another account signs in. The server only takes and gives steps when the browser says whose they are and that's the one signed in. It only takes steps of real lessons (`src/lib/real-steps.ts`), under any address a lesson has or had, and at most 60 saves a minute from one person. What it refuses stays in the browser and is tried again.
 
 Changing the words of an existing step means changing both files. Text outside the lessons (buttons, error messages) is in `src/i18n/en.ts` and `src/i18n/id/ui.ts`. Get it with `useUi()`.
 
@@ -57,13 +60,17 @@ Never import `src/lessons/all.ts` in the app, because it holds every lesson. `sc
 - An outline per language: titles, summaries, minutes and step counts. Every page has it, through `useLessons()`.
 - One file per level and language with the steps, the colors of the code and the figures that level uses. A lesson page loads it in `beforeLoad` with `loadSteps()`, and reads it with `stepsOf()`.
 
-A figure lives in a file in `src/components/lesson/figures/`, with its name in `names.ts` and its words in `words/`, in both languages. Give a new level a file of its own, so others don't download it.
+A figure lives in a file in `src/components/lesson/figures/`, with its name in `names.ts` and its words in `words/`, in both languages. A name exists only once over all files, and the lesson check and the build refuse a second one. Give a new level a file of its own, so others don't download it.
 
 Progress is mirrored in the `kelas_progress` cookie, so the server can render it. A cookie can't be over 4 KB, so a lesson is four characters in it, worked out from its key. 300 lessons take about 2 KB. `pnpm check:lessons` fails when two lessons get the same four.
 
 ### Step types
 
-Step types live in `src/lessons/types.ts`: `read`, `quiz`, `sort`, `write`, `load`, `hash-lab`, `token-lab`, `code` and `essay`. Which one to use is in [docs/AUTHORING.md](docs/AUTHORING.md#pick-the-step-type). For typed questions use `write`: the learner starts from an empty editor and the code is checked by running it. Add `cases` with other values, so an answer that only fits the ones on screen doesn't pass. `lang: "http"` is for cookie headers, checked by where the cookie goes, or for whole messages with `web`, see below. `page: true` gives a js step a stand-in `document` and `localStorage`. `visual: { kind: "plot" }` draws points and what the learner's code returns next to it: a `line`, a `walk`, or for Python also a border between two `kinds` of points (`side`) and two `curves`, and `fold` hides the start of the given code when they've seen it before.
+Step types live in `src/lessons/types.ts`: `read`, `quiz`, `sort`, `write`, `load`, `hash-lab`, `token-lab`, `code` and `essay`. Which one to use is in [docs/AUTHORING.md](docs/AUTHORING.md#pick-the-step-type). For typed questions use `write`: the learner starts from an empty editor and the code is checked by running it. Add `cases` with other values, so an answer that only fits the ones on screen doesn't pass. `lang: "http"` is for cookie headers, checked by where the cookie goes, or for whole messages with `web`, see below. `page: true` gives a js step a stand-in `document` and `localStorage`. `visual: { kind: "plot" }` draws points and what the learner's code returns next to it: a `line`, a `walk`, or for Python also a border between two `kinds` of points (`side`) or three (`sides`), and two `curves`, and `fold` hides the start of the given code when they've seen it before.
+
+`visual: { kind: "pictures" }` shows small pictures of 8 by 8 squares next to a Python step, made from their numbers. `says` is what the code makes of each one: an answer and a chance. With one picture, `numbers` writes the number in every square.
+
+A step that trains something runs several times for one press of Run: for the output, for each of its `cases`, and once more for the drawing. Each of those gets 2 seconds. Keep one run under about 60 ms in Node on a Mac, because a slow phone takes 10 to 20 times as long. Small batches get there sooner than all rows at once: a network of 64, 16 and 10 on 300 digits takes 20 ms in batches of 20, and 100 ms with every row in every step, for the same result.
 
 `work` runs a js step once more with a lot of data and counts its steps, so a right answer that does too much work isn't passed. A step is one round of a loop, one call of a function to itself, or one item a built-in goes through: `includes` that looks at 40 items is 40 steps, a sort is n times the halvings of n, and `push`, `get` and `has` are part of the round they're in. So the number is the same on every device. `data` makes the big list and is free. Every other loop counts, given code too. `enough` is what the solution takes, and the check counts it. `most` leaves room for other good ways. Past a million steps the code is stopped. The learner sees both numbers, and which built-in most steps were in. `count-steps.ts` puts the marks in with acorn, which is 35 KB and only loads on these steps, and `tally.ts` counts.
 
@@ -132,11 +139,40 @@ A js step with `tests` is about tests, not about output. `import { expect, test 
 - It says what real Git says, to the letter (only the lines that count up during a transfer are left out), and refuses what real Git refuses. Even the commit ids are the real ones, because it hashes the same things. `pnpm check:git` runs over 200 sessions here and in the Git on your computer, among them everything the lessons type, and compares every answer, exit code, commit, name, staged file and reflog line. `--fuzz=200` adds made-up sessions. Run it after changing anything in `src/lib/git` or a Git step.
 - What it doesn't know (`git bisect`, `rebase -i`, a pipe) it says in the app's own words. Then nothing changes, and it never counts as a wrong try. Throw it with `cant()` before anything would be different from real Git.
 - `setup` is a script that makes the project, in the same commands. The learner starts in the folder where it ends. The clock takes a minute a command, so ids are always the same. A teammate is another folder with a `user.name` of its own, and a server is an address that starts with `https://git.example/`, made with `git init --bare`.
-- `goal` holds the checks, like in an html step: `say` is what's wrong now, and `ok` asks the project, never the commands. `repo.log("main")`, `repo.at()`, `repo.folder`, `repo.start` and the rest are in `src/lib/git/look.ts`. The first one that fails gets told. Every command that makes them all true finishes the step.
+- `goal` holds the checks, like in an html step: `say` is what's wrong now, and `ok` asks the project, never the commands. `repo.log("main")`, `repo.at()`, `repo.folder`, `repo.start`, `repo.start.server` and the rest are in `src/lib/git/look.ts`. The first one that fails gets told. Every command that makes them all true finishes the step.
 - `next` is a script that runs on a copy afterwards, like a teammate who pulls. Ask how it went with `repo.next`.
 - `see` draws a project in any step type: `graph`, `files` and `server`. A sample with `lang: "git"` and `run: true` shows what every command says. Both are worked out while building, so they can't be wrong.
+
+`lang: "docker"` takes a file, not code: `file` is `Dockerfile` or `.dockerignore`. `src/lib/docker-lite.ts` reads it. No container runs, so the step's `sim` says in sentences what would happen, and the text never calls that Docker's output.
+
+- `$mine.dockerfile` or `$mine.ignore` is what the learner wrote. `$image({ dockerfile, ignore, files })` works out where every file lands, and `$start(image)` says if the app starts, or why not. `image.had(name)` looks in every layer, also after a `RUN rm`, and `image.after(...names)` is how long a build takes after those files changed. The seconds are made up.
+- The `Dockerfile` a step gives has to be in `GIVEN` in that file, because it's read while the lesson loads.
+- One `FROM`, npm only, and no heredocs. Anything else gets a message that says so. A level with a docker step gets `src/lib/docker-kit.ts`, and others download none of it.
 - The terminal has no editor. Where Git would open one with a message ready, that message is used as it is, and a line says so. Files are changed under Files next to it, which becomes a `cat > file <<'END'` in the session, so a draft is a list of commands.
 - In the drawing, the same letter is the same text, and a dashed dot is a commit no name leads to anymore.
+
+### How Go runs
+
+`lang: "go"` builds and runs real Go in a worker, so what a lesson prints, what the compiler refuses and what a crash says are what a learner sees on their own computer. A path with Go in it gets `src/lib/go-kit.ts` with its steps. Other paths download none of it.
+
+- The files are in `scripts/go/files/`, compressed: 5.9 MB for the compiler, the linker and gofmt in one program, 3.7 MB for the packages of Go's library, and two more that only load for lessons that need them, 0.5 MB for `testing` and 6.5 MB for `net/http`. `info.json` next to them has the version of Go, the packages, the sizes and the checksums. A build of Kelas needs no Go.
+- `src/server.ts` sends them from our own address and tells the browser they're compressed. Cloudflare squeezes less by itself, and takes no file over 25 MB.
+- A Run builds the program, links it and starts it, in about 0.1 seconds on a laptop and half a second on slow cores. The first one takes about a second longer. Only the time the learner's own code takes counts for the limit of 2 seconds.
+- `src/lib/go-wasi.ts` is the small system a program runs on. Time only passes when the program waits or looks at the clock, so an hour of `time.Sleep` takes no time. `go-engine.ts` calls the compiler, and adds a `main` around tests like `go test` does. The checks in Node use the same code.
+- There's one thread, like everywhere in WebAssembly. Goroutines take turns, and one that never waits keeps the others out. `-race` isn't there. A program gets 256 MB of memory, and a function can call itself about 2,000 times deep in Safari.
+- Given code is the whole program, with `package main` and the imports. Put those in `fold`. `go-imports.ts` adds an import the learner's answer needs and drops a given one it doesn't, like editors for Go do.
+- `files` are other files. `shop/shop.go` is a package of its own, imported as `example.com/shop`. `tests` works like in a js step, with files that end in `_test.go`.
+- A mistake shows Go's own words first, then the line, then a sentence from `go-errors.ts` in the learner's language.
+- After a change, run `pnpm check:go`. `--print` shows every sentence.
+
+For a new version of Go, get the archive for your computer from [go.dev/dl](https://go.dev/dl/), compare its SHA-256 with the one on that page, and unpack it somewhere outside the repo. Then:
+
+```bash
+node scripts/go/build.mjs /tmp/go /tmp/go-work
+pnpm check:go --go=/tmp/go --work=/tmp/go-work
+```
+
+The first one makes the files again, and stops when Go changed in a place `trim.mjs` touches. It takes about three minutes and 300 MB, all in the work folder. The second one runs the programs in `scripts/go/programs` in a normal Go too, and then the tests of the language that come with Go. Commit `scripts/go/files` and `programs/outputs.json`, change the version in `public/licenses.txt`, and delete the two folders.
 
 ### Lessons in two languages
 
@@ -240,6 +276,7 @@ solution: { servers: 2 },
 
 - In an `http` step, everything on screen is read as real messages: a request line or a status line, headers, an empty line, content. `$web.answer()` and `$web.request()` are what the learner wrote, and `sim` prints what happens with it: who asked the server again, who got a page from the CDN, which page may read the answer. So `max-age=60`, `MAX-AGE=60, public` and a header order of their own all pass.
 - In a `js` step, `fetch` asks those servers. It answers on the runner's clock, a 404 isn't an error and a lost connection is, like in a browser.
+- `$web.render(html)` says what a browser makes of a piece of HTML: the text people see, its links, and which code ran. `$web.browser().visit(path)` opens a page and does the same, and follows its `Content-Security-Policy` (`script-src` with sites, `'self'`, a nonce, `'unsafe-inline'` and `'strict-dynamic'`, `form-action`, and images). It was compared with Chrome, and the cases are in `check:web`.
 - In a `js` step where the learner writes the server, `await $web.call(handle, "POST /orders", { json, as })` sends their function a real `Request` and gives back what's in the `Response`. `as` is who's logged in, as a bearer token. What the code throws is the learner's error, like anywhere else. With `real: true` it's a 500, for a step about what a visitor gets then.
 - `carry` works next to it, for a step with a cookie and other headers. An `http` step without `web` is only about cookies and runs as before.
 - A case can have a `web` of its own, for a server that answers differently.
@@ -257,11 +294,19 @@ solution: "Cache-Control: max-age=31536000",
 expected: "The next day: copy",
 ```
 
+### What a page may load
+
+`src/lib/policy.ts` is the Content-Security-Policy of the app: its own files, inline scripts with the nonce of that answer, workers, and pictures of accounts. Only `frame-src 'none'` is switched on. The rest is `Content-Security-Policy-Report-Only`, so nothing is blocked, and what would be is in the Worker's logs as "policy report".
+
+- An inline script goes through `<ScriptOnce>`, which puts the nonce on it. One without it would be blocked.
+- A new address in a page, like another place for pictures, has to be in the list.
+- `'unsafe-eval'` is there because the workers for JavaScript and React steps are made from a blob and a data address. Those get the page's rules, and they run what learners write. Before the policy is switched on, give them a file with rules of its own, and take it out.
+
 ## Lazy imports
 
 A release renames the files in `/assets/`, and Safari never tries a failed `import()` again until the page reloads. So every lazy import in the browser can fail, and that failure is the app's, never the learner's:
 
-- Import it statically if it's small. The Go, cookie, web and page runners are 12 KB together, so they ship with the lesson.
+- Import it statically if it's small. The cookie, web and page runners are 10 KB together, so they ship with the lesson.
 - If it's big, start the download when the step opens, like `warmRunner` and `warmTypes`, not when the learner presses the button.
 - Never catch a failed import in the same place as an error in the learner's code. In the grader, let it throw: `gradeWrite` turns it into "offline", which shows no output, costs no try and gives no hint. `pnpm check:lessons` makes every lazy import in `src/lib` fail and checks this.
 - Call `recover()` from `src/lib/release.ts` when something the learner pressed couldn't load. It reloads the page only when the server answers and what they typed is saved. Code that runs by itself uses `recoverOnce()`, so it can't loop. Never reload from `vite:preloadError`: it also fires for downloads nobody waits for.
@@ -276,12 +321,24 @@ Accounts and progress are in a database on a computer at home, so it will be awa
 - Progress is in the browser first. When a sync fails, `src/lib/retrier.ts` tries again until it's in the account.
 - Log failures with `reasonOf()` from `src/lib/reason.ts`. A whole database error holds the values of its query, like session tokens and emails.
 
+## AI
+
+Ask AI and the essay check go through Simpang (`src/lib/ai.server.ts`). Each person can check 6 essays and ask 10 questions a minute, set in `wrangler.jsonc`. A question takes at most 12,000 letters of the chat along (`src/lib/tutor.ts`).
+
+To turn AI off for everybody, without a deploy:
+
+```bash
+echo off | wrangler secret put AI_SWITCH
+```
+
+Ask AI is gone then, and essays go to "Compare it yourself". `wrangler secret delete AI_SWITCH` turns it on again. It's a secret and not in `wrangler.jsonc`, because every merge deploys that file and would turn AI back on.
+
 ## Deploy
 
 ```bash
 pnpm deploy
 ```
 
-`src/server.ts` sends any path the app doesn't own to the same path on belajar.zakiego.com, so old links keep working. A missing file under `/assets/` is a 404, never the login page.
+`src/server.ts` sends the addresses belajar.zakiego.com had here to that site, so old links keep working (`src/lib/old-site.ts` has the list). Every other address the app doesn't have gets Kelas' own 404, so a new page needs nothing there. A missing file under `/assets/` is a 404, never the login page.
 
 A deploy also carries the files of earlier releases for two days after they were replaced (`scripts/keep-files.ts`), so a page that was open before it keeps working. The list is in `/release.json`.

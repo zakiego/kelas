@@ -5,18 +5,37 @@
   "compatibility_date": "2026-11-28",
   "compatibility_flags": ["nodejs_compat"],
   "main": "src/server.ts",
+  // So the server can send the files of Go with the right header, see src/server.ts.
+  "assets": { "binding": "ASSETS" },
   "observability": { "enabled": true },
   "vars": {
     "LUMBUNG_URL": "https://lumbung.zakiego.com",
     "BETTER_AUTH_URL": "https://kelas.zakiego.com",
     "AI_BASE_URL": "https://simpang.zakiego.com/api"
   },
-  // How often one learner can have an essay checked, counted per user id.
+  // How often one learner can ask the AI or save, counted per user id.
   "ratelimits": [
     {
       "name": "ESSAY_LIMIT",
       "namespace_id": "1225",
       "simple": { "limit": 6, "period": 60 }
+    },
+    {
+      "name": "TUTOR_LIMIT",
+      "namespace_id": "1226",
+      "simple": { "limit": 10, "period": 60 }
+    },
+    // Saving progress. Every finished step is one save.
+    {
+      "name": "SYNC_LIMIT",
+      "namespace_id": "1227",
+      "simple": { "limit": 60, "period": 60 }
+    },
+    // What the policy would have blocked, from everybody together.
+    {
+      "name": "REPORT_LIMIT",
+      "namespace_id": "1228",
+      "simple": { "limit": 30, "period": 60 }
     }
   ],
   "routes": [{ "pattern": "kelas.zakiego.com", "custom_domain": true }]

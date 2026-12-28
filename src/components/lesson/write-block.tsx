@@ -15,6 +15,7 @@ import { CodeEditor } from "./code-editor"
 import { GivenFile } from "./given-file"
 import type { Kept } from "./kept"
 import type { Seen } from "./live-page"
+import { LivePictures } from "./live-pictures"
 import { LivePlot } from "./live-plot"
 import { RunKeyTip, useRunKey } from "./run-key"
 import { GivenTables, RowsTable } from "./rows-table"
@@ -24,6 +25,8 @@ import { useDraft } from "@/hooks/use-draft"
 import { useUi } from "@/i18n"
 import type { Draft } from "@/lib/drafts"
 import { faultText } from "@/lib/fault"
+import { go, goPacks } from "@/lib/go"
+import type { GoError } from "@/lib/go-engine"
 import {
   gradeWrite,
   guard,
@@ -155,6 +158,7 @@ export function WriteBlock({
     if (lang === "ts") warmTypes()
     if (lang === "py") python()?.warm(usesNumpy(block))
     if (lang === "sql") sql()?.warm()
+    if (lang === "go") go()?.warm(goPacks(block))
   }, [lang, block, program?.work])
 
   // Side by side, long code scrolls inside its frame, and a longer output takes
@@ -280,6 +284,7 @@ export function WriteBlock({
     >
       {lang === "py" && running && <PythonWait />}
       {lang === "sql" && running && <SqlWait />}
+      {lang === "go" && running && <GoWait />}
       {grade && !right && !offline && !program.tests && (
         <div
           className="mb-3 split:min-h-10 split:overflow-y-auto"
@@ -314,7 +319,10 @@ export function WriteBlock({
               </p>
             ))
           )}
-          {grade.error && (
+          {grade.error && "go" in grade.error && (
+            <GoFault error={grade.error.go} />
+          )}
+          {grade.error && !("go" in grade.error) && (
             <p
               className={cn(
                 "whitespace-pre-wrap text-bad",
@@ -401,6 +409,14 @@ export function WriteBlock({
             onDrawn={onDrawn}
           />
         )}
+        {program && visual?.kind === "pictures" && (
+          <LivePictures
+            show={visual}
+            block={program}
+            src={drawn}
+            onDrawn={onDrawn}
+          />
+        )}
         <GivenTables tables={program?.tables} />
         {program?.values && <Values values={program.values} />}
         {!page &&
@@ -457,7 +473,7 @@ export function WriteBlock({
             <Button
               ref={runButton}
               size="sm"
-              className="h-8 bg-ok px-3 text-white hover:bg-ok/90"
+              className="h-8 bg-ok-strong px-3 text-white hover:bg-ok-strong/90"
               onClick={() => run()}
               disabled={running || !src.trim()}
             >
@@ -661,6 +677,50 @@ function PythonWait() {
         ? t.pythonLoading[what](String(Math.floor(part * 100)))
         : t.pythonStarting[what]}
     </p>
+  )
+}
+
+// The same for Go. A slow phone needs a moment to build the program too.
+function GoWait() {
+  const t = useUi().write
+  const { watch, state } = go()!
+  const now = useSyncExternalStore(watch, state, state)
+  return (
+    <p className="mb-3 font-sans text-[0.8125rem] text-muted-foreground tabular-nums">
+      {now.is === "loading"
+        ? t.goLoading(String(Math.floor(now.part * 100)), String(now.mb))
+        : t.goStarting}
+    </p>
+  )
+}
+
+// What Go said in its own words, the line it's about, and a sentence that says it in
+// plain language. Reading the first one is something Go people do all day.
+function GoFault({ error }: { error: GoError }) {
+  const ui = useUi()
+  // A pair like { } stays on one line.
+  const said = go()
+    ?.sentence(error)
+    ?.[ui.lang].replace(/([({[]) (?=[)}\]])/g, "$1\u00a0")
+  return (
+    <div className="flex flex-col gap-2">
+      <p className="[overflow-wrap:anywhere] whitespace-pre-wrap text-bad">
+        {go()?.wordsOf(error) ?? error.text}
+      </p>
+      {error.line > 0 && error.code && (
+        <p className="border-l-2 border-bad/40 pl-3 [overflow-wrap:anywhere] whitespace-pre-wrap">
+          {error.code}
+        </p>
+      )}
+      {said && (
+        <p className="font-sans text-[0.8125rem] text-foreground/80">{said}</p>
+      )}
+      {error.more && (
+        <p className="font-sans text-[0.8125rem] text-muted-foreground">
+          {ui.write.goMore(error.more.length)}
+        </p>
+      )}
+    </div>
   )
 }
 

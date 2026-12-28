@@ -88,6 +88,7 @@ export const en = {
   notFound: {
     title: "Page not found",
     back: "Back to lessons",
+    start: "Go to the front page",
   },
 
   loadFailed: {
@@ -136,6 +137,7 @@ export const en = {
     unchanged: "This is the hash of hello",
     goals: "Go where you want to go",
     end: "Take the first step",
+    licenses: "Licenses",
     madeBy: "Made by Zakiego",
   },
 
@@ -153,7 +155,13 @@ export const en = {
   roadmap: {
     doneOf: (n: number, total: number) => `${n} of ${total} lessons`,
     skipped: (n: number) => `${n} skipped`,
-    tracks: "Tracks",
+    pick: "Pick a goal",
+    others: "Other goals",
+    all: "All goals",
+    mine: "Your goal",
+    choose: "Make this my goal",
+    nextLesson: "Next lesson",
+    reached: "You made it",
     stages: "Stages",
     here: "You're here",
   },
@@ -226,6 +234,7 @@ export const en = {
     indent: "Move line right",
     dedent: "Move line left",
     suggestions: "Suggestions",
+    leave: "To leave the editor, press Escape, then Tab",
     // Only spoken by screen readers.
     suggested: (n: number) => `${n} ${n === 1 ? "suggestion" : "suggestions"}`,
     suggestedKeys: (n: number) =>
@@ -271,6 +280,13 @@ export const en = {
       both: "Starting Python and NumPy",
     },
     power: "^ isn't a power in Python. That's **, like 3 ** 2",
+    goLoading: (percent: string, mb: string) =>
+      `Getting Go, ${percent}%. It's ${mb} MB, and only the first time`,
+    goStarting: "Building your program",
+    goMore: (n: number) =>
+      n === 1
+        ? "Go found one more thing. Fix this one first"
+        : `Go found ${n} more things. Fix this one first`,
     sqlLoading: "Getting the database. It's 0.5 MB, and only the first time",
     // In front of what a ? in the query stands for.
     boundOne: "What the ? is",
@@ -455,6 +471,13 @@ export const en = {
         ? `All ${all} points are on the right side`
         : `${n} of ${all} points on the wrong side`,
     border: "Your border",
+    // Pictures the code reads. One of `closer`, `further` and `same` can follow.
+    read: (n: string, all: string) => `${n} of ${all} read right`,
+    // Under a picture it got wrong, with what it really is.
+    really: (n: string) => `It's a ${n}`,
+    // Only for screen readers.
+    picture: (n: string, real: string) => `Picture ${n}, a ${real}`,
+    says: (n: string, chance: string) => `your code says ${n}, ${chance}`,
     // The lowest place of the second curve. Its name comes from the lesson.
     lowest: (curve: string, x: string) => `${curve}: lowest at ${x}`,
     line: "Your line",
@@ -497,6 +520,7 @@ export const en = {
     thinking: "Thinking…",
     stopped: "Stopped",
     failed: "Couldn't reply",
+    busy: "That's a lot of questions in a row. Wait a minute, then try again",
     refused: "Can't help with that one",
     // Buttons that send themselves as the learner's message.
     simplerThis: "Explain this simpler",
@@ -512,6 +536,18 @@ export const en = {
     line: (line: string, _code: string, text: string) =>
       `Line ${line}: ${text}`,
     stopped: (seconds: string) => `Stopped after ${seconds}s. Infinite loop?`,
+    dockerWord: (word: string) =>
+      `A line in a Dockerfile can't start with ${word}`,
+    dockerEmpty: (word: string) => `${word} needs something behind it`,
+    dockerFrom: () => "The first line has to be FROM",
+    dockerList: () =>
+      "The part in [ ] needs double quotes around every word, commas between them, and nothing behind it",
+    dockerStages: () => "This lesson reads files with one FROM only",
+    dockerHere: () => "This lesson can't read <<. Put the command on one line",
+    dockerName: (line: string) =>
+      `Every line is one name, without quotes or commas. This isn't one: ${line}`,
+    dockerCopy: (rest: string) =>
+      `COPY needs two things: what to take and where to put it. This says only ${rest}`,
     timersForever: () =>
       "A timer keeps repeating and nothing stops it, so the code never ends",
     tooDeep: () =>
@@ -612,6 +648,7 @@ export const en = {
       `"${line}" can't be a first line. A request starts like GET /menu, an answer like HTTP/1.1 200 OK`,
     noRequest: () => "There's no request yet. It starts like GET /menu",
     noAnswer: () => "There's no answer yet. It starts like HTTP/1.1 200 OK",
+    noHtml: () => "There's no HTML to look at. Did it give a text back?",
     noResponse: (name: string) =>
       `${name} didn't give back a Response, so there's nothing to send`,
     methodCase: (method: string) =>
@@ -624,29 +661,6 @@ export const en = {
       `An ETag has double quotes around it, like "${value.replace(/"/g, "")}"`,
     sqlStopped: (seconds: string) =>
       `Stopped after ${seconds}s. It goes through far too many rows`,
-    goQuotes: () => "Go text goes in double quotes",
-    goOpenText: () => "A piece of text is missing its closing quote",
-    goHasNo: (word: string) => `Go has no ${word}`,
-    goUnknown: (char: string) => `Go doesn't understand ${char}`,
-    // An empty `found` means the line ended.
-    goExpected: (want: string, found: string) =>
-      `Expected ${want}, found ${found || "the end of the line"}`,
-    goUnexpected: (token: string) => `Unexpected ${token}`,
-    goAdd: (a: string, b: string) => `Go can't add ${a} and ${b}`,
-    goBrace: () => "Keep the { on the same line",
-    goUndefined: (name: string) => `undefined: ${name}`,
-    goOneValue: () => "Each name needs one value",
-    goLeftName: () => "The left side has to be a name",
-    goHold: (name: string, kind: string) => `${name} can't hold ${kind}`,
-    goNoValue: () => "A value is missing",
-    goVar: () => "var needs a type or a value",
-    goMissing: (char: string) => `A ${char} is missing`,
-    goRange: () => "range needs := before it",
-    goNoName: () => "A name is missing",
-    goFunc: () => "Write your code inside main",
-    goOutside: () => "Code outside a function has to start with a keyword",
-    goUnused: (name: string) => `declared and not used: ${name}`,
-    goUnusedFmt: () => '"fmt" imported and not used',
   },
   // Messages from JavaScript itself, already in English.
   engine: (text: string) => text,

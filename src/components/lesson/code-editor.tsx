@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useId,
   useMemo,
   useRef,
   useState,
@@ -28,13 +29,16 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip"
 import { useUi } from "@/i18n"
+import { docker } from "@/lib/docker"
 import { canFormat, loadFormatter } from "@/lib/format-code"
 import { pages } from "@/lib/page"
 import { python } from "@/lib/python"
 import { recover } from "@/lib/release"
 import { sql } from "@/lib/sql"
 import type { GivenTable } from "@/lessons/types"
+import { CODE_COLORS } from "@/lib/code-colors"
 import { cn } from "@/lib/utils"
+import { useLeaveKey } from "./leave-key"
 import { usePythonKeys } from "./python-keys"
 import { useSuggestions } from "./suggestions"
 import { isMac } from "./tutor/lesson-tutor"
@@ -70,25 +74,15 @@ type Props = {
   className?: string
 }
 
-// The Vitesse Light palette, the same theme the read-only snippets use.
-export const CODE_COLORS: Record<string, string> = {
-  keyword: "#1E754F",
-  string: "#B56959",
-  class: "#2F798A",
-  entity: "#59873A",
-  property: "#998418",
-  sign: "#999999",
-  comment: "#A0ADA0",
-}
-
 export function insertTab(
   e: KeyboardEvent<HTMLTextAreaElement>,
-  onChange: (value: string) => void
+  onChange: (value: string) => void,
+  tab = "  "
 ) {
   if (e.key !== "Tab" || e.shiftKey) return
   e.preventDefault()
   const el = e.currentTarget
-  el.setRangeText("  ", el.selectionStart, el.selectionEnd, "end")
+  el.setRangeText(tab, el.selectionStart, el.selectionEnd, "end")
   onChange(el.value)
 }
 
@@ -180,7 +174,9 @@ const SQL_SYMBOLS = [
   "?",
 ]
 const HTML_SYMBOLS = words('< > / = " - . # ! ( ) & : ;')
+const GO_SYMBOLS = words('( ) { } " : = [ ] , . < > - & * ! + _ %')
 const CSS_SYMBOLS = words("{ } : ; . - ( ) # % , @ * > / =")
+const DOCKER_SYMBOLS = words('. / * - " [ ] , = & # : _ @')
 const symbolsOf = (ext?: string) =>
   ext === "py"
     ? PYTHON_SYMBOLS
@@ -190,7 +186,11 @@ const symbolsOf = (ext?: string) =>
         ? CSS_SYMBOLS
         : ext === "sql"
           ? SQL_SYMBOLS
-          : SYMBOLS
+          : ext === "Dockerfile" || ext === "dockerignore"
+            ? DOCKER_SYMBOLS
+            : ext === "go"
+              ? GO_SYMBOLS
+              : SYMBOLS
 
 // Phone keyboards swap in curly quotes, long dashes and one-character dots, which
 // no language can read. Straightens them in place, so the caret stays put.
@@ -222,7 +222,7 @@ export function Colored({ src, ext }: { src: string; ext?: string }) {
   const lines = useMemo(
     () =>
       // Read as code, the slash in Path=/ would start a regex.
-      ext && ["http", "csv", "txt"].includes(ext)
+      ext && ["http", "csv", "txt", "dockerignore"].includes(ext)
         ? null
         : parse(
             src,
@@ -234,7 +234,9 @@ export function Colored({ src, ext }: { src: string; ext?: string }) {
                   ? (pages()!.languages[ext] as ParseOptions)
                   : ext === "sql"
                     ? sql()!.language
-                    : { tokenize }
+                    : ext === "Dockerfile"
+                      ? docker()!.language
+                      : { tokenize }
           ).lines,
     [src, ext]
   )
@@ -305,6 +307,13 @@ export function CodeEditor({
     tables,
   })
   const spaces = usePythonKeys({ on: ext === "py", field, before })
+  const leaves = useLeaveKey()
+  // Someone who tabs into the field and on again wants to pass it, so they get to see
+  // what screen readers say.
+  const [passing, setPassing] = useState(false)
+  const arrived = useRef(false)
+  const used = useRef(false)
+  const leaveId = useId()
   const [mac, setMac] = useState(true)
   useEffect(() => setMac(isMac()), [])
   const [formatting, setFormatting] = useState(false)
@@ -440,6 +449,7 @@ export function CodeEditor({
             <textarea
               ref={field}
               aria-label={label}
+              aria-describedby={leaveId}
               value={value}
               placeholder={placeholder}
               {...names.fieldProps}
@@ -455,12 +465,26 @@ export function CodeEditor({
                 if (inputType === "historyUndo" && e.target.value === src)
                   e.target.setSelectionRange(caret, caret)
               }}
+              onKeyUp={(e) => {
+                // The Tab that brought them here ends in the field.
+                if (e.key === "Tab" && !used.current) arrived.current = true
+              }}
+              onBlur={() => {
+                arrived.current = used.current = false
+                setPassing(false)
+              }}
               onKeyDown={(e) => {
+                if (leaves(e)) return names.close()
+                if (e.key === "Tab" && arrived.current) setPassing(true)
+                if (e.key !== "Shift") {
+                  used.current = true
+                  arrived.current = false
+                }
                 if (names.onKeyDown(e)) return
                 // These run the code, see run-key.tsx.
                 if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) names.close()
                 if (ext === "py") spaces.onTab(e)
-                else insertTab(e, onChange)
+                else insertTab(e, onChange, ext === "go" ? "\t" : undefined)
                 // By code, because Option+Shift+F types a letter on a Mac.
                 if (e.code !== "KeyF" || !e.altKey || !e.shiftKey) return
                 if (e.metaKey || e.ctrlKey || !canFormat(ext)) return
@@ -483,6 +507,16 @@ export function CodeEditor({
           )}
         </div>
       </div>
+      <p
+        id={leaveId}
+        className={
+          passing
+            ? "shrink-0 border-t border-foreground/10 bg-background px-3 py-2 text-[0.8125rem] text-muted-foreground sm:px-4"
+            : "sr-only"
+        }
+      >
+        {t.leave}
+      </p>
       <p
         aria-live="polite"
         className={

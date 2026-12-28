@@ -3,6 +3,7 @@ import { createHighlighterCoreSync } from "shiki/core"
 import { createJavaScriptRegexEngine } from "shiki/engine/javascript"
 import bash from "shiki/dist/langs/bash.mjs"
 import css from "shiki/dist/langs/css.mjs"
+import docker from "shiki/dist/langs/docker.mjs"
 import go from "shiki/dist/langs/go.mjs"
 import html from "shiki/dist/langs/html.mjs"
 import javascript from "shiki/dist/langs/javascript.mjs"
@@ -23,6 +24,7 @@ import type {
   OnRepo,
   Snippet,
 } from "@/lessons/types"
+import { readable } from "@/lib/code-colors"
 import { viewOf } from "@/lib/git/view"
 import { startOf, transcript } from "@/lib/grade-git"
 import { makeEngine } from "@/lib/sql-engine"
@@ -30,7 +32,7 @@ import { writeTable } from "@/lib/sql-table"
 
 const highlighter = createHighlighterCoreSync({
   themes: [vitesseLight],
-  langs: [bash, css, go, html, javascript, python, rust, sql, tsx],
+  langs: [bash, css, docker, go, html, javascript, python, rust, sql, tsx],
   engine: createJavaScriptRegexEngine(),
 })
 
@@ -46,6 +48,7 @@ const LANGS = new Set([
   "jsx",
   "sql",
   "tsx",
+  "docker",
 ])
 
 // The whole sample as [length, color] pairs, spaces and line breaks included.
@@ -65,7 +68,7 @@ function withColors(code: Snippet): Snippet {
   }
   tokens.forEach((line, i) => {
     if (i > 0) add("\n", "")
-    for (const t of line) add(t.content, t.color ?? "")
+    for (const t of line) add(t.content, t.color ? readable(t.color) : "")
   })
   return { ...code, colors }
 }
@@ -168,17 +171,34 @@ function withRepo(block: Block): Block {
 
 // JSON, plus what JSON doesn't have: the patterns in `needs`, and the questions an html
 // step asks its page. Those are written down as text, so they can't use anything from
-// around them.
-function toCode(value: unknown): string {
+// around them. `names` has the texts that are written down once, above the steps.
+function toCode(value: unknown, names: ReadonlyMap<unknown, string>): string {
+  const code = (v: unknown) => toCode(v, names)
   if (typeof value === "function") return `(${value})`
   if (value instanceof RegExp) return String(value)
-  if (Array.isArray(value)) return `[${value.map(toCode).join()}]`
+  if (Array.isArray(value)) return `[${value.map(code).join()}]`
   if (value && typeof value === "object")
     return `{${Object.entries(value)
       .filter(([, v]) => v !== undefined)
-      .map(([k, v]) => `${JSON.stringify(k)}:${toCode(v)}`)
+      .map(([k, v]) => `${JSON.stringify(k)}:${code(v)}`)
       .join()}}`
-  return JSON.stringify(value)
+  return names.get(value) ?? JSON.stringify(value)
+}
+
+// A given file can be in many steps of a level, like the 500 digits of machine learning.
+// Compression only looks back 32 KB, so a long text that comes up again gets a name, and
+// is downloaded once.
+const LONG = 1000
+function repeated(value: unknown) {
+  const seen = new Map<string, number>()
+  const look = (v: unknown) => {
+    if (typeof v === "string" && v.length > LONG)
+      seen.set(v, (seen.get(v) ?? 0) + 1)
+    else if (v && typeof v === "object") Object.values(v).forEach(look)
+  }
+  look(value)
+  const texts = [...seen].filter(([, n]) => n > 1).map(([text]) => text)
+  return new Map(texts.map((text, i) => [text, `text${i}`]))
 }
 
 const hasPython = (b: Block) =>
@@ -189,6 +209,7 @@ const hasPage = (b: Block) => b.kind === "write" && b.lang === "html"
 const hasReact = (b: Block) =>
   b.kind === "write" && (b.lang === "jsx" || b.lang === "tsx")
 const hasSql = (b: Block) => b.kind === "write" && b.lang === "sql"
+const hasGo = (b: Block) => b.kind === "write" && b.lang === "go"
 
 // One file per level and language: its steps, and an import for each figure file they
 // need, so the browser gets both at once.
@@ -207,6 +228,7 @@ function levelFile({ lessons }: Level) {
       l.blocks.map(withRows).map(withRepo).map(colored),
     ])
   )
+  const names = repeated(steps)
   return [
     ...groups.map(
       (g, i) =>
@@ -224,18 +246,43 @@ function levelFile({ lessons }: Level) {
     ...(lessons.some((l) => l.blocks.some(hasSql))
       ? [`export { sqlKit } from "/src/lib/sql-kit.ts"`]
       : []),
+    ...(lessons.some((l) => l.blocks.some(hasGo))
+      ? [`export { goKit } from "/src/lib/go-kit.ts"`]
+      : []),
     ...(lessons.some((l) => l.blocks.some((b) => b.kind === "load"))
       ? [`export { loadKit } from "/src/lib/load-kit.ts"`]
       : []),
     ...(Object.values(steps).some((blocks) => blocks.some(usesGit))
       ? [`export { gitKit } from "/src/lib/git-kit.ts"`]
       : []),
+    ...(lessons.some((l) =>
+      l.blocks.some((b) => b.kind === "write" && b.lang === "docker")
+    )
+      ? [`export { dockerKit } from "/src/lib/docker-kit.ts"`]
+      : []),
     `export const figures = { ${groups.map((_, i) => `...f${i}`).join(", ")} }`,
-    `export const steps = ${toCode(steps)}`,
+    ...[...names].map(
+      ([text, name]) => `const ${name} = ${JSON.stringify(text)}`
+    ),
+    `export const steps = ${toCode(steps, names)}`,
   ].join("\n")
 }
 
+// A lesson says which drawing it means by its name alone. With the same name in two files,
+// one of the two lessons would show the drawing of the other one.
+function checkFigureNames() {
+  const drawnIn = new Map<string, string>()
+  for (const [file, names] of Object.entries(FIGURES))
+    for (const name of names) {
+      const other = drawnIn.get(name)
+      if (other)
+        throw new Error(`The figure "${name}" is in ${other} and in ${file}`)
+      drawnIn.set(name, file)
+    }
+}
+
 export function buildFiles() {
+  checkFigureNames()
   const langs = { en: buildLessons(), id: buildLessons(indonesian) }
   const modules: Record<string, string> = {}
   const files: string[] = []

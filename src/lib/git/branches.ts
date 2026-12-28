@@ -38,8 +38,14 @@ import {
 
 // branch, switch and checkout: names for lines of work, and going from one to another.
 
-const nameCheck = (name: string) => {
-  if (BAD_NAME.test(name))
+const nameCheck = (name: string, repo?: Repo) => {
+  // A name is a file for Git, so cakes/new can't be next to cakes.
+  const near = [...(repo?.refs.keys() ?? [])]
+    .filter((r) => r.startsWith("refs/heads/"))
+    .map(plainRef)
+  if (near.some((n) => name.startsWith(`${n}/`) || n.startsWith(`${name}/`)))
+    cant("branchName")
+  if (!name || name === "HEAD" || BAD_NAME.test(name))
     fail(
       128,
       `fatal: '${name}' is not a valid branch name`,
@@ -124,7 +130,7 @@ export function branch(ctx: Ctx, args: string[]) {
 
   const [name] = o.rest
   const from = o.rest.at(1)
-  nameCheck(name)
+  nameCheck(name, repo)
   const ref = `refs/heads/${name}`
   const exists = repo.refs.has(ref)
   if (exists && !o.on.has("force"))
@@ -439,7 +445,7 @@ function start(
   over: boolean
 ) {
   const { repo } = ctx
-  nameCheck(name)
+  nameCheck(name, repo)
   const ref = `refs/heads/${name}`
   const exists = repo.refs.has(ref)
   if (exists && !over) fatal(`a branch named '${name}' already exists`)
@@ -457,7 +463,7 @@ function start(
       still: from === undefined,
       run: () => {
         const what = exists ? "Reset to" : "Created from"
-        const full = remote ?? from ?? "HEAD"
+        const full = from ?? remote ?? "HEAD"
         setRef(repo, ref, id, `branch: ${what} ${full}`)
         return remote ? [setUpstream(repo, name, remote)] : []
       },
@@ -501,7 +507,8 @@ export function switchTo(ctx: Ctx, args: string[]) {
   const id = repo.refs.get(`refs/heads/${name}`)
   if (id) return go(ctx, { id, branch: name, name })
   const [remote, another] = remotesWith(repo, name)
-  if (remote && !another) return start(ctx, name, remote, false)
+  if (remote && !another)
+    return start(ctx, name, `refs/remotes/${remote}`, false)
   if (!loose) return fatal(`invalid reference: ${name}`)
   if (o.rest[0] === "-") return go(ctx, { id: loose, name })
   const ref = findRef(repo, name)
@@ -541,6 +548,7 @@ export function checkout(ctx: Ctx, args: string[]) {
       inStage: !!id,
       inFolder: true,
       side: sideOf(o.on),
+      only: !!id,
     })
     // After -- it does the same without a word.
     if (!o.paths)
@@ -560,6 +568,7 @@ export function checkout(ctx: Ctx, args: string[]) {
   if (loose) return go(ctx, { id: loose, name, onPurpose, old: true })
   const known = repo.index.has(name) || folder.files.has(name)
   const [remote, another] = remotesWith(repo, name)
-  if (remote && !another && !known) return start(ctx, name, remote, false)
+  if (remote && !another && !known)
+    return start(ctx, name, `refs/remotes/${remote}`, false)
   give([name])
 }

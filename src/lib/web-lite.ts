@@ -113,6 +113,11 @@ export function messagesToJs(src: string, setup = "") {
 //   $web.browser({ cdn })            one person's browser, with a cache of its own
 //     .open("/menu", { reload })     opens a page: { from, status, body, ms, asked }
 //     .page(origin).fetch(url, init) what a script on a page of `origin` can do (CORS)
+//     .visit("/menu")                opens a page and follows its Content-Security-Policy:
+//                                    what $web.render gives, with the scripts it loads
+//   $web.render(html, { csp })       what a browser makes of a piece of HTML: the text people
+//                                    see, its links and forms, and which code ran or was stopped. Code
+//                                    is named by its address, or by the code itself
 //   $web.call(handle, "POST /a", {}) sends one request to the learner's own server code
 //                                    and gives back { status, type, text, json, headers }.
 //                                    `json` or `body` is what's in it, `as` who is logged
@@ -285,6 +290,162 @@ const $web = (() => {
     }
   }
 
+  // --- What a browser makes of a page ---
+
+  // Reads HTML just well enough to know what a visitor sees and what runs: tags, their
+  // attributes with and without quotes, scripts, and text (the HTML standard, "Tokenization").
+  const SIGNS = { lt: "<", gt: ">", amp: "&", quot: '"', apos: "'", nbsp: " " }
+  const words = (s) => s.replace(/&(?:#x([\da-f]+)|#(\d+)|(\w+));/gi, (all, hex, n, name) =>
+    hex || n ? String.fromCodePoint(Math.min(parseInt(hex || n, hex ? 16 : 10), 0x10ffff)) : SIGNS[name.toLowerCase()] ?? all)
+  const TAG = /^<(\/?)([a-z][^\s/>]*)((?:[^>"'=]|=\s*(?:"[^"]*"|'[^']*'|[^\s"'>][^\s>]*)?|["'])*)>/i
+  const PART = /([^\s"'>/=][^\s>/=]*)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>][^\s>]*)))?/g
+  const read = (html) => {
+    const all = []
+    let rest = html
+    while (rest) {
+      if (rest.startsWith("<!--")) {
+        const end = rest.indexOf("-->")
+        rest = end < 0 ? "" : rest.slice(end + 3)
+        continue
+      }
+      const tag = TAG.exec(rest)
+      // A tag that never ends isn't shown and does nothing.
+      if (!tag && /^<\/?[a-z]/i.test(rest)) break
+      if (!tag) {
+        const next = rest.indexOf("<", 1)
+        const text = next < 0 ? rest : rest.slice(0, next)
+        all.push({ text: words(text) })
+        rest = rest.slice(text.length)
+        continue
+      }
+      const [whole, close, name, inside] = tag
+      rest = rest.slice(whole.length)
+      const it = { tag: name.toLowerCase(), close: !!close, at: {} }
+      for (const [, key, a, b, c] of inside.matchAll(PART)) it.at[key.toLowerCase()] ??= words(a ?? b ?? c ?? "")
+      all.push(it)
+      // Nothing in these is HTML. The first end tag ends them, wherever it stands.
+      if (!close && /^(script|style|textarea|title)$/.test(it.tag)) {
+        const end = rest.search(new RegExp("</" + it.tag + "[\\s/>]", "i"))
+        it.inside = end < 0 ? rest : rest.slice(0, end)
+        it.cut = end < 0
+        rest = end < 0 ? "" : rest.slice(end)
+      }
+    }
+    return all
+  }
+
+  // --- Content-Security-Policy (CSP level 3) ---
+
+  const policiesOf = (value) => (value ?? "").split(",").map((one) => {
+    const rules = new Map()
+    for (const part of one.split(";")) {
+      const [name, ...sources] = part.trim().split(/\s+/)
+      if (name && !rules.has(name.toLowerCase())) rules.set(name.toLowerCase(), sources)
+    }
+    return rules
+  }).filter((rules) => rules.size)
+  const FALLBACK = {
+    "script-src-elem": ["script-src-elem", "script-src", "default-src"],
+    "script-src-attr": ["script-src-attr", "script-src", "default-src"],
+    "img-src": ["img-src", "default-src"],
+    "connect-src": ["connect-src", "default-src"],
+  }
+  const lower = (list) => list.map((s) => s.toLowerCase())
+  const secret = (list) => list.some((s) => /^'(nonce-|sha(256|384|512)-)/i.test(s))
+  // One source of a list, like "https://*.example" or "cdn.example/lib/".
+  const fits = (source, url, home) => {
+    const s = source.toLowerCase()
+    if (s === "'self'") return url.origin === home.origin
+    if (s === "*") return /^https?:$/.test(url.protocol) || url.protocol === home.protocol
+    if (/^[a-z][a-z\d+.-]*:$/.test(s)) return url.protocol === s || (s === "http:" && url.protocol === "https:")
+    const [, scheme, host, port, path] = /^(?:([a-z][a-z\d+.-]*):\/\/)?(\*|(?:\*\.)?[a-z\d.-]+)(?::(\d+|\*))?(\/.*)?$/i.exec(source) ?? []
+    if (!host) return false
+    const asked = (scheme ?? home.protocol.slice(0, -1)).toLowerCase() + ":"
+    if (url.protocol !== asked && !(asked === "http:" && url.protocol === "https:")) return false
+    const name = host.toLowerCase()
+    if (name !== "*" && (name.startsWith("*.") ? !url.hostname.endsWith(name.slice(1)) : url.hostname !== name)) return false
+    // A URL leaves its usual port out.
+    const usual = asked === "https:" ? "443" : "80"
+    if (port !== "*" && (port === usual ? "" : (port ?? "")) !== url.port) return false
+    return !path || path === "/" || (path.endsWith("/") ? url.pathname.startsWith(path) : url.pathname === path)
+  }
+  // What a page may load or run, with every policy it was sent.
+  const guard = (policies, home) => {
+    const every = (kind, ask) => policies.every((rules) => {
+      const name = FALLBACK[kind].find((n) => rules.has(n))
+      return !name || ask(rules.get(name))
+    })
+    const mine = (list, nonce) => !!nonce && list.includes("'nonce-" + nonce + "'")
+    return {
+      load: (kind, url, nonce) => every(kind, (list) => {
+        const script = kind === "script-src-elem"
+        if (script && mine(list, nonce)) return true
+        if (script && lower(list).includes("'strict-dynamic'")) return false
+        return list.some((s) => fits(s, url, home))
+      }),
+      inline: (nonce) => every("script-src-elem", (list) => mine(list, nonce) || (lower(list).includes("'unsafe-inline'") && !secret(list) && !lower(list).includes("'strict-dynamic'"))),
+      // It has no fallback: without the rule a form may go anywhere.
+      send: (url) => policies.every((rules) => !rules.has("form-action") || rules.get("form-action").some((s) => fits(s, url, home))),
+      // onclick and the like, and a link to javascript:.
+      attribute: () => every("script-src-attr", (list) => lower(list).includes("'unsafe-inline'") && !secret(list)),
+      link: () => every("script-src-elem", (list) => lower(list).includes("'unsafe-inline'") && !secret(list)),
+    }
+  }
+
+  // What someone sees, and which code runs. "ran" and "stopped" name a script by its address,
+  // or by the code itself when it's in the page.
+  const render = (html, { csp, at = HOME + "/", load = () => {} } = {}) => {
+    const home = new URL(at)
+    const may = guard(policiesOf(csp), home)
+    const page = { text: "", links: [], forms: [], ran: [], stopped: [], loaded: [] }
+    const code = (ok, name) => { (ok ? page.ran : page.stopped).push(name) }
+    let link
+    for (const it of read(html)) {
+      if (it.text !== undefined) {
+        page.text += it.text
+        if (link) link.text += it.text
+        continue
+      }
+      if (it.close) {
+        if (it.tag === "a") link = undefined
+        if (/^(p|li|h\d|div|tr)$/.test(it.tag)) page.text += " "
+        continue
+      }
+      if (it.tag === "script") {
+        if (/^(?:|module|(?:text|application)\/javascript)$/i.test(it.at.type ?? "")) {
+          if (it.at.src === undefined) {
+            if (!it.cut) code(may.inline(it.at.nonce), it.inside.trim())
+          }
+          else {
+            const url = new URL(it.at.src, home)
+            const ok = may.load("script-src-elem", url, it.at.nonce)
+            // A file that isn't there doesn't run, whatever the policy says.
+            if (!ok || load(url.href) !== false) code(ok, url.origin === home.origin ? url.pathname : url.href)
+          }
+        }
+        continue
+      }
+      if (it.tag === "textarea") page.text += words(it.inside)
+      if (it.tag === "form") {
+        const to = new URL(it.at.action || home, home)
+        page.forms.push({ to: to.href, may: may.send(to) })
+      }
+      if (it.tag === "img" && it.at.src !== undefined) {
+        const url = new URL(it.at.src, home)
+        if (may.load("img-src", url)) page.loaded.push(url.href)
+      }
+      for (const key of Object.keys(it.at)) if (/^on\w/.test(key)) code(may.attribute(), it.at[key])
+      if (it.tag === "a" && it.at.href !== undefined) {
+        // A browser drops tabs and new lines, and what's in front.
+        const to = it.at.href.replace(/[\t\n\r]/g, "").replace(/^[\0- ]+/, "")
+        link = { text: "", to: it.at.href, code: /^javascript:/i.test(to) && may.link() }
+        page.links.push(link)
+      }
+    }
+    page.text = page.text.replace(/\s+/g, " ").trim()
+    return page
+  }
+
   // --- The browser ---
 
   const SIMPLE = ["GET", "HEAD", "POST"]
@@ -367,7 +528,17 @@ const $web = (() => {
       }
       return { fetch: load }
     }
-    return { open, page, keeps: cache.has }
+    const visit = (url) => {
+      const res = open(url)
+      return render(res.body, {
+        csp: res.headers.get("content-security-policy"),
+        at: res.url,
+        load: (file) => {
+          try { return open(file).status === 200 } catch { return false }
+        },
+      })
+    }
+    return { open, page, visit, keeps: cache.has }
   }
 
   // --- A learner's own server code ---
@@ -428,6 +599,6 @@ const $web = (() => {
     return stop.signal
   }
 
-  return { said, request, answer, call, server, json, cdn, browser, wait, rules, offline: (v = true) => { cut = v } }
+  return { said, request, answer, call, render, server, json, cdn, browser, wait, rules, offline: (v = true) => { cut = v } }
 })()
 `

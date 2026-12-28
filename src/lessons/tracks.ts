@@ -22,7 +22,10 @@ export const tracks = [
       },
       {
         title: "Write real programs",
-        parts: [{ path: "javascript", levels: ["intermediate"] }],
+        parts: [
+          { path: "javascript", levels: ["intermediate"] },
+          { path: "git", levels: ["basic"] },
+        ],
       },
       {
         title: "Add types",
@@ -51,7 +54,9 @@ export const tracks = [
       {
         title: "Ship it",
         parts: [
+          { path: "git", levels: ["intermediate"] },
           { path: "testing", levels: ["basic"] },
+          { path: "docker-and-deploys" },
           { path: "html", levels: ["intermediate"] },
         ],
       },
@@ -114,7 +119,10 @@ export const tracks = [
       },
       {
         title: "Break it, then fix it",
-        parts: [{ path: "auth", levels: ["intermediate"] }],
+        parts: [
+          { path: "auth", levels: ["intermediate"] },
+          { path: "web-attacks" },
+        ],
       },
       {
         title: "Log in with less risk",
@@ -133,10 +141,7 @@ export const tracks = [
     stages: [
       {
         title: "Write code",
-        parts: [
-          { path: "javascript", levels: ["basic", "intermediate"] },
-          { path: "go" },
-        ],
+        parts: [{ path: "javascript", levels: ["basic", "intermediate"] }],
       },
       {
         title: "Answer requests",
@@ -154,7 +159,15 @@ export const tracks = [
         title: "Log people in",
         parts: [{ path: "passwords" }, { path: "jwt" }, { path: "auth" }],
       },
-      { title: "Ship it", parts: [{ path: "testing" }] },
+      {
+        title: "Ship it",
+        parts: [
+          { path: "git" },
+          { path: "testing" },
+          { path: "docker-and-deploys" },
+        ],
+      },
+      { title: "Learn a language for servers", parts: [{ path: "go" }] },
       { title: "Grow", parts: [{ path: "system-design" }] },
     ],
   },
@@ -169,17 +182,25 @@ export const tracks = [
         parts: [{ path: "python", levels: ["basic"] }],
       },
       {
+        title: "Use it well",
+        parts: [{ path: "how-llms-work", levels: ["basic"] }],
+      },
+      {
         title: "Learn from examples",
         parts: [{ path: "machine-learning", levels: ["basic"] }],
       },
-      // The path after it is written in JavaScript.
+      {
+        title: "Write Python for data",
+        parts: [{ path: "python", levels: ["intermediate"] }],
+      },
+      {
+        title: "Trust the numbers",
+        parts: [{ path: "machine-learning", levels: ["intermediate"] }],
+      },
+      // Only the last level is written in JavaScript.
       {
         title: "Add JavaScript",
         parts: [{ path: "javascript", levels: ["basic"] }],
-      },
-      {
-        title: "Use it well",
-        parts: [{ path: "how-llms-work", levels: ["basic"] }],
       },
       {
         title: "Write real programs",
@@ -190,12 +211,8 @@ export const tracks = [
         parts: [{ path: "how-llms-work", levels: ["intermediate"] }],
       },
       {
-        title: "Write Python for data",
-        parts: [{ path: "python", levels: ["intermediate"] }],
-      },
-      {
-        title: "Trust the numbers",
-        parts: [{ path: "machine-learning", levels: ["intermediate"] }],
+        title: "Look inside",
+        parts: [{ path: "machine-learning", levels: ["advanced"] }],
       },
     ],
   },

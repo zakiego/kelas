@@ -854,6 +854,64 @@ const ART: Record<Slug, Art> = {
     ),
   },
 
+  // A page in a wall of bricks. One brick is missing, and something looks through it.
+  "web-attacks": {
+    hue: 97,
+    scene: (
+      <>
+        {[0, 1, 2, 3, 4].map((row) =>
+          [0, 1, 2, 3, 4].map((i) => {
+            const x = 40 + i * 68 - (row % 2 ? 34 : 0)
+            // The hole is in the middle.
+            if (row === 2 && i === 2) return null
+            return (
+              <rect
+                key={`${row}-${i}`}
+                x={x}
+                y={36 + row * 38}
+                width={62}
+                height={32}
+                rx={7}
+                strokeWidth={1.5}
+                className={(row * 3 + i) % 4 === 1 ? mid : card}
+              />
+            )
+          })
+        )}
+        <rect x={176} y={112} width={62} height={32} rx={7} className={ink} />
+        {[196, 218].map((x) => (
+          <g key={x}>
+            <circle cx={x} cy={128} r={7.5} className="fill-card" />
+            <circle cx={x + 2} cy={128} r={3.5} className={ink} />
+          </g>
+        ))}
+      </>
+    ),
+    mark: (
+      <>
+        {[
+          [5, 8, 17],
+          [26, 8, 17],
+          [5, 34, 17],
+          [26, 34, 17],
+        ].map(([x, y, w]) => (
+          <rect
+            key={`${x}-${y}`}
+            x={x}
+            y={y}
+            width={w}
+            height={9}
+            rx={2.5}
+            className={mid}
+          />
+        ))}
+        <rect x={12} y={20} width={24} height={11} rx={3} className={ink} />
+        <circle cx={20} cy={25.5} r={2.6} className="fill-card" />
+        <circle cx={28} cy={25.5} r={2.6} className="fill-card" />
+      </>
+    ),
+  },
+
   // Two sites and the way between them: over with a question, back with a key.
   "log-in-with-another-site": {
     hue: 170,
@@ -1289,6 +1347,141 @@ const ART: Record<Slug, Art> = {
           className="fill-card"
         />
         <circle cx={24} cy={38} r={6.5} className={ink} />
+      </>
+    ),
+  },
+
+  // A line of commits, and one that goes its own way and comes back.
+  git: {
+    hue: 337,
+    scene: (
+      <>
+        <path
+          d="M36 178H364"
+          strokeWidth={7}
+          strokeLinecap="round"
+          className={line}
+        />
+        <path
+          d="M108 178C140 178 132 92 172 92H228C268 92 260 178 292 178"
+          strokeWidth={7}
+          strokeLinecap="round"
+          className="fill-none stroke-(--pic-mid)"
+        />
+        {[
+          [108, 178],
+          [200, 178],
+          [292, 178],
+        ].map(([x, y]) => (
+          <circle
+            key={x}
+            cx={x}
+            cy={y}
+            r={17}
+            strokeWidth={6}
+            className="fill-card stroke-(--pic-ink)"
+          />
+        ))}
+        {[172, 228].map((x) => (
+          <circle
+            key={x}
+            cx={x}
+            cy={92}
+            r={14}
+            strokeWidth={5}
+            className="fill-card stroke-(--pic-mid)"
+          />
+        ))}
+        <Chip x={292} y={224} w={72}>
+          main
+        </Chip>
+        <Chip x={200} y={44} w={80}>
+          cakes
+        </Chip>
+      </>
+    ),
+    mark: (
+      <>
+        <path
+          d="M13 12V36M13 30C13 22 34 27 34 17"
+          strokeWidth={4}
+          strokeLinecap="round"
+          className={line}
+        />
+        <circle cx={13} cy={11} r={5} className={ink} />
+        <circle cx={13} cy={37} r={5} className={ink} />
+        <circle cx={34} cy={14} r={5} className={mid} />
+      </>
+    ),
+  },
+
+  // A crane puts the next box on the dock. The whole kitchen of an app is in it.
+  "docker-and-deploys": {
+    hue: 258,
+    scene: (
+      <>
+        <path
+          d="M40 232H360"
+          strokeWidth={7}
+          strokeLinecap="round"
+          className={line}
+        />
+        <path
+          d="M76 232V40H262V66"
+          strokeWidth={7}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className={line}
+        />
+        <path d="M76 84L122 40" strokeWidth={5} className={line} />
+        <path
+          d="M262 66L212 96M262 66L312 96"
+          strokeWidth={3}
+          strokeLinecap="round"
+          className={line}
+        />
+        {[
+          { x: 196, y: 96, tone: mid },
+          { x: 98, y: 180, tone: soft },
+          { x: 230, y: 180, tone: soft },
+        ].map(({ x, y, tone }) => (
+          <g key={x}>
+            <rect
+              x={x}
+              y={y}
+              width={x === 196 ? 132 : 126}
+              height={52}
+              rx={5}
+              strokeWidth={4}
+              className={cn(tone, "stroke-(--pic-ink)")}
+            />
+            <path
+              d={[22, 44, 66, 88, 110]
+                .map((n) => `M${x + n - 2} ${y + 10}V${y + 42}`)
+                .join("")}
+              strokeWidth={3}
+              strokeLinecap="round"
+              className={line}
+            />
+          </g>
+        ))}
+      </>
+    ),
+    mark: (
+      <>
+        <path
+          d="M24 4V11M24 11L13 19M24 11L35 19"
+          strokeWidth={3}
+          strokeLinecap="round"
+          className={line}
+        />
+        <rect x={6} y={19} width={36} height={22} rx={3} className={mid} />
+        <path
+          d="M15 24V36M24 24V36M33 24V36"
+          strokeWidth={3}
+          strokeLinecap="round"
+          className={line}
+        />
       </>
     ),
   },

@@ -7,10 +7,11 @@ import {
   rootRouteId,
   useMatch,
 } from "@tanstack/react-router"
-import { AccountProvider } from "@/components/account"
+import { AccountProvider, useAccount } from "@/components/account"
 import { NavProgress } from "@/components/nav-progress"
 import { Button } from "@/components/ui/button"
 import { LangProvider, langContext, uiIn, useUi } from "@/i18n"
+import { isAiOn } from "@/lib/ai-switch"
 import { requireSignIn } from "@/lib/auth-gate"
 import { attribute, loadCodeSize } from "@/lib/code-size"
 import { handOverScript } from "@/lib/owner"
@@ -18,17 +19,24 @@ import { changePage } from "@/lib/release"
 import appCss from "../styles.css?url"
 import geistUrl from "@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url"
 
+// Written down, because working it out goes around in a circle: `matches` has it too.
+type Context = Awaited<ReturnType<typeof langContext>> & {
+  learner: string | null
+}
+
 export const Route = createRootRoute({
-  beforeLoad: async ({ location, preload }) => {
+  beforeLoad: async ({ location, preload, matches }): Promise<Context> => {
     if (typeof window !== "undefined" && !preload)
       await changePage(location.pathname)
     const [context, learner] = await Promise.all([
       langContext(),
-      requireSignIn(location),
+      // An address with no page has nothing to guard, and it should say so instead of
+      // asking someone to sign in first. Only the root itself matches then.
+      matches.length > 1 ? requireSignIn(location) : null,
     ])
     return { ...context, learner }
   },
-  loader: () => loadCodeSize(),
+  loader: () => ({ codeSize: loadCodeSize(), ai: isAiOn() }),
   // Later changes go straight to <html>, so there's nothing to load again.
   staleTime: Infinity,
   head: ({ match }) => ({
@@ -64,12 +72,19 @@ export const Route = createRootRoute({
 
 function NotFound() {
   const t = useUi().notFound
+  const { user } = useAccount()
   return (
     <main className="mx-auto flex min-h-svh max-w-md flex-col items-start justify-center gap-3 p-6">
       <h1 className="text-lg font-semibold">{t.title}</h1>
-      <Button render={<Link to="/home" />} variant="outline">
-        {t.back}
-      </Button>
+      {user ? (
+        <Button render={<Link to="/home" />} variant="outline">
+          {t.back}
+        </Button>
+      ) : (
+        <Button render={<Link to="/" />} variant="outline">
+          {t.start}
+        </Button>
+      )}
     </main>
   )
 }
@@ -80,10 +95,14 @@ function RootDocument({ children }: { children: React.ReactNode }) {
     select: ({ context }) => ({ lang: context.lang, learner: context.learner }),
     structuralSharing: true,
   })
-  const codeSize = attribute(Route.useLoaderData())
+  const { codeSize, ai } = Route.useLoaderData()
 
   return (
-    <html lang={lang} data-code-size={codeSize}>
+    <html
+      lang={lang}
+      data-code-size={attribute(codeSize)}
+      data-ai={ai ? undefined : "off"}
+    >
       <head>
         <HeadContent />
       </head>

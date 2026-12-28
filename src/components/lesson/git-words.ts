@@ -16,7 +16,8 @@ const en = {
   noCommits: "No commits yet",
   noRepo: "Git doesn't know this folder yet",
   more: (n: number) => (n === 1 ? "and 1 older" : `and ${n} older`),
-  by: (name: string) => `by ${name}`,
+  // The learner has no name of their own in here, and Git calls them You.
+  by: (name: string) => (name === "You" ? "by you" : `by ${name}`),
   lost: "No branch leads here anymore",
   here: "you're here",
   stashed: (n: number) => (n === 1 ? "1 stash" : `${n} stashes`),
@@ -70,6 +71,11 @@ const en = {
       `Stay in the main folder of the project here, and write the whole path, like \`${path.replace(/\/$/, "")}/file\``,
     dollar: () =>
       "Between double quotes, a real shell puts the value of a variable in place of a word with `$`. Use single quotes to keep it as it is",
+    prompt: () => "The `$` is there already. Type only what comes after it",
+    number: (sign: string) =>
+      `With a number right in front of \`>\`, a real shell does something else. Put a space in between, not \`${sign}\``,
+    quotes: () =>
+      "Put your note between quotes, right after `-m`. Without them Git takes every word for a file",
   } as Notes,
   cant: "Real Git can do this, but this small terminal can't. Nothing happened, and it isn't counted as wrong",
   // For the ones where something else helps.
@@ -94,6 +100,16 @@ const en = {
       "This terminal only knows a few settings: `user.name`, `user.email`, `pull.rebase` and `pull.ff`",
     initHome:
       "This is your home folder. Make a folder for the project first, and go into it with `cd`",
+    gitAlone:
+      "`git` needs a second word that says what to do, like `git status`",
+    showPaths:
+      "Name a commit here, and maybe a file in it, like `git show HEAD:menu.txt`. To see what you changed, use `git diff`",
+    fileName:
+      "Keep names simple in here: letters, numbers, dots and dashes, without spaces",
+    fileSize: "That file is too big for this small terminal",
+    branchName:
+      "Git can't have a branch with a slash next to one with the name before the slash. Pick another name",
+    logPattern: "This terminal only searches for plain words",
   } as Partial<Record<string, string>>,
 }
 type Notes = Record<Exclude<Note["key"], "cant">, (...args: string[]) => string>
@@ -111,7 +127,7 @@ const id: typeof en = {
   noCommits: "Belum ada commit",
   noRepo: "Git belum kenal folder ini",
   more: (n) => `dan ${n} yang lebih lama`,
-  by: (name) => `oleh ${name}`,
+  by: (name) => (name === "You" ? "oleh kamu" : `oleh ${name}`),
   lost: "Sudah tidak ada branch yang menuju ke sini",
   here: "kamu di sini",
   stashed: (n) => `${n} stash`,
@@ -164,6 +180,11 @@ const id: typeof en = {
       `Tetap di folder utama proyek ya, dan tulis alamat lengkapnya, seperti \`${path.replace(/\/$/, "")}/file\``,
     dollar: () =>
       "Di antara petik dua, shell asli mengganti kata yang diawali `$` dengan isi sebuah variabel. Pakai petik satu supaya tetap apa adanya",
+    prompt: () => "Tanda `$` sudah ada di sana. Ketik cuma yang setelahnya",
+    number: (sign) =>
+      `Kalau ada angka tepat di depan \`>\`, shell asli melakukan hal lain. Beri spasi di antaranya, jangan \`${sign}\``,
+    quotes: () =>
+      "Tulis catatanmu di antara tanda petik, tepat setelah `-m`. Tanpa itu Git mengira setiap kata adalah file",
   },
   cant: "Git yang asli bisa melakukan ini, tapi terminal kecil ini tidak. Tidak ada yang berubah, dan ini tidak dihitung salah",
   why: {
@@ -187,6 +208,16 @@ const id: typeof en = {
       "Terminal ini cuma kenal beberapa pengaturan: `user.name`, `user.email`, `pull.rebase`, dan `pull.ff`",
     initHome:
       "Ini folder rumahmu. Buat folder untuk proyeknya dulu, lalu masuk dengan `cd`",
+    gitAlone:
+      "`git` butuh kata kedua yang bilang harus apa, seperti `git status`",
+    showPaths:
+      "Di sini sebutkan sebuah commit, dan kalau perlu file di dalamnya, seperti `git show HEAD:menu.txt`. Untuk melihat yang kamu ubah, pakai `git diff`",
+    fileName:
+      "Pakai nama yang sederhana di sini: huruf, angka, titik, dan tanda hubung, tanpa spasi",
+    fileSize: "File itu terlalu besar untuk terminal kecil ini",
+    branchName:
+      "Git tidak bisa punya branch dengan garis miring di sebelah branch yang namanya sama dengan bagian sebelum garis miring itu. Pilih nama lain",
+    logPattern: "Terminal ini cuma mencari kata biasa",
   },
 }
 

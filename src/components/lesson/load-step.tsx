@@ -156,7 +156,9 @@ export function LoadStep({
   const design = { ...start, ...mine }
 
   const number = (n: number) =>
-    new Intl.NumberFormat(lang === "id" ? "id-ID" : "en-US").format(n)
+    new Intl.NumberFormat(lang === "id" ? "id-ID" : "en-US", {
+      maximumFractionDigits: 1,
+    }).format(n)
 
   const set = (knob: Knob, n: number) => {
     const next = { ...mine, [knob]: n }
@@ -329,7 +331,7 @@ export function LoadStep({
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
             <RunKeyTip on={!(solved && fresh)}>
               <Button
-                className="h-9 bg-ok px-3.5 text-white hover:bg-ok/90"
+                className="h-9 bg-ok-strong px-3.5 text-white hover:bg-ok-strong/90"
                 aria-disabled={playing}
                 onClick={open}
               >

@@ -36,7 +36,7 @@ Written as path and level. A path without a level means all of it. Parts that do
 5. Build UI: React Basic, ui-sdk, React Intermediate
 6. Talk to a server: How the web works Intermediate
 7. Log people in: Hashing Basic, Hash tables Basic, Passwords, JWTs, Auth Basic and Intermediate
-8. Ship it: Testing Basic, Deploys, HTML and CSS Intermediate
+8. Ship it: Git Intermediate, Testing Basic, Docker and deploys, HTML and CSS Intermediate
 9. Go deeper: TypeScript Intermediate, JavaScript Advanced, TypeScript Advanced, Testing Intermediate
 
 **Computer science basics.** Why some code stays fast when there's more data.
@@ -56,26 +56,29 @@ Written as path and level. A path without a level means all of it. Parts that do
 
 **Backend.** Build the part users never see.
 
-1. Write code: JavaScript Basic, JavaScript Intermediate, Go Basic
+1. Write code: JavaScript Basic, JavaScript Intermediate
 2. Answer requests: How the web works, Build an API
 3. Keep data: SQL Basic, SQL Intermediate
 4. Log people in: Hashing Basic, Hash tables Basic, Passwords, JWTs, Auth
-5. Ship it: Git Basic, Testing, Deploys
-6. Grow: SQL Advanced, System design, Go Intermediate
+5. Ship it: Git, Testing, Docker and deploys
+6. Learn a language for servers: Go
+7. Grow: SQL Advanced, System design
+
+Go comes late on purpose. By then a learner knows what a request, a test and a database are, and Go Advanced builds on all three.
 
 **AI and machine learning.** From fitting a line to knowing what a chatbot really does.
 
 1. Write code: Python Basic
-2. Learn from examples: Machine learning Basic
-3. Add JavaScript: JavaScript Basic
-4. Use it well: How LLMs work Basic
-5. Write real programs: JavaScript Intermediate
-6. Build with LLMs: How LLMs work Intermediate
-7. Write Python for data: Python Intermediate
-8. Trust the numbers: Machine learning Intermediate
-9. Look inside: Machine learning Advanced, How LLMs work Advanced
+2. Use it well: How LLMs work Basic
+3. Learn from examples: Machine learning Basic
+4. Write Python for data: Python Intermediate
+5. Trust the numbers: Machine learning Intermediate
+6. Add JavaScript: JavaScript Basic
+7. Write real programs: JavaScript Intermediate
+8. Build with LLMs: How LLMs work Intermediate
+9. Look inside: Machine learning Advanced. How LLMs work Advanced comes next
 
-This is the one track that starts with Python, because that's the language of machine learning. LLMs Basic is a better second stage: everyone has used a chatbot, and it needs no math. But its steps are in JavaScript, so for now it waits until JavaScript Basic is done. Once its code can be written in Python too, it goes back to second place, and both JavaScript levels move behind it.
+This is the one track that starts with Python, because that's the language of machine learning. LLMs Basic comes right after it: everyone has used a chatbot, it needs no math, and its steps can be done in Python. JavaScript waits until the one level that needs it, because half of LLMs Intermediate waits for a model with `await`.
 
 ## What comes before what
 
@@ -85,7 +88,8 @@ A level's `needs` line in the app says this to the learner. It never locks anyth
 | --- | --- |
 | Python Basic | Nothing |
 | Python Intermediate | Python Basic |
-| JavaScript Intermediate, Go Basic, LLMs Basic | JavaScript Basic |
+| JavaScript Intermediate, Go Basic | JavaScript Basic |
+| LLMs Basic | Python Basic or JavaScript Basic |
 | TypeScript Basic | JavaScript Basic |
 | TypeScript Advanced | TypeScript Intermediate |
 | TypeScript Intermediate | TypeScript Basic, JavaScript Intermediate |
@@ -96,18 +100,23 @@ A level's `needs` line in the app says this to the learner. It never locks anyth
 | Algorithms Intermediate | Algorithms Basic |
 | Algorithms Advanced | Algorithms Intermediate |
 | Hash tables Intermediate | Hashing Intermediate |
+| Go Intermediate | Go Basic |
 | JWTs | JavaScript Basic, Hashing Basic |
 | Auth Basic | JavaScript Basic, JWTs, Hash tables Basic |
 | How the web works Intermediate | JavaScript Intermediate, How the web works Basic |
 | Build an API | JavaScript Intermediate, How the web works Basic |
 | Passwords | JavaScript Basic, Hashing Basic |
-| Web attacks | How the web works Basic, Auth Basic |
+| Web attacks Basic | A little HTML, How the web works Basic, Auth Basic |
+| Web attacks Intermediate | Web attacks Basic |
 | Log in with another site | Auth Intermediate |
 | Passkeys | Passwords, Auth Intermediate |
 | Testing Basic | JavaScript Intermediate |
 | Testing Intermediate | Testing Basic |
-| Deploys | How the web works Basic, Git Basic |
+| Git Intermediate | Git Basic |
+| Docker and deploys | How the web works Basic, Git Basic |
 | System design Basic | How the web works Basic, SQL Basic, Hash tables Basic |
+| System design Intermediate | System design Basic, JavaScript Intermediate |
+| System design Advanced | System design Intermediate |
 | Machine learning Basic | Python Basic or JavaScript Basic |
 | Machine learning Intermediate | Machine learning Basic, Python Intermediate |
 | LLMs Intermediate | JavaScript Intermediate, LLMs Basic |
@@ -116,7 +125,7 @@ A level's `needs` line in the app says this to the learner. It never locks anyth
 
 ## What the steps can teach today
 
-The step types are `read`, `quiz`, `sort`, `write`, `load`, `essay`, `hash-lab` and `code`. A `write` step runs `js`, `ts`, `tsx`, `py`, `sql`, `go` or `http` in a worker with a time limit, shows an `html` page in a frame, or is a terminal with `git`. A `js` step can wait for promises, on a clock where waiting takes no time, and can have more than one file. What each path needs on top:
+The step types are `read`, `quiz`, `sort`, `write`, `load`, `essay`, `hash-lab` and `code`. A `write` step runs `js`, `ts`, `tsx`, `py`, `sql`, `go` or `http` in a worker with a time limit, shows an `html` page in a frame, or is a terminal with `git`. A `docker` step takes a Dockerfile or a .dockerignore. A `js` step can wait for promises, on a clock where waiting takes no time, and can have more than one file. What each path needs on top:
 
 | Path | Ready today? | Build first |
 | --- | --- | --- |
@@ -130,16 +139,15 @@ The step types are `read`, `quiz`, `sort`, `write`, `load`, `essay`, `hash-lab` 
 | ui-sdk | Yes, the real library since 2026-12-28 | Nothing |
 | SQL | Yes. `sql` steps run on real SQLite, 0.5 MB. It's the build of SQLite's own makers and not sql.js, because sql.js can't refuse text in double quotes, stop a query from the inside or count its steps, and that's worth 0.1 MB. PGlite is real Postgres but over 5 MB, too much for a phone. Two people at once, locks and isolation levels are drawings and questions, because one SQLite in one tab can't show them honestly | Nothing |
 | Git | Yes. `git` steps are a terminal with a small Git of our own, that answers like the real one and draws the commits, the names and the three places a file is in. isomorphic-git was no use: it has no commands and needs a file system, and what Git prints is most of the work. `git bisect`, `rebase -i`, `add -p` and worktrees aren't in it | Nothing |
+| Docker and deploys | The files, yes. `src/lib/docker-lite.ts` reads a Dockerfile or a .dockerignore, keeps track of which file ends up where, and says in a sentence if the image can be made, if the app starts and what's made again after a change. No container runs, and the lessons say so. A container needs a Linux system, and one in the browser would be a download of many MB for files of six lines | Nothing |
 | Algorithms | Yes. `work` on a `write` step counts steps, so "it gives the right answer but takes too many steps" can be told | Nothing |
 | Testing | Yes. `tests` on a `write` step runs a learner's tests on the code and on other copies of it, with `vi` for stand-ins and a clock to turn, see the README | Nothing |
 | System design | Yes. `load` steps put a crowd on a design the learner changes, next to `js` steps and essays | Nothing |
-| Docker and deploys | Reading, quizzes and essays only | Nothing. Real containers don't run in a browser, so it stays short |
 | Passwords, Log in with another site, Passkeys | Live, with `js` steps and essays | Nothing |
-| Web attacks | Yes, with `js`, `http` and essays. Cookies, CORS and redirects work in `http` | A `Content-Security-Policy` in `web-lite.ts`, for Web attacks Intermediate |
-| Go Basic, the rest | No. `go-lite.ts` knows `main`, variables, `if`, `for` and printing | Functions with more than one result |
-| Go Intermediate | No | Slices, maps, structs, methods, errors and interfaces in `go-lite.ts` |
+| Web attacks | Yes, with `js`, `http`, `sql` and essays. Cookies, CORS, redirects and a `Content-Security-Policy` work in `http`, and `$web.render` says what a page shows and runs | Nothing |
+| Go | Yes, with the real Go compiler, 9.6 MB. Goroutines, channels, deadlocks, tests and an HTTP server work. One thread, so no `-race` | Nothing |
 | Python | Yes, in real CPython, with given files, and NumPy (2.2 MB more) on the steps that import it | Nothing |
-| Machine learning | Basic and Intermediate, yes: the `plot` drawing shows points of two kinds, a line or a border, and two curves | For Advanced: three kinds of points, and a small picture made of numbers |
+| Machine learning | Yes. The `plot` drawing shows points of two or three kinds, a line or borders, and two curves, and `pictures` shows small pictures made of numbers | Nothing |
 | How LLMs work | Yes, with a tiny model in `js` and the real tokens of the `token-lab` step | Nothing |
 
 ## Paths
@@ -724,28 +732,50 @@ Four more than planned (the agent's pick). Paging and asking once are the two th
 
 ### Git (new)
 
-**Basic, blocked by `git` steps.** After this you can save your work and undo a mistake without fear.
+**Basic, live.** After this you can save your work and undo a mistake without fear.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Save points | A commit is a picture of every file | Make one |
-| Choose what goes in | The staging area is a box you pack | Commit one of two changes |
-| What changed | `status`, `diff` and `log` answer three questions | Find out where you are |
+| Save points | A commit is a copy of the whole project, not a list of changes | Make one, also on your own computer |
+| Choose what goes in | The staging area is a tray, and a commit saves the tray | Commit one of two changes |
+| What changed | `status`, `diff` and `log` only look | Find out where you are, and read a minus |
+| Take it back | `restore` brings back the last save, and what was never saved is gone | Undo a change, also when it's staged |
+| Get an old version back | Every commit still has every file | Take one file out of last week |
+| Keep secrets out | Deleting a file doesn't take it out of the history | Say why a leaked key has to be replaced, and keep the next one out |
 | A line of its own | A branch is a name on a commit | Try something without breaking main |
-| Take it back | `restore` brings back the last save, and what was never saved is gone | Undo a change you didn't commit |
-| Bring it back | A merge joins two lines | Merge a branch |
-| Both changed it | A conflict asks you to decide | Solve one |
+| Bring it back | A merge changes the branch you're on | Merge a branch and remove its name |
+| Both changed it | A conflict asks you to decide | Solve one, or get out of it |
 | Checkpoint: the two features | | Ship one branch while the other waits |
 
-**Intermediate.** After this you can work with a team and rescue lost work.
+What writing it showed, all the agent's picks:
+
+- Two lessons more than the plan had. "I broke it three commits ago" and "I committed a password" are what people are really afraid of, and both follow from the first idea: every commit has every file.
+- Undoing comes before branches. Someone who can take a mistake back dares to try the rest.
+- The project is the site of a small café in plain text files, so nobody needs any code before it.
+- Real Git asks who you are before the first commit. That's the first wall on somebody's own computer, so the first lesson ends with it.
+- The wrong ideas it aims at, each with its own step: a commit holds what changed, Git saves while you type, the tray follows the folder, `git diff` shows everything, a deleted file is gone from the history, ten minutes on a public site don't count, a branch is a folder, `merge` changes the other branch, what's on top in a conflict is always `main`, `git add` checks if a conflict is solved.
+- Every step says when the way back is Start over, because a secret in a commit can't be repaired with one more commit.
+
+**Intermediate, live.** After this you can work with a team in Git, undo a release and rescue lost work.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Another copy | `fetch` looks, then you merge yourself | Update and push without surprises |
-| Undo a commit | `revert` adds the opposite, `reset` moves the branch | Pick the safe one for shared work |
+| Another copy | The server only knows what you push, and you only what you fetch | Look at what's new before you take it in |
+| Look, then join | A pull is a fetch and a merge | Get your commit on the server when somebody was first |
+| Ask before you join | A pull request shows a branch, the way it is on the server now | Push a branch, change it after a review, and clean up |
+| Undo for everybody | `revert` adds the opposite, `reset` takes a step back | Pick the one that others can pull |
+| Fix the last one | An amended commit is a new commit in the same place | Add a forgotten file, and move a commit to its own branch |
 | Move your line | A rebase copies commits onto a new start | Say why you never rebase what others have |
+| Don't push over others | A force push throws away what's on the server | Use `--force-with-lease` on your own branch only, and put back what somebody pushed over |
 | Commits are hard to lose | The reflog remembers where you were, but only what was committed | Bring back a deleted branch |
 | Checkpoint: the bad release | | Undo a release without breaking a teammate |
+
+What writing it showed, all the agent's picks:
+
+- Four lessons more than the plan had. The pull request, the refused push, amend and the force push are what a first week in a team is made of, and each has its own way to hurt somebody else.
+- Budi is really there: a second copy of the project that commits and pushes between the steps. After an answer, Budi pulls in the background, and the step only passes if that works. That's the difference between an undo and an undo for everybody, and no text can show it as well.
+- One question comes back in every lesson: could somebody else have this commit? It decides between revert and reset, and if you may amend, rebase or force.
+- The wrong ideas it aims at, each with its own step: `git status` asks the server, `fetch` changes your files, a refused push needs `--force`, a revert is a reset with another name, `--amend` changes a commit, a rebase moves commits, a removed branch is gone, the reflog brings back what was never committed.
 
 ### Testing (new)
 
@@ -822,68 +852,118 @@ What writing it showed, all the agent's picks:
 
 Sources: Martin Fowler on [the microservice premium](https://martinfowler.com/bliki/MicroservicePremium.html). GitLab's [postmortem of January 31, 2017](https://about.gitlab.com/blog/2017/02/10/postmortem-of-database-outage-of-january-31/), for backups that failed without anyone hearing about it. Google's SRE book on [data integrity](https://sre.google/sre-book/data-integrity/) (a replica isn't a backup, and only a restore proves one) and on [cascading failures](https://sre.google/sre-book/addressing-cascading-failures/) (what overload does). [The Twelve-Factor App](https://12factor.net/processes) on what a server may remember.
 
-**Intermediate.** After this you can take a design from one server to many.
+**Intermediate, live.** After this you can take a design from one server to many, and say what may be late, old or refused.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Many of the same | A load balancer needs servers that remember nothing | Move sessions out |
-| Do it later | A queue takes the wait out of a request | Decide what may be late |
-| Twice is normal | Messages arrive again, so work must be repeatable | Make a job safe to run twice |
-| Slow them down | A rate limiter protects everyone | Write a token bucket |
-| Copies of the data | A replica can be behind | Say who may read an old answer |
-| Checkpoint: the ticket sale | | Survive 50,000 people at 10:00 |
+| Servers that forget | Many of the same only work when none of them remembers you | Move logins and carts out |
+| When one goes quiet | A balancer has to notice, and the others need room | Say how many servers you need when one dies |
+| Do it later | A queue takes the wait away, not the work | Decide what may be late, and see a queue that never gets empty |
+| Twice is normal | Messages come again | Make a job safe to run twice |
+| The last seat | Between looking and writing there's a gap | Check and write in one step |
+| Slow them down | Saying no to a few keeps it working for the rest | Write a token bucket |
+| Copies of the data | A copy can be a moment behind | Say who has to read from the main one |
+| When the copy is gone | A cache you can't do without can take everything down | Let one ask for all |
+| Checkpoint: the ticket sale | | Survive ten o'clock, and explain a no to the band |
 
-**Advanced.** After this you can name what each choice costs.
+What writing it showed, all the agent's picks:
+
+- Three lessons are new. A balancer that doesn't notice makes a second server useless, "both saw it was free" is how a seat gets sold twice, and a cache that runs out is how sites go down on a quiet database.
+- It needs JavaScript Intermediate, for the promise that many can wait for.
+- `Map` stands in for something shared in a few steps. Each one says where that lives in real life, or the level would teach the mistake of its own first lesson.
+- "Exactly once is a setting" gets a quiz about a crash right after an email, because a promise about the inside of a queue says nothing about that.
+- Reviewers found that the first version of "one asks for all" kept a failed answer forever. Now the step has a case where the database fails once.
+- Every design step has a goal for how long people stand in line. Without it, a design that was slowly falling behind still passed.
+
+Sources: AWS on [at-least-once delivery](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues-at-least-once-delivery.html). Stripe on [idempotency](https://stripe.com/blog/idempotency). PostgreSQL's docs on [standby servers](https://www.postgresql.org/docs/current/warm-standby.html), for how far a copy is behind. Nishtala and others, [Scaling Memcache at Facebook](https://www.usenix.org/system/files/conference/nsdi13/nsdi13-final170_update.pdf), NSDI 2013, for the stampede: letting one fetch took the peak from 17,000 to 1,300 questions a second. Discord on [asking once for many](https://discord.com/blog/how-discord-stores-trillions-of-messages). RFC 6585 for 429 and RFC 9110 for `Retry-After` and 503. [The Twelve-Factor App](https://12factor.net/processes) on sticky sessions.
+
+**Advanced, live.** After this you can name what each choice costs, and read an outage well enough to change the design.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Split the data | A shard key decides everything | Pick one, and say what gets hard |
-| Move as little as you can | Consistent hashing moves few keys | Add a server |
-| When the network splits | You answer or you stay right, not both | Pick per feature |
-| Try again, gently | Retries can finish off a sick server | Add backoff and a breaker |
-| Checkpoint: the outage | | Read what happened and change the design |
+| Split the data | The key you split by decides what gets hard | Pick a key, and say which questions go to every database |
+| Move as little as you can | Consistent hashing moves few keys | Add a database, and say who gets what another one leaves behind |
+| When the network splits | Go on or stay right | Choose per feature, and find the way in between |
+| How many must agree | Every copy you wait for makes it safer and slower | Say what a quorum gives you, and what it doesn't |
+| Try again, gently | Retries can finish off a sick server | Get a system out of an overload that keeps itself going |
+| The slowest of many | One in a hundred is rare until you ask a hundred | Read p95, and say when to ask twice |
+| One app or many | You swap waiting for people for problems between machines | Say if cutting solves this problem |
+| Half done in two places | No transaction covers two services | Give every step a way back, and send a message for sure |
+| Checkpoint: the outage | | Explain 47 minutes, and change the design |
+
+What writing it showed, all the agent's picks:
+
+- Four lessons are new: how many copies must agree, the slowest of many, service borders, and one change over two services. Together they're where most of the cost of a big design sits.
+- CAP is taught as one question: the network is cut, do you go on or stop? "Pick two of three" is the wrong answer in a quiz.
+- The simulation shows an overload that keeps itself going after its cause is gone. Pausing longer doesn't fix it, letting fewer people in does. That's the heart of the level.
+- A senior reviewer found that the quorum lesson made two copies sound like enough for a paid seat. It isn't: two buyers can both write. The lesson says now that one copy has to decide who was first.
+- The limit in the checkpoint holds for an outage of 12 seconds. For minutes it doesn't, and the hint and the sample answer say so.
+- Essays accept both sides. The key points ask for a reason and a cost, never for a choice.
+
+Sources: DeCandia and others, [Dynamo](https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf), SOSP 2007, for the ring, places many times on it, and R + W > N. Karger and others, Consistent hashing and random trees, STOC 1997. Brewer, [CAP twelve years later](https://www.infoq.com/articles/cap-twelve-years-later-how-the-rules-have-changed/), and Abadi, Consistency tradeoffs in modern distributed database system design, IEEE Computer 2012. GitHub's [analysis of October 21, 2018](https://github.blog/news-insights/company-news/oct21-post-incident-analysis/): 43 seconds, 24 hours and 11 minutes. Bronson and others, [Metastable failures](https://sigops.org/s/conferences/hotos/2021/papers/hotos21-s11-bronson.pdf), HotOS 2021. Google's SRE book on [cascading failures](https://sre.google/sre-book/addressing-cascading-failures/) (4 tries in 3 layers is 64). Brooker at AWS on [retries and jitter](https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter) and on [budgets and breakers](https://brooker.co.za/blog/2022/02/28/retries.html). Dean and Barroso, The tail at scale, CACM 2013: 63 in 100. Fowler, [MicroservicePremium](https://martinfowler.com/bliki/MicroservicePremium.html). Garcia-Molina and Salem, Sagas, SIGMOD 1987.
 
 ### Docker and deploys (new)
 
-**Basic, next.** After this you can say what happens between a merge and a live site. No containers run in the browser, so this stays reading, quizzes, small files to fix and essays.
+**Basic, live.** After this you can say what happens between a merge and a live site, and find out where it went wrong.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Works on my machine | A container packs the app with what it needs | Say what's in one, and what isn't |
-| Layers | A Dockerfile is a stack, and order decides what's rebuilt | Reorder one so builds are quick |
-| Settings and secrets | Config comes from outside | Keep a key out of the image |
-| The line to live | Check, build, ship, in that order | Say which step should have caught a bug |
-| Swap without a gap | New starts before old stops | Say why old and new run together |
-| Checkpoint: the failed deploy | | Find the cause and plan the way back |
+| Works on my machine | A container brings along what the app needs | Say what belongs in an image, and what's gone when a container goes |
+| The recipe | A Dockerfile says how to make the image, line by line | Write one for a small site |
+| Layers | What changes often goes at the end | Keep a typo from installing everything again |
+| Settings and secrets | The image is the same everywhere, the settings aren't | Keep a key out of an image, and out of its layers |
+| The line to live | Check, make, ship, and stop at the first problem | Read the last line of a red deploy and say where it stopped |
+| Swap without a gap | The new version starts before the old one stops | Say what a health check does, and which database change breaks the swap |
+| The way back | First get the site up again, then find out why | Go back, and know what doesn't come back |
+| Checkpoint: the failed deploy | | Repair the files, replace a leaked key and plan the way back |
 
-Kubernetes, cloud consoles and running containers are cut. They can't be practiced here, and reading about buttons doesn't teach them.
+What writing it showed, all the agent's picks:
+
+- Two lessons more than the plan had: writing a Dockerfile, because layers mean nothing to someone who never wrote one, and the way back, because that's what you need at the worst moment.
+- Only six steps are written in files, because only there typing teaches something. The rest is about judgment: what do you tell the owner, where did it stop, what do you do first.
+- The runner knows where every file lands, so `COPY . app` gets the message that npm finds no package.json because it's at /app/app. A `RUN` with a server in it never ends, and it says so.
+- The checkpoint has a leaked key that keeping the file out of the next image doesn't repair. The key has to be replaced, like in Git Basic.
+- The wrong ideas it aims at, each with its own step: a container is a small computer, what a container writes is kept, `RUN` and `CMD` are the same, only the changed file is made again, a removed file is gone from the image, .dockerignore works like .gitignore, green means it works, the same commit gives the same image, a rollback brings the data back, after a rollback the work is done.
+- Left out on purpose: more than one `FROM`, Compose, networks, Kubernetes and cloud consoles. None of them is needed to understand a deploy, and reading about buttons doesn't teach them.
+
+Sources: Docker's docs on [what a container is](https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/), [the build cache](https://docs.docker.com/build/cache/), [the build context and .dockerignore](https://docs.docker.com/build/concepts/context/), [build secrets](https://docs.docker.com/build/building/secrets/) and [storage](https://docs.docker.com/engine/storage/).
 
 ### Learn Go
 
-**Basic, live, three lessons.** After this you can write a small program with loops and functions.
+**Basic, live.** After this you can write a small Go program with loops, decisions and functions of your own. It comes after JavaScript Basic, so it starts from what's different.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
 | Hello, Go | A program starts in `main` | Print two values |
 | Variables | `:=` makes, `=` changes | Declare what a line needs |
-| Loops | One keyword, three loops | Add up a slice |
-| Decisions (next) | `if` can make its own variable | Sort a score into a grade |
-| Functions (blocked) | A function can hand back two things | Return a result and whether it worked |
-| Checkpoint: the step counter | | Count the days that hit a goal |
+| Loops | `range` gives the position and the value | Add up a list |
+| Decisions | Only a real true or false decides | Sort a score into a word |
+| One out of many | A `switch` stops by itself | Price what drives into a garage |
+| A loop without a count | `for` goes on until it's enough | Fill a bus without going over |
+| Two kinds of numbers | A whole number has no room for a half | Work out a real average |
+| Fill in the blanks | `Printf` prints, `Sprintf` hands you the text | Write a line of a receipt |
+| What goes in, what comes out | Say the types, and what comes out | Find the highest score |
+| Two answers at once | A result, and whether it worked | Turn what someone typed into a number |
+| Checkpoint: the step counter | | Turn a week of numbers into a report |
 
-**Intermediate, blocked by a bigger `go-lite.ts`.** After this you can model real data the way Go likes it.
+**Intermediate, live.** After this you can model real data in Go, and say clearly what went wrong when it doesn't fit.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Slices | A slice is a window on an array | Say when two slices share |
-| Maps | Ask with two results to know if it's there | Count words |
-| Structs | Facts that belong together | Model a book |
-| Methods and pointers | A pointer lets a method change its struct | Pick value or pointer |
-| Errors are values | Check it, add to it, hand it back | Wrap an error |
-| Interfaces | What it can do, not what it is | Take anything that can be read |
-| Checkpoint: the bank account | | Refuse a bad transfer with a clear error |
+| A window on a row | A slice is a frame on a row of values | Say when two slices share |
+| When the quay is full | `append` gives a new frame back | Take a name off a list without a trace |
+| Look it up by name | Ask with two results to know if it's there | Count votes |
+| Letters and bytes | `len` counts bytes, a rune is a letter | Cut a title without breaking an é |
+| Things that belong together | A struct is a value, so `=` copies it | Model a song, and change one in a map |
+| Where it lives | A pointer leads to the real one | Let a function change your struct |
+| What a thing can do | The thing in front of the dot goes in as a copy too | Give a type its own methods, or those of another |
+| Anything that fits | A type fits by what it can do, and nobody declares it | Write one function for many types |
+| Errors are values | Check it, and hand it back | Stop at the first bad price, and still close the door |
+| Say where it went wrong | `%w` adds words and keeps the error | Tell which item had the bad price |
+| What others may see | A capital letter opens a name to others | Hide a lock's code in a package |
+| Checkpoint: the village bank | | Move money, or say exactly why not |
 
-**Advanced is parked.** Goroutines, channels and an HTTP server need real Go. A stand-in that fakes the scheduling would teach wrong things about the one part that matters. Come back when a real Go fits in the browser or a safe server can run it.
+**Advanced, next.** It was parked until real Go could run in the browser, and now it does.
 
 ### How JWTs work
 
@@ -926,25 +1006,56 @@ Sources, checked on 2026-12-28: NIST SP 800-63B-4 (sections 3.1.1, 3.1.2, 3.2.2,
 
 ### Web attacks (new)
 
-**Basic, next.** After this you can spot the hole in a small piece of code.
+**Basic, live.** After this you can spot the hole in a small piece of code and close it in the right place.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Input is a stranger | Text turns into code when it's glued in | Spot all three places it happens |
-| Into the database | SQL injection. The lesson shows the one query it needs | Fix a query |
-| Into the page | XSS, and who gets hurt | Escape for the right place |
-| Someone else's things | Checking login isn't checking ownership (IDOR) | Add the missing check |
-| Checkpoint: the comment box | | Find three holes and fix the worst first |
+| Text that becomes an order | Glued in text can turn into code | Say where a visitor's text could become an order |
+| Into the database | The value goes next to the query, never in it | Write a query with blanks, also for a number |
+| Into the page | Escape for the place where the text ends up, when it's shown | Show a stranger's text and link, and say where escaping isn't enough |
+| Follow the text | A hole is on the way from who wrote it to where it does something | Find one that goes through your own database |
+| A button is no lock | The server asks at every request: may this person do this, with this one | Add the missing check, and find the function without one |
+| Checkpoint: the guest book | | Close three holes, and say which one goes first |
 
-**Intermediate.** After this you can limit the damage of a hole you missed.
+What writing it showed, all the agent's picks:
+
+- It starts with Ma'ruf, whose name breaks the query by accident. Nobody attacks anything there, so it's clear that the gluing is the mistake and not the visitor.
+- Follow the text is new. The goal is to spot a hole, and that's a way of reading. Without it every hole had a label on it.
+- SQL Intermediate has a lesson on placeholders too. This one explains the query from zero, for a track without SQL, and goes on to numbers and to a `DELETE`. How to sort by a column someone picks stays there, with one sentence here.
+- Auth teaches what a bad script does with a token, and how another site sends a form. That isn't repeated. Build an API writes an owner check in a server, and here it's about finding the one that's missing.
+- Owners are compared by id. Two people can have the same name, and people copy what they see.
+- The simulated browser reads the learner's HTML like Chrome does and says if strange code ran. So `escapeHtml` in the wrong place, one `replace` too few, or a check for `javascript:` instead of `https://` all show what they let in.
+- An attack is one made-up function, `steal()`, and one text that everyone knows. Longer lists don't make the fix clearer.
+- Wrong ideas it aims at: forbid the `'` and it's safe, a number can't hurt, escaping once when saving covers every place, my own database is mine, a link that's escaped is safe, a hidden button is protection, an address nobody knows is a lock.
+
+Sources, checked on 2026-12-28: OWASP Top 10 2025 (A01 and A05), the OWASP cheat sheets on SQL injection, cross site scripting, authorization, insecure direct object references and input validation, and the HTML standard (parsing).
+
+**Intermediate, live.** After this you can limit the damage of a hole you missed.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| A list of allowed scripts | CSP stops what slipped in | Write one for a small site |
-| Make the server fetch it | SSRF reaches inside | Say why an address check is hard |
-| Somebody else's code | A package can turn on you | Judge an update |
-| Write it down | Logs that help, and never hold secrets | Pick what to log |
-| Checkpoint: the incident | | Put five clues in order and choose the first move |
+| A list of allowed scripts | A policy tells the browser which scripts belong on the page | Write one for a small site, and say why it doesn't replace escaping |
+| A new word for every answer | A nonce lets your own inline script run, and nobody else's | Make one, try a policy without breaking anything, and say what it never stops |
+| Make the server fetch it | Your server can go where visitors can't (SSRF) | Allow only the sites you need, and check the number you connect to |
+| Only the keys it needs | A break-in is as bad as what the program may do | Decide what a program may do, and send only what the page shows |
+| Somebody else's code | A package runs with all your keys | Say when an update should wait, and what a lockfile and a hash in the tag stop |
+| Write it down | A log has to help you, and be worth nothing to a thief | Pick what goes in, and keep one event on one line |
+| Checkpoint: Monday morning | | Put a break-in in order, stop it, make the next one smaller, and say what the victims have to hear |
+
+What writing it showed, all the agent's picks:
+
+- The policy became two lessons, because a list of sites and a nonce are two ideas. Only the keys it needs is new: it's what the goal of this level says, and it was missing.
+- A policy is judged by what a browser then runs, never by its text. The simulated one was compared with Chrome on 43 policies for scripts and 13 for forms, and they agree.
+- `script-src` alone lets a fake login form through, and learners believe the opposite. So the lesson says it, a card asks it, and the last header has `form-action` in it.
+- The nonce step reads the word from an earlier page and tries it in the next one, so one word for every page fails.
+- The check for an address is only about our own small network. The lesson has two typed checks, a list of hosts and the number you connect to, and the essay asks why looking at the text isn't enough.
+- Every step that says what goes out or into a log gets other fields in its second run. So a list of what stays out never passes.
+- The checkpoint asks for the first move before any fix: stop it, throw out the logins, throw nothing away.
+- Wrong ideas it aims at: a policy replaces escaping, `'unsafe-inline'` only allows my own script, one good random word is enough, a second header adds to the first, an address that looks fine leads somewhere fine, a `^` can't bring in something new overnight, a wrong password is safe to log, a log is enough without an alarm, a closed hole is the end of it.
+
+Left out on purpose: `'strict-dynamic'`, reporting endpoints, how to set up one real cloud or firewall, and signing packages.
+
+Sources, checked on 2026-12-28: CSP level 3, MDN on `form-action` and Subresource Integrity, the OWASP cheat sheets on CSP, SSRF and logging, OWASP Top 10 2025 (A01, A03 and A09), the npm documentation on `npm ci`, and the Postgres documentation on `GRANT`.
 
 ### Log in with another site (new)
 
@@ -1005,7 +1116,8 @@ Which levels can be done in JavaScript too, the agent's picks:
 | --- | --- | --- |
 | Machine learning Basic | Python, or JavaScript by choice | It was live in JavaScript, and Zaki had started it. Plain loops and lists look alike in both, so the words fit both |
 | Machine learning Intermediate and Advanced | Python only | They need NumPy, and JavaScript has nothing like it that people use. Loops by hand would teach another subject |
-| How LLMs work Basic and Intermediate | JavaScript today, Python next to it later | The code is lists and counting, so the switch from Machine learning Basic fits. Intermediate waits for a model with `await`, and that part stays JavaScript |
+| How LLMs work Basic | Python, or JavaScript by choice | The code is lists and counting, so the switch from Machine learning Basic fits |
+| How LLMs work Intermediate | JavaScript only | 5 of its 10 lessons wait for a model with `await`, the checkpoint too. Python for the other half would leave someone who only knows Python stuck at the end |
 | How LLMs work Advanced | Python only | Attention is rows times columns, so it needs NumPy, like Machine learning Advanced |
 
 **Basic, live.** After this you can train a small model and say how wrong it is.
@@ -1073,24 +1185,48 @@ Forests and clustering (k-means) are cut from the first version. Both are worth 
 
 Advanced can use: `sigmoid`, log loss and its two slopes, `&` between checks, `chance(x, y)` with a border in the chart, two curves, the three sets, and `fit` and `predict` on a class. It needs, on top of that:
 
-- A chart where a hidden layer's border can bend, which is there, and three kinds of points for Many choices, which isn't.
-- A small picture made of numbers, for the digit in the checkpoint: 8 by 8 gray squares next to the code. scikit-learn's digits are that size (1,797 of them), so 200 fit in a file.
-- Training inside the 2 seconds a run gets. A network of 64, 16 and 10 with 300 rounds on 200 digits is well under that on a laptop, but measure it on a phone first.
+- A chart where a hidden layer's border can bend, and three kinds of points for Many choices. Both are there: `side` and `sides`.
+- A small picture made of numbers, for the digit in the checkpoint: 8 by 8 gray squares next to the code. It's there: `pictures`. scikit-learn's digits are that size (1,797 of them), and 500 fit in a file of 33 KB.
+- Training inside the 2 seconds a run gets. Measured on 2026-12-28: a network of 64, 16 and 10 on 300 digits, 20 epochs in batches of 20, takes 20 ms in the app's Python in Node on an M4, 60 ms on its slow cores, and reads 92% of 200 new digits. With all rows in every step it's 100 ms for the same. A phone that's 20 times slower still needs under half a second.
 - Data that changes over time, for The world moves, and two groups with other base rates, for Who it fails. Both made up with fixed dice, like here.
 
-**Advanced.** After this you can build a small neural network and say what each part does.
+**Advanced, live, in Python only.** After this you can build a small neural network and say what each part does.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| A neuron | A weighted sum and a bend. In NumPy the sum is one `@`, the match score from How LLMs work | Build AND, and see why XOR fails |
-| Layers | Bends stacked make harder shapes | Solve XOR with two |
+| A neuron | A weighted sum and a bend, with one `@` | Build AND, and see why 2,000 random neurons all fail at XOR |
+| Layers | Fold the problem first, then one cut is enough | Solve XOR, and say what a layer without a bend is worth |
 | Slopes multiply | A change passes through each step (chain rule) | Work out how a first step moves the last number |
-| Whose fault | Backpropagation hands the error back with those slopes | Follow one weight |
+| Whose fault | Walk back from the mistake (backpropagation) | Follow one weight |
+| A whole layer at once | The same walk back, with tables and `.T` | Train a network that draws a closed border |
 | Many choices | Softmax turns scores into chances, and cross-entropy scores them | Pick between three. Lib |
 | A few at a time | Batches are noisy and quick | Read a loss curve |
 | The world moves | A model gets old (drift) | Pick two numbers to track, and when to act |
-| Who it fails | Old data keeps old unfairness (bias) | Compare the mistakes for two groups |
+| Who it fails | Old data keeps old unfairness (bias) | Compare the mistakes for two groups, and choose what's fair |
 | Checkpoint: read a digit | | Fix a small network that doesn't learn |
+
+What writing it showed, all the agent's picks:
+
+- Whose fault was too much for one lesson. It's single numbers now, and A whole layer at once does the same with tables.
+- Every walk back is checked by nudging the knobs, the way Basic taught the slope. Two reviewers called that the best idea in the level, so keep it in every step where the learner writes a slope.
+- "Start" is the word for a bias of a neuron, because bias means something else in Who it fails.
+- `@` has one rule, that the two numbers in the middle are the same, and it's in the text and not in a hint. The whole level rests on it.
+- Numbers from one training run can be luck. Network sizes in A whole layer at once are the middle of 20 random starts, and the text says that 4 neurons get stuck in about 1 of 8. In the checkpoint 9 of 13 eights are right, and the essay says that 13 is too few to be sure. The Machine learning Intermediate rule still holds: check every curve on more data.
+- The checkpoint's best step is a scanner that puts every digit one square to the right: from 92% to 44% right, and still 75% sure.
+- Training runs in batches of 20, and every run stays under 60 ms on a Mac, see Step types in the README.
+- The town, the loaves and the mushrooms are made up with fixed dice, and the text says so. The digits are real.
+- Who it fails uses two sides of a river, and the people in the drawing look the same. The group that pays back less had a flood, so nobody reads it as something about the people. The three numbers there (who gets a yes, what a yes is worth, how many good payers get a no) can't all be equal when one side pays back less often, because the first is the share that pays back, times what's found, divided by the second. A cut for each side uses the side in the decision, and the text says that this isn't allowed everywhere.
+
+Sources, checked on 2026-12-28:
+
+- A neuron: McCulloch and Pitts 1943. It fired or didn't, and its weights didn't learn. XOR and one line: Minsky and Papert 1969.
+- Layers as folds: Montufar and others 2014, "On the Number of Linear Regions of Deep Neural Networks".
+- Backpropagation: Rumelhart, Hinton and Williams 1986. All slopes for a few times the price of one run: Griewank and Walther, "Evaluating Derivatives". Slopes that fade: Bengio, Simard and Frasconi 1994, Glorot, Bordes and Bengio 2011.
+- Softmax and cross-entropy in one: the documentation of PyTorch's `CrossEntropyLoss`. We trained it with softmax twice, five times: 64% to 94% right instead of 97% to 100%.
+- What fair can mean: Kleinberg, Mullainathan and Raghavan 2016 (arXiv 1609.05807), Chouldechova 2016 (arXiv 1610.07524).
+- The digits: Alpaydin and Kaynak 1998, CC BY 4.0. The 1,797 in scikit-learn were written by 13 people.
+
+How LLMs work Advanced can use: `@`, `.T`, `softmax` over rows, cross-entropy, a network with ReLU, slopes that fade over many steps, `np.where`, and "sure isn't right".
 
 ### How LLMs work (new)
 
@@ -1165,7 +1301,6 @@ Prices and model names change every month, so lessons use made-up ones and say s
 ## What was cut
 
 - Kubernetes, cloud consoles, running containers: nothing to practice on here
-- Go concurrency and Go servers: parked until real Go can run
 - A second ui-sdk or JWT level: the next step is another path
 - scikit-learn and PyTorch as something to run: 21.6 MB, and not there at all. They're shown to read
 - MicroPython, to save the download: its dictionaries lose their order and it rounds differently, so lessons would teach something wrong. DESIGN.md has the numbers
@@ -1175,15 +1310,15 @@ Prices and model names change every month, so lessons use made-up ones and say s
 
 Each wave makes at least one track better on its own. One thread per path. Two threads never work on the same path or the same runner at once. Everything below wave 5 is a direction, not a promise: look at what people finish before going on.
 
-1. **Holes in what's live.** JavaScript Objects and Both, either, not are live. Next: Hashing Order matters. Hash tables Room to grow. The JWT lesson about the algorithm. Go Decisions. Nothing in the way.
+1. **Holes in what's live.** JavaScript Objects and Both, either, not are live. Next: Hashing Order matters. Hash tables Room to grow. The JWT lesson about the algorithm. Nothing in the way.
 2. **What Zaki asked for first.** The `plot` drawing and Machine learning Basic, both live, with the AI track. Python in the browser, Learn Python Basic, and Machine learning Basic in Python, live. How LLMs work Basic and Intermediate, live.
-3. **New with today's steps.** How the web works Basic, Algorithms Basic and Passwords are live. Next: Web attacks Basic.
+3. **New with today's steps.** How the web works Basic, Algorithms Basic, Passwords and Web attacks Basic are live.
 4. **The runner waits for promises.** Live, and JavaScript Intermediate too, so everything in wave 5 can start.
-5. **On top of that.** NumPy and given files in the Python runner, Python Intermediate and Machine learning Intermediate, live. Testing Basic and Intermediate and Build an API Basic are live. Next to that: How LLMs work Basic in Python. TypeScript Intermediate and Advanced are live.
+5. **On top of that.** NumPy and given files in the Python runner, Python Intermediate and Machine learning Intermediate, live. Testing Basic and Intermediate and Build an API Basic are live. How LLMs work Basic can be done in Python too. TypeScript Intermediate and Advanced are live.
 6. **React in the worker.** Live, and React in all three levels. The `html` steps and HTML and CSS Basic and Intermediate are live.
-7. **The `sql` steps** and SQL Basic, Intermediate and Advanced are live. **The `git` steps**, live. Next: Git.
-8. **More `http` headers.** Live, and How the web works Intermediate too. Log in with another site and Passkeys are live. Next: Web attacks Intermediate.
-9. **Bigger `go-lite.ts`.** Then Go Functions and Go Intermediate.
-10. **Going deep.** JavaScript Advanced is live. Machine learning Advanced, How LLMs work Advanced, Algorithms Intermediate and Advanced, System design Intermediate and Advanced (Basic is live), Deploys.
+7. **The `sql` steps** and SQL Basic, Intermediate and Advanced are live. **The `git` steps** and Git Basic and Intermediate are live. **The `docker` steps** and Docker and deploys Basic are live.
+8. **More `http` headers.** Live, and How the web works Intermediate too. Log in with another site and Passkeys are live. Web attacks Intermediate is live.
+9. **Real Go.** Live, and Go Basic and Intermediate too. Next: Go Advanced.
+10. **Going deep.** JavaScript Advanced and Machine learning Advanced are live. How LLMs work Advanced, Algorithms Intermediate and Advanced. System design is live in all three levels.
 
 That's 25 paths and about 365 lessons with their checkpoints.

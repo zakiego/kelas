@@ -23,7 +23,17 @@ export type ColorRun = [length: number, color: string]
 export type GivenFile = { name: string; src: string; folded?: true }
 
 export type WriteLang =
-  "js" | "ts" | "tsx" | "jsx" | "go" | "http" | "py" | "sql" | "html" | "git"
+  | "js"
+  | "ts"
+  | "tsx"
+  | "jsx"
+  | "go"
+  | "http"
+  | "py"
+  | "sql"
+  | "html"
+  | "git"
+  | "docker"
 
 // The database a step is about. Every run starts with a new one.
 export type OnDatabase = {
@@ -223,7 +233,7 @@ export type WriteBlock = WriteStep &
     // without files.
     work?: Work
     // Draws where keys land. `start` is what to draw before the first run.
-    visual?: { kind: "buckets"; fn: string; start: string } | Plot
+    visual?: { kind: "buckets"; fn: string; start: string } | Plot | Pictures
     // The same step in Python, for a lesson that can be done in both. See in-code.ts.
     python?: PythonVersion
   }
@@ -268,15 +278,20 @@ export type Plot = {
   // The part that shows, from left to right and from bottom to top.
   x: readonly [from: number, to: number]
   y: readonly [from: number, to: number]
-  // `kind` is 0 or 1, for points of two kinds.
+  // `kind` is 0 or 1, for points of two kinds, or up to 2 for three.
   points?: readonly (readonly [x: number, y: number, kind?: number])[]
-  // What the two kinds are called, 0 first. With `curves` these are the two curves.
-  kinds?: readonly [zero: string, one: string]
+  // What the kinds are called, 0 first. With `curves` these are the two curves.
+  kinds?:
+    | readonly [zero: string, one: string]
+    | readonly [zero: string, one: string, two: string]
   // What to draw at each `x`, as code that runs after the step's own: "guess(x)".
   line?: string
   // Which kind the code sees at a place, as a chance from 0 to 1: "chance(x, y)". Draws
   // the border at a half, and counts the points on the wrong side. Only in Python.
   side?: string
+  // The same for three kinds: "chances(x, y)" gives a number for each kind, and the
+  // highest one wins. Scores are fine too. Only in Python.
+  sides?: string
   // Two curves, as code that gives two lists of [x, y]. Only in Python.
   curves?: string
   // The places the code has been, as code that gives a list of [x, y].
@@ -284,6 +299,19 @@ export type Plot = {
   // One number for how far the line is from the points: the average miss, or the
   // loss (the average of every miss times itself).
   score?: "off" | "loss"
+}
+
+// Small pictures made of numbers next to the code, 8 by 8 squares each. Only in Python.
+export type Pictures = {
+  kind: "pictures"
+  // `dots` is a square a letter, row by row from the top, from 0 (empty) to g (16, full
+  // ink). `real` is what somebody meant to write.
+  pictures: readonly { dots: string; real?: number }[]
+  // Writes the number in every square. Only when there's one picture.
+  numbers?: true
+  // What the code says each one is, as code that runs after the step's own and gives a
+  // list of [answer, chance], one for each picture.
+  says?: string
 }
 
 // A step where the answer is a decision about each thing on a list. All the cards are on

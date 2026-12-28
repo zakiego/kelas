@@ -8,6 +8,8 @@ import { readFile, readdir, writeFile } from "node:fs/promises"
 import {
   dropConnection,
   load,
+  loadGo,
+  loadDocker,
   loadGit,
   loadPython,
   loadReact,
@@ -30,6 +32,8 @@ const { CODES, canSwitch, inCode } = await load("/src/lessons/in-code.ts")
 await loadPython()
 await loadReact()
 await loadSql()
+await loadGo()
+await loadDocker()
 await loadGit()
 const { lessons } = await load("/src/i18n/id/lessons/index.ts")
 const indonesian = buildLessons(lessons)
@@ -70,13 +74,14 @@ const KEPT = [
   /\b\w+=\{[^}]*\}/g, // a prop
   /\{ is: [^}]*\}/g, // the shape of a state
   /\bAna (?:Dewi|Putri)\b/g,
-  /\blist\[0\]/g,
+  /\blist(?:\[[^\]]*\]| \[\]\w+)/g, // list[0], and list []int in Go
   /\bphotos\.\w+/g, // scopes
   /\bPage\b/g, // a component in most lessons
   /\bfor \w+(?:, \w+)* in \w+/g,
   /https?:\/\/\S+/g, // addresses, what's after their ?, and types of content
   /\b[\w-]+=[\w&=-]+/g,
   /\btext\/\w+/g,
+  /--force-with-lease\b/g, // an option of git push
 ]
 const strip = (s) => KEPT.reduce((t, re) => t.replace(re, " "), s)
 // In Python these are the names of things, like array and && are in JavaScript.
@@ -225,19 +230,22 @@ const defined = (o) =>
   Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined))
 const bareCode = (src) =>
   src
-    .replace(/\/\*.*?\*\//g, "")
+    .replace(/\/\*.*?\*\/|<!--[\s\S]*?-->/g, "")
     .split("\n")
     .map((l) => l.replace(/(^|\s)(?:\/\/|#|--) .*/, "").trimEnd())
     .join("\n")
-const comments = (src) =>
-  src
+const comments = (src) => [
+  // HTML's own can go on for a few lines.
+  ...[...src.matchAll(/<!--([\s\S]*?)-->/g)].map(([, text]) => text),
+  ...src
     .split("\n")
     .flatMap(
       (l) =>
         /(?:^|\s)(?:\/\/|#) (.*)/.exec(l)?.[1] ??
         /\/\* (.*?) \*\//.exec(l)?.[1].replace(/<.*>/, "") ??
         []
-    )
+    ),
+]
 
 // A sorting step has to fit a phone and can't give itself away.
 function checkSort(where, { groups, items, hint }) {
@@ -473,13 +481,17 @@ for (const [p, path] of english.paths.entries()) {
           // What a page says, without its tags.
           block.lang === "html" && block.solution.replace(/<[^>]*>/g, ""),
           block.types?.probes?.map((p) => p.code).join("\n"),
+          '3 OR 1 = 1 escapeHtml(text) <a href="..">website</a> WHERE writer = \'',
+          "members.map((m) => ({ cat: m.cat }))",
           'Response.json(value) ["", "teas", "7"] writeLog(id, text) /orders?user=budi GET Number(null) Number("abc") NaN save({ owner, text, done }) DELETE /chores/5',
           'String(5) Number("5") for...in any { handle(event: T): void }',
           'main div undefined null key={Math.random()} useMemo(() => work(a), [a]) slice(start, end) startTransition(() => { … }) disabled={true} { is: "done", books } { is: "failed" }',
           "toPay(80, 0) vi.advanceTimersByTime(ms)",
           "(a > 1) & (b == 0) np.where(check, a, b) np.argsort(a)",
           'a[a > 4] DRINKS.index("latte")',
-          '#000 #fff !important normal 3.5rem 14rem break split atob Date.now() exp $ true false name=value tokens.delete(id) Map Cache-Control: no-cache rows.slice(2, 4) loadPage(1) { items, more } find(text, signal) includes shift Math.floor(2.5) "ana" < "budi"'
+          "np.maximum(0, scores) model.step(picked) back * hidden (2, 1) range(0, 10, 4) rng.normal(0, 0.1, shape) np.zeros((64, 16)) np.zeros((16, 10))",
+          "slices.Sort(list) append(a, b...) slices.Sorted(maps.Keys(m)) slices.SortFunc(list, compare)",
+          '#000 #fff !important normal 3.5rem 14rem break split atob Date.now() exp $ true false name=value tokens.delete(id) Map Cache-Control: no-cache rows.slice(2, 4) loadPage(1) { items, more } find(text, signal) includes shift Math.floor(2.5) "ana" < "budi" done.has(id) done.add(id) UPDATE Math.min(a, b) promise.finally(go) 2 ** 3'
         )
         .join("\n")
       for (const [, name] of mine.prompt.matchAll(/`([^`]+)`/g))
@@ -524,7 +536,7 @@ for (const [p, path] of english.paths.entries()) {
         !tries &&
         (block.work ||
           block.tests ||
-          ["py", "sql", "git"].includes(block.lang) ||
+          ["py", "sql", "git", "go", "docker"].includes(block.lang) ||
           code)
       )
         bad(where, "has no other answers in scripts/tries")
@@ -692,6 +704,8 @@ for (const [path, code] of english.paths.flatMap((p) =>
     : code === "py"
       ? pythonBasics
       : basics
+  // What the first level says it needs from another path.
+  if (/SQL Basic/.test(path.levels[0].needs)) seen += taughtIn("sql")
   for (const lesson of lessonsOf(path)) {
     const level = path.levels.find((l) => l.lessons.includes(lesson))
     if (
@@ -804,6 +818,8 @@ const broken = await load("/src/lib/grade-write.ts")
 await loadPython()
 await loadReact()
 await loadSql()
+await loadGo()
+await loadDocker()
 await loadGit()
 for (const path of english.paths) {
   if (only && path.slug !== only) continue
@@ -816,7 +832,7 @@ for (const path of english.paths) {
       if (block.kind !== "write" || block.lang === "html") continue
       const where = `${place(path, lesson, i, code)}, offline`
       const lazy =
-        ["ts", "tsx", "jsx", "py", "sql"].includes(block.lang) ||
+        ["ts", "tsx", "jsx", "py", "sql", "go"].includes(block.lang) ||
         !!block.files ||
         !!block.work
       const { status, logs, error } = await broken

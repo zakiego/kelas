@@ -9,6 +9,8 @@ import {
 } from "@/i18n/lesson-text"
 import { algorithms } from "./paths/algorithms"
 import { auth } from "./paths/auth"
+import { dockerAndDeploys } from "./paths/docker-and-deploys"
+import { git } from "./paths/git"
 import { go } from "./paths/go"
 import { hashTables } from "./paths/hash-tables"
 import { hashing } from "./paths/hashing"
@@ -29,6 +31,7 @@ import { systemDesign } from "./paths/system-design"
 import { testing } from "./paths/testing"
 import { typescript } from "./paths/typescript"
 import { uiSdk } from "./paths/ui-sdk"
+import { webAttacks } from "./paths/web-attacks"
 import { tracks } from "./tracks"
 import type { LevelOutline, Outline, Path } from "./types"
 
@@ -38,18 +41,21 @@ const paths = [
   python,
   html,
   howTheWebWorks,
+  git,
   buildAnApi,
   sql,
   typescript,
   react,
   uiSdk,
   testing,
+  dockerAndDeploys,
   hashing,
   hashTables,
   algorithms,
   passwords,
   jwt,
   auth,
+  webAttacks,
   logInWithAnotherSite,
   passkeys,
   systemDesign,

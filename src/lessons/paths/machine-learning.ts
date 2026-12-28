@@ -11,6 +11,7 @@ import {
   TOWN,
   type Rows,
 } from "./machine-learning-data"
+import { advanced } from "./machine-learning-advanced"
 import { intermediate } from "./machine-learning-intermediate"
 import { pythonSteps } from "./machine-learning-python"
 
@@ -1302,6 +1303,7 @@ const path = definePath({
       ],
     },
     intermediate,
+    advanced,
   ],
 })
 
