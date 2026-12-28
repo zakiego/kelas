@@ -4,6 +4,7 @@ import {
   DIGIT_LINES,
   digitsFile,
   LOAVES,
+  MUSHROOM_FILE,
   MUSHROOMS,
   NET,
   TOWN_FILE,
@@ -136,23 +137,12 @@ for _ in range(${rounds}):
 const SOFTMAX = `def softmax(scores):
     parts = np.exp(scores)
     return parts / parts.sum(axis=1, keepdims=True)`
-const mushrooms = (rounds: number, rows = MUSHROOMS) => `${NP}
-# cap width, stem height, and which of the three it is
-table = np.array([
-${rows
-  .flatMap((_, i) =>
-    i % 3
-      ? []
-      : [
-          `    ${rows
-            .slice(i, i + 3)
-            .map((r) => `[${r.join(", ")}],`)
-            .join(" ")}`,
-        ]
-  )
-  .join("\n")}
-])
-X, kind = table[:, :2], table[:, 2].astype(int)
+const PICKED = {
+  name: "mushrooms.py",
+  src: MUSHROOM_FILE,
+  folded: true as const,
+}
+const mushrooms = (rounds: number) => `${NP}from mushrooms import X, kind
 
 ${SOFTMAX}
 
@@ -1046,8 +1036,9 @@ kind = np.array([0, 2, 0])
           kind: "write",
           title: "Learn three mushrooms",
           prompt:
-            "The slopes at the scores are as short as for spam: the chance minus what it should be. `right` has a 1 in the column of the real kind and a 0 in the others. Work out `back`, divided by the number of rows, and move `W` and `starts` with a rate of 0.1",
+            "`X` has the cap and the stem of 36 mushrooms in centimeters, and `kind` which one it is. The slopes at the scores are as short as for spam: the chance minus what it should be. `right` has a 1 in the column of the real kind and a 0 in the others. Work out `back`, divided by the number of rows, and move `W` and `starts` with a rate of 0.1",
           lang: "py",
+          files: [PICKED],
           before: mushrooms(1000),
           after:
             "\nchances = softmax(X @ W + starts)\nprint(round(np.mean(chances.argmax(axis=1) == kind), 2))",
@@ -1543,7 +1534,7 @@ for s, cut in [(0, 0.6), (1, 0.6)]:
             "Fair could mean three things: as many people get a yes on both sides, a yes means as much on both sides, or good payers get a no equally often. One cut makes the second about equal. Two cuts bring the other two close, and break that one. The bank wants all three. What do you tell them?",
           code: {
             lang: "text",
-            src: "             yes  pays back  good, got a no\none cut\n  hill side   62%     77%         28%\n  river side  34%     74%         50%\ntwo cuts\n  hill side   62%     77%         28%\n  river side  58%     65%         25%",
+            src: "          yes  pays  good,\n               back  but no\none cut\n  hill    62%  77%   28%\n  river   34%  74%   50%\ntwo cuts\n  hill    62%  77%   28%\n  river   58%  65%   25%",
           },
           options: [
             "Train it longer, a good enough model gets there",

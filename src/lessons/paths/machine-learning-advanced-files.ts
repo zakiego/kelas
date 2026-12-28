@@ -142,6 +142,24 @@ export const MUSHROOMS = [
   [4.5, 4.9, 2],
 ] as [number, number, number][]
 
+export const MUSHROOM_FILE = `import numpy as np
+
+# 36 mushrooms made up with fixed dice: how wide the cap is, how high the stem, both in
+# centimeters, and which one it is. 0 is a button, 1 a parasol and 2 a trumpet.
+table = np.array([
+${MUSHROOMS.flatMap((_, i) =>
+  i % 3
+    ? []
+    : [
+        `    ${MUSHROOMS.slice(i, i + 3)
+          .map((r) => `[${r.join(", ")}],`)
+          .join(" ")}`,
+      ]
+).join("\n")}
+])
+X, kind = table[:, :2], table[:, 2].astype(int)
+`
+
 // The loaves again, with a network to train on them a few rows at a time.
 export const NET = `import numpy as np
 from bread import X, rose

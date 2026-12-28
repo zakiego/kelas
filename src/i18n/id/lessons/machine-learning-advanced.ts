@@ -415,7 +415,7 @@ export const advanced: Pick<
       {
         title: "Belajar tiga jamur",
         prompt:
-          "Kemiringan di skornya sependek soal spam: peluangnya dikurangi yang seharusnya. `right` berisi 1 di kolom jenis aslinya dan 0 di kolom lain. Hitung `back`, dibagi jumlah barisnya, lalu geser `W` dan `starts` dengan learning rate 0.1",
+          "`X` berisi topi dan batang dari 36 jamur dalam sentimeter, dan `kind` jenisnya. Kemiringan di skornya sependek soal spam: peluangnya dikurangi yang seharusnya. `right` berisi 1 di kolom jenis aslinya dan 0 di kolom lain. Hitung `back`, dibagi jumlah barisnya, lalu geser `W` dan `starts` dengan learning rate 0.1",
         cases: ["putarannya cuma 10", "putarannya cuma 100"],
         axes: ["topi dalam cm", "batang dalam cm"],
         kinds: MUSHROOMS,
@@ -690,7 +690,7 @@ export const advanced: Pick<
         title: "Ketiganya sekaligus",
         question:
           "Adil bisa berarti tiga hal: yang dijawab ya sama banyaknya di kedua sisi, jawaban ya sama artinya di kedua sisi, atau orang yang bakal melunasi sama seringnya ditolak. Satu batas membuat yang kedua kira-kira sama. Dua batas mendekatkan dua yang lain, dan merusak yang itu. Bank mau ketiganya. Apa jawabmu?",
-        code: "               ya   melunasi  baik, ditolak\nsatu batas\n  sisi bukit   62%    77%         28%\n  sisi sungai  34%    74%         50%\ndua batas\n  sisi bukit   62%    77%         28%\n  sisi sungai  58%    65%         25%",
+        code: "          ya   lunas  baik,\n                      ditolak\nsatu batas\n  bukit   62%  77%    28%\n  sungai  34%  74%    50%\ndua batas\n  bukit   62%  77%    28%\n  sungai  58%  65%    25%",
         options: [
           "Latih lebih lama, model yang cukup bagus bakal sampai ke sana",
           "Pasti ada batas yang bisa, kamu cuma perlu mencarinya",
