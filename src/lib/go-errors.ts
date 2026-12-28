@@ -239,6 +239,58 @@ const TYPES: Partial<Record<string, string>> = {
 // The compiler's messages. The first one that fits is used.
 const BUILD: Rule[] = [
   [
+    /^declared and not used: cancel$/,
+    () =>
+      both(
+        "Nothing calls cancel yet, so its clock keeps running. Write defer cancel() on the next line",
+        "cancel belum dipanggil, jadi jamnya jalan terus. Tulis defer cancel() di baris berikutnya"
+      ),
+  ],
+  [
+    /^assignment mismatch: 1 variable but context\.With/,
+    () =>
+      both(
+        "It gives back two things: the new context, and cancel. Take both, and write defer cancel() behind it",
+        "Yang dikembalikan ada dua: context yang baru, dan cancel. Ambil keduanya, dan tulis defer cancel() di belakangnya"
+      ),
+  ],
+  [
+    /^in call to slices\.SortFunc, type func.* does not match inferred type/,
+    () =>
+      both(
+        "SortFunc wants a function that gets two of them and gives back an int: func(a, b Song) int",
+        "SortFunc minta function yang menerima dua isinya dan mengembalikan int: func(a, b Song) int"
+      ),
+  ],
+  [
+    /need type assertion$/,
+    () =>
+      both(
+        "Go only knows that this is an any. In a switch v := x.(type), use v, because that one has the type",
+        "Go cuma tahu bahwa ini any. Di switch v := x.(type), pakai v, karena v yang punya type-nya"
+      ),
+  ],
+  [
+    /^(\w+) declared and not used$/,
+    ([, x]) =>
+      both(
+        `You made ${x}, but no case reads it. ${x} is the one with the right type, so use it there`,
+        `Kamu membuat ${x}, tapi tidak ada case yang membacanya. ${x} yang punya type yang tepat, jadi pakai di situ`
+      ),
+  ],
+  [
+    /^expression in defer must be function call/,
+    (_, e) => {
+      const f = /^defer\s+([\w.]+)$/.exec(e.code)?.[1]
+      return f
+        ? both(
+            `Put ( ) behind it: defer ${f}()`,
+            `Beri ( ) di belakangnya: defer ${f}()`
+          )
+        : undefined
+    },
+  ],
+  [
     /^undefined: (\w+)$/,
     ([, x], e) =>
       TYPES[x] &&
@@ -262,7 +314,7 @@ const BUILD: Rule[] = [
         : undefined,
   ],
   [
-    /^(?:cannot use )?(\S+?)(?: \(value of type|\.\w+ undefined \(type) func\(/,
+    /^(?:cannot use )?(\S+?)(?: \((?:value|variable) of type|\.\w+ undefined \(type) func\(/,
     ([, x]) =>
       both(
         `${x} is a function here. Call it first, with ( ) behind it`,
