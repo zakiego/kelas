@@ -674,7 +674,7 @@ git commit -m "Bring back the cakes"`,
                 {
                   say: "cakes.txt isn't in your folder yet, or it's not the way it was",
                   ok: (repo) =>
-                    repo.folder["cakes.txt"]?.trim() ===
+                    (repo.folder["cakes.txt"] ?? "").trim() ===
                     "carrot cake 4\napple pie 5",
                 },
                 {
@@ -740,7 +740,7 @@ git commit -am "Back to a price for every drink"`,
                 {
                   say: "That's not the menu from right before it. It had the new prices of this year, for tea, coffee and juice",
                   ok: (repo) =>
-                    repo.folder["menu.txt"]?.trim() ===
+                    (repo.folder["menu.txt"] ?? "").trim() ===
                     "tea 6\ncoffee 9\njuice 7",
                 },
                 {
