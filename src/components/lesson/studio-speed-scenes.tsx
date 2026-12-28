@@ -80,7 +80,7 @@ function CompareScene({ at, wide }: SceneProps) {
       ] as const)
   const circle = (delay: number) => (
     <Move to={[59, 41]} show={at === 1} delay={delay} ease="pop">
-      <circle r={21} fill="none" stroke={ink.balloon} strokeWidth={4} />
+      <circle r={15} fill="none" stroke={ink.balloon} strokeWidth={4} />
     </Move>
   )
   return (
@@ -242,7 +242,7 @@ function FirstScene({ at, wide }: SceneProps) {
           <Mural word="tea" rows={ROWS} color={ink.leaf} size={tile} />
         )}
       </g>
-      <Move to={[wide ? (at === 1 ? 70 : 226) : 32, floor + 16]} ms={350}>
+      <Move to={[wide ? (at === 1 ? 70 : 226) : 42, floor + 16]} ms={350}>
         <Duck brush={at === 1 ? 24 : 8} />
       </Move>
     </>

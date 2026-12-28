@@ -587,7 +587,6 @@ export const advanced: Pick<LessonTexts["paths"]["react"]["lessons"], Slug> = {
         title: "Tombolnya disembunyikan",
         question:
           "Rekan setimmu membuat ini untuk halaman admin. Katanya aman, karena cuma admin yang melihat tombol Hapus. Apa yang salah, dan apa yang harus diubah?",
-        code: '"use server"\n\nexport async function deleteUser(id) {\n  await db.users.delete(id)\n}\n\n// Di halamannya\n{user.isAdmin && <DeleteButton action={deleteUser} />}',
         sample:
           '"use server" mengubah function ini jadi sebuah alamat di server kita. Siapa pun bisa mengirim request ke sana dengan id apa pun, entah dia melihat tombolnya atau tidak. Jadi pengecekannya harus ada di dalam deleteUser: cari tahu dari session siapa yang memanggil, berhenti kalau bukan admin, dan cek juga id-nya. Menyembunyikan tombolnya cuma enak untuk orang yang memang tidak bisa memakainya.',
       },

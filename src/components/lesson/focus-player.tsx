@@ -118,7 +118,7 @@ export function FocusPlayer({
   const hasSql = writes("sql")
   const hasReact = writes("jsx")
   const hasServer = blocks.some(
-    (b) => b.kind === "write" && b.ssr !== undefined
+    (b) => b.kind === "write" && b.lang === "jsx" && b.ssr !== undefined
   )
   const hasNumpy = blocks.some(usesNumpy)
   useEffect(() => {

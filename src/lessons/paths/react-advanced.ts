@@ -927,7 +927,7 @@ export const advanced = defineLevel({
             "A teammate made this for the admin page. She says it's safe, because only admins see the Delete button. What's wrong, and what has to change?",
           code: {
             lang: "jsx",
-            src: '"use server"\n\nexport async function deleteUser(id) {\n  await db.users.delete(id)\n}\n\n// In the page\n{user.isAdmin && <DeleteButton action={deleteUser} />}',
+            src: '"use server"\n\nexport async function deleteUser(id) {\n  await db.users.delete(id)\n}\n\n// page.jsx\n{user.isAdmin && <DeleteButton action={deleteUser} />}',
           },
           points: [
             "A server function has an address that anybody can send a request to, also without the button, so hiding the button protects nothing",
