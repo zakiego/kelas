@@ -871,16 +871,21 @@ Kubernetes, cloud consoles and running containers are cut. They can't be practic
 
 ### Learn Go
 
-**Basic, live, three lessons.** After this you can write a small program with loops and functions.
+**Basic, live.** After this you can write a small Go program with loops, decisions and functions of your own. It comes after JavaScript Basic, so it starts from what's different.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
 | Hello, Go | A program starts in `main` | Print two values |
 | Variables | `:=` makes, `=` changes | Declare what a line needs |
-| Loops | One keyword, three loops | Add up a slice |
-| Decisions (next) | `if` can make its own variable | Sort a score into a grade |
-| Functions (next) | A function can hand back two things | Return a result and whether it worked |
-| Checkpoint: the step counter | | Count the days that hit a goal |
+| Loops | `range` gives the position and the value | Add up a list |
+| Decisions | Only a real true or false decides | Sort a score into a word |
+| One out of many | A `switch` stops by itself | Price what drives into a garage |
+| A loop without a count | `for` goes on until it's enough | Fill a bus without going over |
+| Two kinds of numbers | A whole number has no room for a half | Work out a real average |
+| Fill in the blanks | `Printf` prints, `Sprintf` hands you the text | Write a line of a receipt |
+| What goes in, what comes out | Say the types, and what comes out | Find the highest score |
+| Two answers at once | A result, and whether it worked | Turn what someone typed into a number |
+| Checkpoint: the step counter | | Turn a week of numbers into a report |
 
 **Intermediate, next.** After this you can model real data the way Go likes it.
 
@@ -1200,7 +1205,7 @@ Prices and model names change every month, so lessons use made-up ones and say s
 
 Each wave makes at least one track better on its own. One thread per path. Two threads never work on the same path or the same runner at once. Everything below wave 5 is a direction, not a promise: look at what people finish before going on.
 
-1. **Holes in what's live.** JavaScript Objects and Both, either, not are live. Next: Hashing Order matters. Hash tables Room to grow. The JWT lesson about the algorithm. Go Decisions. Nothing in the way.
+1. **Holes in what's live.** JavaScript Objects and Both, either, not are live. Next: Hashing Order matters. Hash tables Room to grow. The JWT lesson about the algorithm. Nothing in the way.
 2. **What Zaki asked for first.** The `plot` drawing and Machine learning Basic, both live, with the AI track. Python in the browser, Learn Python Basic, and Machine learning Basic in Python, live. How LLMs work Basic and Intermediate, live.
 3. **New with today's steps.** How the web works Basic, Algorithms Basic, Passwords and Web attacks Basic are live.
 4. **The runner waits for promises.** Live, and JavaScript Intermediate too, so everything in wave 5 can start.
@@ -1208,7 +1213,7 @@ Each wave makes at least one track better on its own. One thread per path. Two t
 6. **React in the worker.** Live, and React in all three levels. The `html` steps and HTML and CSS Basic and Intermediate are live.
 7. **The `sql` steps** and SQL Basic, Intermediate and Advanced are live. **The `git` steps** and Git Basic are live. Next: Git Intermediate.
 8. **More `http` headers.** Live, and How the web works Intermediate too. Log in with another site and Passkeys are live. Next: Web attacks Intermediate.
-9. **Real Go.** Live. Next: the rest of Go Basic, Intermediate and Advanced.
+9. **Real Go.** Live, and Go Basic too. Next: Go Intermediate and Advanced.
 10. **Going deep.** JavaScript Advanced is live. Machine learning Advanced, How LLMs work Advanced, Algorithms Intermediate and Advanced, System design Intermediate and Advanced (Basic is live), Deploys.
 
 That's 25 paths and about 365 lessons with their checkpoints.
