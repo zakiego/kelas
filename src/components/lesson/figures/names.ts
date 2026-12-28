@@ -50,6 +50,7 @@ export const FIGURES = {
   steps: ["pots", "floors", "guard", "halves", "shafts"],
   pages: ["mobile", "market", "twins", "wall"],
   shapes: ["brackets", "line", "rooms", "door", "rounds", "rings"],
+  plans: ["window", "moving", "climb", "roads", "coins", "route"],
 } as const
 
 type Groups = typeof FIGURES
