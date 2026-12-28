@@ -76,8 +76,7 @@ export function AppShell({
           </SidebarGroup>
         </SidebarContent>
       </Sidebar>
-      {/* A touch darker than the default, so small gray text also passes on a hovered row. */}
-      <SidebarInset className="[--muted-foreground:oklch(0.54_0_0)]">
+      <SidebarInset>
         <header className="sticky top-0 z-10 flex h-14 items-center gap-2 border-b bg-background/85 px-4 backdrop-blur-md">
           <SidebarTrigger className="-ml-1 hidden md:inline-flex" />
           <BrandMark className="size-6 text-foreground md:hidden" />
@@ -105,6 +104,7 @@ function TabBar({ pathname }: { pathname: string }) {
   return (
     <nav
       aria-label={t.main}
+      data-tab-bar
       className="fixed inset-x-0 bottom-0 z-20 border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
     >
       <ul className="grid grid-cols-3">

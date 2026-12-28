@@ -19,6 +19,7 @@ import { Progress } from "@/components/ui/progress"
 import { readSnapshot, useSnapshot } from "@/hooks/use-progress"
 import { lessonsIn, useLessons, useUi } from "@/i18n"
 import { english } from "@/lessons"
+import { LEVELS, type LevelId } from "@/lessons/types"
 import {
   allStats,
   pathAfter,
@@ -32,6 +33,11 @@ import { cn } from "@/lib/utils"
 import { useState } from "react"
 
 export const Route = createFileRoute("/paths/$path/")({
+  // The level to open, from a roadmap that names one.
+  validateSearch: (s: Record<string, unknown>): { level?: LevelId } => {
+    const level = LEVELS.find((id) => id === s.level)
+    return level ? { level } : {}
+  },
   loader: ({ params, context }) => {
     if (!english.getPath(params.path)) {
       // A path that got another address.
@@ -48,7 +54,7 @@ export const Route = createFileRoute("/paths/$path/")({
     return {
       path: params.path,
       snapshot: readSnapshot(context.learner),
-      track: readTrack(),
+      track: readTrack(context.learner),
     }
   },
   head: ({ params, match }) => {
@@ -73,6 +79,8 @@ function PathPage() {
   const stats = all.find((s) => s.path.slug === slug)!
   const { path, levels, at } = stats
   const after = pathAfter(trackFor(tracks, track, slug), all, slug)
+  const { level: asked } = Route.useSearch()
+  const opened = levels.find((l) => l.level.id === asked) ?? at ?? levels[0]
   const [moved, setMoved] = useState(false)
   const total = levels.reduce((n, l) => n + l.lessons.length, 0)
   const done = levels.reduce((n, l) => n + l.done, 0)
@@ -114,11 +122,12 @@ function PathPage() {
           </div>
         </section>
 
-        {/* The level to work on is open, the others one press away. */}
+        {/* The level to work on is open, or the one the link names. The others are one
+            press away. */}
         <Accordion
-          key={path.slug}
+          key={`${path.slug} ${asked}`}
           multiple
-          defaultValue={[(at ?? levels[0]).level.id]}
+          defaultValue={[opened.level.id]}
           onValueChange={() => setMoved(true)}
           // The open level is just there when the page loads. Only a press moves it.
           className={cn(
