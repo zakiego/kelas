@@ -22,6 +22,7 @@ import { machineLearning } from "./paths/machine-learning"
 import { passkeys } from "./paths/passkeys"
 import { passwords } from "./paths/passwords"
 import { python } from "./paths/python"
+import { react } from "./paths/react"
 import { sql } from "./paths/sql"
 import { testing } from "./paths/testing"
 import { typescript } from "./paths/typescript"
@@ -37,6 +38,7 @@ const paths = [
   howTheWebWorks,
   sql,
   typescript,
+  react,
   uiSdk,
   testing,
   hashing,

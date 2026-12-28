@@ -19,6 +19,14 @@ function checkTags(src: string) {
   const open: string[] = []
   const toks = lex(src, "jsx").filter((t) => t.t !== "com")
   let ended = false
+  // A tag that starts a line, or stands behind an if, was meant to be given back.
+  const lost = toks.some((t, i) => {
+    const next = toks.at(i + 1)
+    const last = toks.at(i - 1)
+    if (!i || t.v !== "<" || next?.t !== "id" || next.s !== t.e) return false
+    return t.nl || (last?.v === ")" && last.e < t.s)
+  })
+  if (lost) fail("tagNoReturn")
   toks.forEach((t, i) => {
     if (t.t !== "op") return
     if (t.v === "/>") {
@@ -48,7 +56,7 @@ function checkTags(src: string) {
 type Program = {
   // The given code and the learner's, together.
   src: string
-  block: Pick<WriteBlock, "app" | "sim">
+  block: Pick<WriteBlock, "app" | "sim" | "loose">
   // The other files of the step.
   files: Files
   web?: string
@@ -68,7 +76,9 @@ export async function readyReact(
       production: true,
       disableESTransforms: true,
     }).code
-  const show = block.app ? `\nconst app = await $mount(${block.app})` : ""
+  const show = block.app
+    ? `\nconst app = await $mount(${block.app}, ${!block.loose})`
+    : ""
   const ready: Record<string, ReadyFile> = {}
   try {
     checkTags(src)
@@ -78,6 +88,8 @@ export async function readyReact(
     change(src)
     ready[APP] = {
       src: [
+        // Like every module.
+        '"use strict"',
         FAIL_RUNTIME,
         // The same small web that http steps have, so `fetch` gets an answer.
         web === undefined ? "" : `${WEB_RUNTIME}\n${web}`,

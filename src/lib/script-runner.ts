@@ -23,6 +23,21 @@ const msg = (e) => {
   const [, key] = ENDLESS.find(([re]) => re.test(text)) || []
   return key ? { key, args: [] } : { text }
 }
+// What React and a frozen state say, in words for somebody who just started. The state
+// is frozen in src/lib/react/stage.ts.
+const REACT = [
+  [/not extensible|[Cc]annot assign to read only property|(?:Cannot|Unable to) delete property/, "changedState"],
+  [/^Objects are not valid as a React child \(found: (?:object with keys )?(.+?)\)/, "objectChild"],
+  [/^Too many re-renders/, "drawsItself"],
+]
+const reactMsg = (e) => {
+  const said = msg(e)
+  for (const [match, key] of REACT) {
+    const found = match.exec(said.text ?? "")
+    if (found) return { key, args: found.slice(1) }
+  }
+  return said
+}
 
 // --- What console.log shows ---
 
@@ -199,15 +214,17 @@ const runScript = ({ id, src, files, most, main = "main.js", react }) => {
   lost = new Map()
   open = new Set()
   const logs = []
-  let error, tests, waiting = false, turns = 0, settled = [], draws = 0
+  let error, tests, waiting = false, turns = 0, settled = [], draws = 0, over = false
   const tally = most ? makeTally(most) : null
   // Too many steps isn't an error of its own. The count says it.
-  fail = (e) => { if (!tally?.stopped(e)) error ??= msg(e) }
+  const say = react ? reactMsg : msg
+  fail = (e) => { if (!tally?.stopped(e)) error ??= say(e) }
   const log = (...args) => { logs.push(args.map(fmt).join(" ")) }
   const console = { log, info: log, warn: log, error: log }
 
   const warnings = []
   const host = {
+    careful: true,
     task,
     fail: (...args) => { throw fault(...args) },
     flawed: (e) => fail(e),
@@ -228,8 +245,9 @@ const runScript = ({ id, src, files, most, main = "main.js", react }) => {
     self.postMessage({ id, logs, error, pending: open.size > 0, tests, ...(tally && { steps: tally.report() }), ...(react && { warnings }) })
   }
   const next = () => {
-    // Nothing more can come of a page that never stops drawing.
-    if (draws > MAX_DRAWS) return finish()
+    // Nothing more can come of a page that never stops drawing. And when the step is
+    // done with it, a clock on it would tick forever.
+    if (draws > MAX_DRAWS || over) return finish()
     if (settled.length && !timers.some((t) => t.task)) {
       const all = settled
       settled = []
@@ -264,7 +282,7 @@ const runScript = ({ id, src, files, most, main = "main.js", react }) => {
     // Only a script that waits at the top gives back a promise of ours.
     if (out instanceof native.Promise) {
       waiting = true
-      native.Promise.prototype.then.call(out, () => { waiting = false }, (e) => { waiting = false; fail(e) })
+      native.Promise.prototype.then.call(out, () => { waiting = false; over = !!react }, (e) => { waiting = false; fail(e) })
     }
   } catch (e) { fail(e) }
   soon(next)
@@ -291,9 +309,10 @@ const runLive = ({ files, main }) => {
   Object.assign(self, { setTimeout, setInterval, clearTimeout, clearInterval, Promise, Date, queueMicrotask })
   delete performance.now
   const send = (m) => self.postMessage(m)
-  const flawed = (e) => send({ flaw: msg(e) })
+  const flawed = (e) => send({ flaw: reactMsg(e) })
   let draws = 0, since = 0
   const host = {
+    careful: false,
     flawed,
     settle: () => new Promise((done) => setTimeout(done, 0)),
     wait: (ms) => new Promise((done) => setTimeout(done, ms)),

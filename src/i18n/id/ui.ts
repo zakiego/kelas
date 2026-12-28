@@ -503,6 +503,16 @@ export const ui: Ui = {
     tagExtra: (name) => `</${name}> tidak punya <${name}> di depannya`,
     pageLeft: () =>
       "Browser mengirim form-nya sendiri dan memuat halaman baru, jadi semua yang diketik hilang",
+    tagNoReturn: () =>
+      "Ada tag yang tidak dikembalikan ke siapa pun. Apakah ada return di depannya?",
+    changedState: () =>
+      "Kamu mengubah daftar atau object yang ada di state. React tidak akan menyadarinya. Biarkan yang itu, dan buat yang baru dengan perubahannya di dalam",
+    objectChild: (what) =>
+      `Ada object utuh di antara tag-nya: ${what}. Yang boleh di sana cuma teks, angka dan tag. Dan props datang sebagai satu object, jadi component membongkarnya dengan { }`,
+    drawsItself: () =>
+      "Tiap gambar mengubah state, dan itu meminta gambar berikutnya. Apakah ada function yang langsung dipanggil, seperti onClick={save()}?",
+    noName: (name) =>
+      `Ada tombol atau kotak tanpa nama, dan tidak ada yang bernama ${name}. Kotak dapat namanya dari label yang membungkusnya`,
     drawsForever: () =>
       "Layarnya digambar ulang tanpa henti. Ada yang mengganti state di setiap gambar, dan itu meminta gambar berikutnya",
     noButton: (name) => `Tidak ada tombol atau kotak bernama ${name} di layar`,

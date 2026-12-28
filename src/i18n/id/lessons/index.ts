@@ -14,6 +14,7 @@ import { machineLearning } from "./machine-learning"
 import { passkeys } from "./passkeys"
 import { passwords } from "./passwords"
 import { python } from "./python"
+import { react } from "./react"
 import { sql } from "./sql"
 import { testing } from "./testing"
 import { typescript } from "./typescript"
@@ -93,6 +94,7 @@ export const lessons: LessonTexts = {
     sql,
     "how-the-web-works": howTheWebWorks,
     typescript,
+    react,
     "ui-sdk": uiSdk,
     testing,
     hashing,
