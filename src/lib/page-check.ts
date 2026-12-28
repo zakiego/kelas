@@ -62,6 +62,10 @@ export type Page = {
   during: <T>(state: State, el: Element, ask: () => T) => T
   // Runs `ask` after scrolling down this many px.
   scrolled: <T>(y: number, ask: () => T) => T
+  // Runs `ask` after a link jumped to something, or the keyboard got there.
+  jumped: <T>(to: Element, ask: () => T) => T
+  // Where it is on the screen right now, so after scrolling too.
+  seen: (el: Element) => DOMRect
 }
 
 export type LookGrade =
@@ -114,6 +118,14 @@ function rootSizes(css: string, text: number) {
   sheet.replaceSync(css)
   const walk = (rules: CSSRuleList) => {
     for (const rule of rules) {
+      // In @media, a rem is always the browser's own size, whatever the page says.
+      if ("media" in rule) {
+        const { media } = rule as CSSMediaRule
+        media.mediaText = media.mediaText.replace(
+          /([\d.]+)r?em\b/g,
+          (_, n: string) => `${Number(n) * text}em`
+        )
+      }
       if ("cssRules" in rule) walk(rule.cssRules as CSSRuleList)
       if (!("selectorText" in rule)) continue
       const { selectorText, style } = rule as CSSStyleRule
@@ -393,6 +405,22 @@ function askPage(frame: HTMLIFrameElement, source: Document): Page {
       const answer = ask()
       for (const name of names) el.removeAttribute(mark(name))
       for (const at of inside) at.removeAttribute(mark("focus-within"))
+      return answer
+    },
+    seen: (el) => el.getBoundingClientRect(),
+    jumped: (to, ask) => {
+      // Something near the end can't get to the top of a high screen. More page can.
+      const more = doc.createElement("div")
+      more.style.height = "2000px"
+      body.appendChild(more)
+      // Safari holds on to the padding from before the text got bigger.
+      const { scrollPadding } = style(root)
+      root.style.scrollPadding = scrollPadding
+      to.scrollIntoView({ block: "start", behavior: "instant" })
+      const answer = ask()
+      root.style.scrollPadding = ""
+      more.remove()
+      win.scrollTo({ top: 0, behavior: "instant" })
       return answer
     },
     scrolled: (y, ask) => {

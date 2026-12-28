@@ -117,6 +117,39 @@ async function pages() {
     [32, 20, 40, 36]
   )
   same(
+    "a breakpoint in rem moves along with bigger text",
+    await Promise.all(
+      ["40rem", "40em", "640px"].map((width) =>
+        ask(
+          "<p>x</p>",
+          `p { width: 1px } @media (width >= ${width}) { p { width: 2px } }`,
+          (p) => p.px(p.one("p"), "width"),
+          { text: 2, at: 700 }
+        )
+      )
+    ),
+    [1, 1, 2]
+  )
+  same(
+    "a link jumps to where scroll-padding says",
+    await ask(
+      `<p id="a">a</p><p id="b">b</p>`,
+      "html { scroll-padding-top: 50px } p { margin: 0; height: 2000px }",
+      (p) => p.jumped(p.one("#b"), () => Math.round(p.seen(p.one("#b")).top))
+    ),
+    50
+  )
+  same(
+    "a card asks its own box how wide it is",
+    await ask(
+      `<div class="wide"><p>x</p></div><div class="thin"><p>x</p></div>`,
+      ".wide, .thin { container-type: inline-size } .wide { width: 600px } .thin { width: 200px } @container (width >= 25rem) { p { color: rgb(1, 2, 3) } }",
+      (p) => p.all("p").map((el) => p.css(el, "color") === "rgb(1, 2, 3)"),
+      { at: 800 }
+    ),
+    [true, false]
+  )
+  same(
     "faint text has less contrast",
     await ask(
       "<p>x</p>",

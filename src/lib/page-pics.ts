@@ -39,6 +39,24 @@ const workshop = `<rect width="800" height="600" fill="#e9d3b0"/><rect y="430" w
 
 const cloud = `<rect width="800" height="60" fill="none"/><path d="M0 40q50-40 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0" fill="none" stroke="#7fb7cf" stroke-width="8"/>`
 
+const leaf = (turn: number, long: number, color: string) =>
+  `<g transform="translate(400 420) rotate(${turn})"><path d="M0 0V-${long}" stroke="#3b6b3d" stroke-width="7"/><path d="M0-${long + 130}q-95 60-70 130 20 50 70 30 50 20 70-30 25-70-70-130z" fill="${color}"/><path d="M0-${long + 110}v110M-50-${long + 10}l40 14M50-${long + 10}l-40 14M-52-${long + 45}l42 14M52-${long + 45}l-42 14" stroke="#eaf5e2" stroke-width="8" stroke-linecap="round"/></g>`
+const pot = (color: string) =>
+  `<path d="M300 420h200l-26 140H326z" fill="${color}"/><path d="M286 400h228v36H286z" fill="${color}"/><path d="M286 430h228v8H286z" fill="#000" opacity=".15"/>`
+const inside = (plant: string, wall: string, width?: number) =>
+  photo(
+    `<rect width="800" height="600" fill="${wall}"/><rect y="530" width="800" height="70" fill="#c79a6b"/>${plant}`,
+    width
+  )
+const monstera = `${leaf(-48, 150, "#3f8f4f")}${leaf(46, 140, "#4a9d58")}${leaf(-16, 200, "#54aa62")}${leaf(18, 190, "#3f8f4f")}${pot("#c4633f")}`
+const cactus = `<rect x="345" y="170" width="110" height="250" rx="55" fill="#4c9a63"/><path d="M345 300h-50v-70M455 270h50v-60" fill="none" stroke="#4c9a63" stroke-width="42" stroke-linecap="round" stroke-linejoin="round"/><path d="M375 220v170M400 205v190M425 220v170" stroke="#e6f3df" stroke-width="5" stroke-dasharray="4 18" stroke-linecap="round"/><circle cx="400" cy="165" r="22" fill="#e8668a"/>${pot("#e0b04a")}`
+const fern = `${[-70, -45, -20, 5, 30, 55, 78]
+  .map(
+    (turn, i) =>
+      `<g transform="translate(400 415) rotate(${turn})"><path d="M0 0Q12-110 0-${220 + (i % 2) * 40}" stroke="#2f7a45" stroke-width="7" fill="none"/>${[50, 85, 120, 155, 190].map((y) => `<path d="M5-${y}q-34-24-52 4M5-${y}q34-24 52 4" stroke="#5bb36c" stroke-width="13" fill="none" stroke-linecap="round"/>`).join("")}</g>`
+  )
+  .join("")}${pot("#4f7fae")}`
+
 const outside = (inside: string, color?: string, width?: number) =>
   photo(sky(color) + inside, width)
 
@@ -51,5 +69,15 @@ export const PICS: Record<string, string> = {
   "pak-tarno.jpg": photo(workshop),
   "wave.svg": drawing(400, 30, "800 60", cloud),
   // Straight from a camera, so far too wide for a page.
+  "monstera.jpg": inside(monstera, "#e9e3f2", 1200),
+  "cactus.jpg": inside(cactus, "#f6e6d8"),
+  "fern.jpg": inside(fern, "#dcebee"),
+  // Held upright, so it has another shape than the rest.
+  "tall-kite.jpg": drawing(
+    240,
+    400,
+    "360 600",
+    `<g transform="translate(-220 0)">${sky()}${diamond("#7a4fa3", "#f3c64f")}</g>`
+  ),
   "red-kite-large.jpg": outside(diamond("#d8452f", "#f5c542"), SKY, 1600),
 }
