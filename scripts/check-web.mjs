@@ -519,6 +519,95 @@ for (const [name, src, want] of [
 ])
   same(name, await js(`${CALL}\n${src}`), want)
 
+// --- What a page shows and runs ---
+
+// Every line here was compared with Chrome, on a page of its own with these scripts and
+// this policy. `onclick` and the like count as running, because one move of the mouse does it.
+const RUNS = String.raw`
+const html = '<script>inline</script><script nonce="abc">nonced</script><script nonce="old">old</script><script src="/app.js"></script><script nonce="abc" src="https://evil.example/n.js"></script><script src="https://stats.example/count.js"></script><script src="https://evil.example/x.js"></script><script src="/gone.js"></script><img src=x onerror="handler"><a href="java&#115;cript:link">go</a><script type="application/json">data</script>'
+$web.server("https://stats.example").on("GET /count.js", {})
+$web.server("https://evil.example").on("GET /x.js", {}).on("GET /n.js", {})
+const site = $web.server("https://paws.example").on("GET /app.js", {}).on("GET /", { headers, body: html })
+const page = $web.browser().visit("https://paws.example/")
+const name = (n) => /(\w+)(?:\.js)?$/.exec(n)[1]
+console.log([...page.ran.map(name), ...(page.links[0].code ? ["link"] : [])].join(" ") || "nothing")`
+const EVERY = "inline nonced old app n count x handler link"
+for (const [policy, want] of [
+  [undefined, EVERY],
+  ["script-src 'self'", "app"],
+  ["script-src self", "nothing"],
+  ["SCRIPT-SRC 'SELF'", "app"],
+  ["default-src 'none'; script-src 'self'", "app"],
+  ["script-src 'self'; script-src *", "app"],
+  ["script-src: 'self'", EVERY],
+  ["img-src 'none'", EVERY],
+  ["script-src", "nothing"],
+  ["script-src *", "app n count x"],
+  ["script-src https:", "app n count x"],
+  ["script-src http:", "app n count x"],
+  ["script-src 'unsafe-inline'", "inline nonced old handler link"],
+  ["script-src 'nonce-abc'", "nonced n"],
+  ["script-src 'nonce-ABC'", "nothing"],
+  ["script-src 'unsafe-inline' 'nonce-abc'", "nonced n"],
+  ["script-src 'self' 'nonce-abc' 'strict-dynamic'", "nonced n"],
+  ["script-src 'self' https://stats.example", "app count"],
+  ["script-src 'self' stats.example", "app count"],
+  ["script-src 'self' https://stats.example/", "app count"],
+  ["script-src 'self' https://stats.example/other.js", "app"],
+  ["script-src 'self' https://*.example", "app n count x"],
+  ["script-src 'self' 'https://stats.example'", "app"],
+  ["script-src 'self', script-src https://stats.example", "nothing"],
+  ["script-src-elem 'self'", "app handler"],
+  ["script-src-attr 'unsafe-inline'; script-src 'self'", "app handler"],
+])
+  same(
+    `${policy}`,
+    await js(
+      RUNS,
+      `const headers = ${JSON.stringify(policy === undefined ? [] : [["Content-Security-Policy", policy]])}`
+    ),
+    want
+  )
+same(
+  "a policy that only reports",
+  await js(
+    RUNS,
+    `const headers = [["Content-Security-Policy-Report-Only", "script-src 'none'"]]`
+  ),
+  EVERY
+)
+const LOOK = (html) =>
+  `const page = $web.render(${JSON.stringify(html)})
+console.log(JSON.stringify([page.text, page.ran.join(), page.links.map((l) => l.to + (l.code ? " runs" : "")).join()]))`
+for (const [html, ...want] of [
+  [
+    "I <3 cats & dogs &lt;b&gt; &#39;ok&#39; &#x41; &nope;",
+    "I <3 cats & dogs <b> 'ok' A &nope;",
+    "",
+    "",
+  ],
+  ['<p title="&quot; onclick=&quot;x">q</p>', "q", "", ""],
+  ["<img alt=x onerror=f() src=/a>after", "after", "f()", ""],
+  ['<img src="/a"onerror="f()">', "", "f()", ""],
+  ['<img/src="/a"/onerror="f()">', "", "f()", ""],
+  ["<svg onload=f()></svg>s", "s", "f()", ""],
+  ["<!-- <script>f()</script> -->seen", "seen", "", ""],
+  ["<title><script>f()</script></title>x", "x", "", ""],
+  ["<ScRiPt>f()</sCrIpT >end", "end", "f()", ""],
+  ["<scr<script>ipt>f()</script>", "ipt>f()", "", ""],
+  ["<script>f()", "", "", ""],
+  ['<img src=x onerror="f()"', "", "", ""],
+  ["<p>1 < 2 and 3 > 2</p>", "1 < 2 and 3 > 2", "", ""],
+  [
+    '<a href="https://x.example/&quot; onclick=&quot;f()">l</a>',
+    "l",
+    "",
+    'https://x.example/" onclick="f()',
+  ],
+  ['<a href=" \tJava\nScript:f()">l</a>', "l", "", " \tJava\nScript:f() runs"],
+])
+  same(html, await js(LOOK(html)), JSON.stringify(want))
+
 // --- Cookies ---
 
 // A step about cookies means the same with the bigger web around it.

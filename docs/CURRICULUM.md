@@ -101,7 +101,7 @@ A level's `needs` line in the app says this to the learner. It never locks anyth
 | How the web works Intermediate | JavaScript Intermediate, How the web works Basic |
 | Build an API | JavaScript Intermediate, How the web works Basic |
 | Passwords | JavaScript Basic, Hashing Basic |
-| Web attacks | How the web works Basic, Auth Basic |
+| Web attacks Basic | A little HTML, How the web works Basic, Auth Basic |
 | Log in with another site | Auth Intermediate |
 | Passkeys | Passwords, Auth Intermediate |
 | Testing Basic | JavaScript Intermediate |
@@ -926,15 +926,29 @@ Sources, checked on 2026-12-28: NIST SP 800-63B-4 (sections 3.1.1, 3.1.2, 3.2.2,
 
 ### Web attacks (new)
 
-**Basic, next.** After this you can spot the hole in a small piece of code.
+**Basic, live.** After this you can spot the hole in a small piece of code and close it in the right place.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Input is a stranger | Text turns into code when it's glued in | Spot all three places it happens |
-| Into the database | SQL injection. The lesson shows the one query it needs | Fix a query |
-| Into the page | XSS, and who gets hurt | Escape for the right place |
-| Someone else's things | Checking login isn't checking ownership (IDOR) | Add the missing check |
-| Checkpoint: the comment box | | Find three holes and fix the worst first |
+| Text that becomes an order | Glued in text can turn into code | Say where a visitor's text could become an order |
+| Into the database | The value goes next to the query, never in it | Write a query with blanks, also for a number |
+| Into the page | Escape for the place where the text ends up, when it's shown | Show a stranger's text and link, and say where escaping isn't enough |
+| Follow the text | A hole is on the way from who wrote it to where it does something | Find one that goes through your own database |
+| A button is no lock | The server asks at every request: may this person do this, with this one | Add the missing check, and find the function without one |
+| Checkpoint: the guest book | | Close three holes, and say which one goes first |
+
+What writing it showed, all the agent's picks:
+
+- It starts with Ma'ruf, whose name breaks the query by accident. Nobody attacks anything there, so it's clear that the gluing is the mistake and not the visitor.
+- Follow the text is new. The goal is to spot a hole, and that's a way of reading. Without it every hole had a label on it.
+- SQL Intermediate has a lesson on placeholders too. This one explains the query from zero, for a track without SQL, and goes on to numbers and to a `DELETE`. How to sort by a column someone picks stays there, with one sentence here.
+- Auth teaches what a bad script does with a token, and how another site sends a form. That isn't repeated. Build an API writes an owner check in a server, and here it's about finding the one that's missing.
+- Owners are compared by id. Two people can have the same name, and people copy what they see.
+- The simulated browser reads the learner's HTML like Chrome does and says if strange code ran. So `escapeHtml` in the wrong place, one `replace` too few, or a check for `javascript:` instead of `https://` all show what they let in.
+- An attack is one made-up function, `steal()`, and one text that everyone knows. Longer lists don't make the fix clearer.
+- Wrong ideas it aims at: forbid the `'` and it's safe, a number can't hurt, escaping once when saving covers every place, my own database is mine, a link that's escaped is safe, a hidden button is protection, an address nobody knows is a lock.
+
+Sources, checked on 2026-12-28: OWASP Top 10 2025 (A01 and A05), the OWASP cheat sheets on SQL injection, cross site scripting, authorization, insecure direct object references and input validation, and the HTML standard (parsing).
 
 **Intermediate.** After this you can limit the damage of a hole you missed.
 
@@ -1177,7 +1191,7 @@ Each wave makes at least one track better on its own. One thread per path. Two t
 
 1. **Holes in what's live.** JavaScript Objects and Both, either, not are live. Next: Hashing Order matters. Hash tables Room to grow. The JWT lesson about the algorithm. Go Decisions. Nothing in the way.
 2. **What Zaki asked for first.** The `plot` drawing and Machine learning Basic, both live, with the AI track. Python in the browser, Learn Python Basic, and Machine learning Basic in Python, live. How LLMs work Basic and Intermediate, live.
-3. **New with today's steps.** How the web works Basic, Algorithms Basic and Passwords are live. Next: Web attacks Basic.
+3. **New with today's steps.** How the web works Basic, Algorithms Basic, Passwords and Web attacks Basic are live.
 4. **The runner waits for promises.** Live, and JavaScript Intermediate too, so everything in wave 5 can start.
 5. **On top of that.** NumPy and given files in the Python runner, Python Intermediate and Machine learning Intermediate, live. Testing Basic and Intermediate and Build an API Basic are live. Next to that: How LLMs work Basic in Python. TypeScript Intermediate and Advanced are live.
 6. **React in the worker.** Live, and React in all three levels. The `html` steps and HTML and CSS Basic and Intermediate are live.
