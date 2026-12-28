@@ -56,6 +56,11 @@ np.unique([1, 2, 2], return_counts=True)
 np.nanmedian([1.0, np.nan])
 np.loadtxt(io.StringIO("1 2"))
 np.genfromtxt(io.StringIO("1,2"), delimiter=",")
+# A file by name goes another way.
+np.savetxt("/numbers.csv", [[1, 2]], delimiter=",")
+np.loadtxt("/numbers.csv", delimiter=",")
+np.genfromtxt("/numbers.csv", delimiter=",")
+import urllib.error
 np.ma.array([1])
 source = zipfile.ZipFile(next(p for p in sys.path if p.endswith(".zip")))
 theirs = set(source.namelist())
@@ -85,6 +90,10 @@ with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as pack:
             for file in (path + ".py", path + "/__init__.py"):
                 if file in theirs and file + "c" not in mine:
                     add(pack, file + "c", compiled(source.read(file), file))
+    # When NumPy can't find a file, it wants to look on the web. That's 185 KB of
+    # modules for a place a lesson can't reach, so this says no right away.
+    web = "from urllib.error import URLError\\ndef urlopen(*_, **__):\\n    raise URLError('no web here')"
+    add(pack, "urllib/request.pyc", compiled(web, "urllib/request.py"))
     # Its license has to come along.
     for folder, _, files in sorted(os.walk("/numpy-whl")):
         for file in sorted(files) if "/licenses" in folder else []:

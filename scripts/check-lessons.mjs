@@ -26,7 +26,7 @@ const { en } = await load("/src/i18n/en.ts")
 const { gradeWrite, noteText } = await load("/src/lib/grade-write.ts")
 const { faultText } = await load("/src/lib/fault.ts")
 const { ui } = await load("/src/i18n/id/ui.ts")
-const { CODES, inBoth, inCode } = await load("/src/lessons/in-code.ts")
+const { CODES, canSwitch, inCode } = await load("/src/lessons/in-code.ts")
 await loadPython()
 await loadReact()
 await loadSql()
@@ -85,7 +85,7 @@ let inPython = false
 // Strings that are the same in both languages on purpose: code, names, numbers and
 // terms Indonesian developers use in English.
 const SAME_OK =
-  /^[^a-zA-Z]*$|^[@\w./-]+(?: ?(?:=|:=) ?\d+)?$|^(?:Go|TypeScript|JavaScript|React|Web developer|Input|Roadmap|Hash|Big O|Stack|Queue|Heap|Trees?|Graphs?|[()[\]a]+|O\([^)]*\)|Machine learning|Loss \d+|Access token|Refresh token|Go 1 true|"Go" 1 true|"42"|4 \+ 2|(?:var|const) x = 1|Hi, \w+|ages? .*|a 97, b 98, c 99, d 100|Hash (?:act|cat|hi|3)|Header, payload, signature|Push "hat"|P@ssw0rd!2026|Ana&Budi12081994|undefined: \w+|Sidebar|number \| boolean|Promise<string>|\{"id".*\}|(?:const c|if \(first).*|Age: \w+|\[.*\]|\{.*\}|[\w.]+\(.*\)|[a-d](?: [a-d])+)$/
+  /^[^a-zA-Z]*$|^[@\w./-]+(?: ?(?:=|:=) ?\d+)?$|^(?:Go|TypeScript|JavaScript|React|Web developer|Input|Roadmap|Hash|Big O|Stack|Queue|Heap|Trees?|Graphs?|[()[\]a]+|O\([^)]*\)|Machine learning|Loss \d+|Access token|Refresh token|Go 1 true|"Go" 1 true|"42"|4 \+ 2|(?:var|const) x = 1|Hi, \w+|ages? .*|a 97, b 98, c 99, d 100|Hash (?:act|cat|hi|3)|Header, payload, signature|Push "hat"|P@ssw0rd!2026|Ana&Budi12081994|undefined: \w+|Sidebar|number \| boolean|Promise<string>|\{"id".*\}|(?:const c|if \(first).*|Age: \w+|\[.*\]|\{.*\}|[\w.]+\(.*\)|(?:Training|Validation|Test) set|Precision [\d.]+, recall [\d.]+|[a-d](?: [a-d])+)$/
 
 // The same for what a program prints, as the options of a quiz.
 const PRINTS =
@@ -180,6 +180,7 @@ function text(b) {
     work: b.work?.when,
     copies: b.copies?.map((c) => c.say),
     axes: b.visual?.axes,
+    kinds: b.visual?.kinds,
     checks: b.look?.checks.map((c) => c.say),
     goal: Array.isArray(b.goal) ? b.goal.map((c) => c.say) : undefined,
   }
@@ -199,7 +200,7 @@ const logic = (b) =>
     needs: String(b.needs?.match),
     work: b.work && { ...b.work, when: 0 },
     copies: b.copies?.map((c) => ({ ...c, say: 0 })),
-    visual: b.visual && { ...b.visual, axes: 0 },
+    visual: b.visual && { ...b.visual, axes: 0, kinds: 0 },
     options: b.options?.length,
     groups: b.groups?.length,
     items: b.items?.map((i) => i.group),
@@ -290,10 +291,14 @@ async function checkRows(where, block) {
 }
 
 const lessonsOf = (path) => path.levels.flatMap((l) => l.lessons)
-// A path that can be done in Python and in JavaScript is checked in both, as two lists
-// of steps. `code` is empty for every other path.
-const codesOf = (path) =>
-  lessonsOf(path).some((l) => inBoth(l.blocks)) ? CODES : [""]
+// A lesson that can be done in Python and in JavaScript is checked in both, as two
+// lists of steps. `code` is empty for every other lesson.
+const codesOf = (path, lesson) => {
+  const level = path.levels.find((l) => l.lessons.includes(lesson))
+  const all = level.lessons.map((l) => l.blocks)
+  return canSwitch(all, lesson.blocks) ? CODES : [""]
+}
+const isPython = (b) => b.kind === "write" && b.lang === "py"
 const stepIn = (block, code) => (code ? inCode(block, code) : block)
 const place = (path, lesson, i, code) =>
   `${path.slug}/${lesson.slug} step ${i + 1}${code ? `, ${code}` : ""}`
@@ -367,17 +372,19 @@ for (const [p, path] of english.paths.entries()) {
     if (said.length !== lesson.blocks.length)
       bad(at, `has ${said.length} steps, not ${lesson.blocks.length}`)
     steps += lesson.blocks.length
-    const versions = codesOf(path).flatMap((code) =>
+    const versions = codesOf(path, lesson).flatMap((code) =>
       lesson.blocks.map((block, i) => ({ block, i, code }))
     )
     for (const { block: raw, i, code } of versions) {
       const block = stepIn(raw, code)
       const mine = stepIn(twin.blocks[i], code)
       const where = place(path, lesson, i, code)
-      inPython = path.slug === "python" || code === "py"
-      if (code && raw.kind === "write" && !raw.python)
-        bad(where, "has no Python")
-      if (code && /\{\{|\}\}/.test(JSON.stringify([text(block), text(mine)])))
+      inPython =
+        path.slug === "python" || code === "py" || lesson.blocks.some(isPython)
+      if (!code && raw.python) bad(where, "has Python, and other steps don't")
+      // JSX has {{ too, so a lesson in one language only looks for a whole one.
+      const twoWays = code ? /\{\{|\}\}/ : /\{\{\w[^}]*\|[^}]*\}\}/
+      if (twoWays.test(JSON.stringify([text(block), text(mine)])))
         bad(where, "has a {{Python|JavaScript}} that isn't closed")
       walk(where, defined(text(block)), defined(text(mine)))
       if (logic(block) !== logic(mine)) bad(where, "the logic differs")
@@ -433,6 +440,7 @@ for (const [p, path] of english.paths.entries()) {
           'String(5) Number("5") for...in any { handle(event: T): void }',
           'main div undefined null key={Math.random()} useMemo(() => work(a), [a]) slice(start, end) startTransition(() => { … }) disabled={true} { is: "done", books } { is: "failed" }',
           "toPay(80, 0) vi.advanceTimersByTime(ms)",
+          "(a > 1) & (b == 0) np.where(check, a, b) np.argsort(a)",
           'a[a > 4] DRINKS.index("latte")',
           '#000 #fff !important normal 3.5rem 14rem break split atob Date.now() exp $ true false name=value tokens.delete(id) Map Cache-Control: no-cache rows.slice(2, 4) loadPage(1) { items, more } find(text, signal) includes shift Math.floor(2.5) "ana" < "budi"'
         )
@@ -586,7 +594,7 @@ for (const path of english.paths) {
       if (blocks.filter((b) => b.kind === "read").length > 2)
         bad(where, "has more than two reading steps")
       for (const [i, b] of blocks.entries()) {
-        for (const code of b.kind === "read" ? codesOf(path) : []) {
+        for (const code of b.kind === "read" ? codesOf(path, lesson) : []) {
           const { body } = stepIn(b, code)
           if (count(body) > 65)
             bad(
@@ -636,8 +644,9 @@ const taughtIn = (slug, id = "basic") =>
 const basics = taughtIn("javascript")
 const more = taughtIn("javascript", "intermediate")
 const pythonBasics = taughtIn("python")
+const morePython = taughtIn("python", "intermediate")
 for (const [path, code] of english.paths.flatMap((p) =>
-  codesOf(p).map((c) => [p, c])
+  CODES.map((c) => [p, c])
 )) {
   // TypeScript, React and Go
   // have too many names of their own for this to say anything.
@@ -653,8 +662,14 @@ for (const [path, code] of english.paths.flatMap((p) =>
       /JavaScript Intermediate/.test(level.needs)
     )
       seen += more
+    if (lesson === level.lessons[0] && /Python Intermediate/.test(level.needs))
+      seen += morePython
+    // A lesson in one language is read once, with everything shown before it.
+    const both = !!codesOf(path, lesson)[0]
+    const mine = lesson.blocks.some(isPython) ? "py" : "js"
+    if (!both && code !== mine) continue
     for (const [i, raw] of lesson.blocks.entries()) {
-      const b = stepIn(raw, code)
+      const b = stepIn(raw, both && code)
       if (b.kind === "write" && ["js", "py", "sql"].includes(b.lang)) {
         const { solution, ...given } = b
         const known = seen + shown(given)
@@ -677,11 +692,13 @@ for (const [path, code] of english.paths.flatMap((p) =>
             known.includes(sign) ||
             field ||
             given ||
-            known.includes(`\`${name}`)
+            known.includes(`\`${name}`) ||
+            known.includes(`np.${name}(`) ||
+            known.includes(`.${name}\``)
           )
             continue
           bad(
-            place(path, lesson, i, code),
+            place(path, lesson, i, both && code),
             `needs ${sign}, which nothing before it shows`
           )
         }
@@ -751,11 +768,11 @@ await loadPython()
 await loadReact()
 await loadSql()
 await loadGit()
-for (const [path, code] of english.paths.flatMap((p) =>
-  codesOf(p).map((c) => [p, c])
-)) {
+for (const path of english.paths) {
   if (only && path.slug !== only) continue
-  for (const lesson of lessonsOf(path)) {
+  for (const [lesson, code] of lessonsOf(path).flatMap((l) =>
+    codesOf(path, l).map((c) => [l, c])
+  )) {
     for (const [i, raw] of lesson.blocks.entries()) {
       const block = stepIn(raw, code)
       // What an html step needs comes with the lesson.

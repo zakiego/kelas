@@ -142,6 +142,12 @@ export const passwords = definePath({
                     '}\n\nconsole.log(login(siti, "moonlight"))\nconsole.log(login(siti, "sunflower"))',
                   expected: "welcome\ntry again",
                 },
+                {
+                  when: "Ana types only the end of her password, or nothing",
+                  after:
+                    '}\n\nconsole.log(login(ana, "flower"))\nconsole.log(login(ana, ""))',
+                  expected: "try again\ntry again",
+                },
               ],
               hints: [
                 "You can't turn the saved hash back. But you can make a new one the same way and compare",
@@ -695,6 +701,12 @@ export const passwords = definePath({
                   after:
                     '}\n\nconst card = signUp("Siti", "fifteen letters", "z1c5")\nconsole.log(card.name, card.salt, card.hash)',
                   expected: "Siti z1c5 hash of z1c5fifteen letters",
+                },
+                {
+                  when: "a password is one character too short",
+                  after:
+                    '}\n\nconst card = signUp("Rina", "fourteen chars", "q8x3")\nconsole.log(card)',
+                  expected: "too short",
                 },
               ],
               hints: [

@@ -5,7 +5,9 @@ export default {
     right: [
       '  if (session.challenge && answer.challenge === session.challenge && answer.valid) {\n    session.challenge = null\n    return "welcome"\n  }\n  return "no"',
       '  if (!session.challenge) return "no"\n  if (answer.challenge !== session.challenge) return "no"\n  if (!answer.valid) return "no"\n  session.challenge = undefined\n  return "welcome"',
-      '  const ok = answer.valid && answer.challenge !== null && answer.challenge === session.challenge\n  delete session.challenge\n  return ok ? "welcome" : "no"',
+      '  const ok = answer.valid && answer.challenge !== undefined && answer.challenge === session.challenge\n  delete session.challenge\n  return ok ? "welcome" : "no"',
+      '  if (answer.valid && session.challenge !== undefined && answer.challenge === session.challenge) {\n    session.challenge = undefined\n    return "welcome"\n  }\n  return "no"',
+      '  if (answer.valid && "challenge" in session && answer.challenge === session.challenge) {\n    delete session.challenge\n    return "welcome"\n  }\n  return "no"',
     ],
     wrong: [
       '  if (answer.challenge === session.challenge && answer.valid) return "welcome"\n  return "no"',
@@ -59,8 +61,12 @@ export default {
     right: [
       '  if (answer.valid && answer.origin === site && session.challenge && answer.challenge === session.challenge) {\n    session.challenge = null\n    return "welcome"\n  }\n  return "no"',
       '  if (!answer.valid) return "no"\n  if (answer.origin !== site) return "no"\n  if (!session.challenge) return "no"\n  if (answer.challenge !== session.challenge) return "no"\n  session.challenge = ""\n  return "welcome"',
+      '  if (answer.valid && answer.origin === site && session.challenge !== undefined && answer.challenge === session.challenge) {\n    session.challenge = undefined\n    return "welcome"\n  }\n  return "no"',
     ],
     wrong: [
+      '  if (answer.valid && answer.origin.startsWith(site) && session.challenge && answer.challenge === session.challenge) {\n    session.challenge = null\n    return "welcome"\n  }\n  return "no"',
+      '  if (answer.valid && answer.origin.includes("clinic.example") && session.challenge && answer.challenge === session.challenge) {\n    session.challenge = null\n    return "welcome"\n  }\n  return "no"',
+      '  if (answer.valid && answer.origin.endsWith("clinic.example") && session.challenge && answer.challenge === session.challenge) {\n    session.challenge = null\n    return "welcome"\n  }\n  return "no"',
       '  if (answer.valid && session.challenge && answer.challenge === session.challenge) {\n    session.challenge = null\n    return "welcome"\n  }\n  return "no"',
       '  if (answer.valid && answer.origin === site && session.challenge && answer.challenge === session.challenge) return "welcome"\n  return "no"',
       '  if (answer.origin === site && session.challenge && answer.challenge === session.challenge) {\n    session.challenge = null\n    return "welcome"\n  }\n  return "no"',

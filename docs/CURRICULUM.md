@@ -138,8 +138,8 @@ The step types are `read`, `quiz`, `sort`, `write`, `essay`, `hash-lab` and `cod
 | Web attacks | Yes, with `js`, `http` and essays. Cookies, CORS and redirects work in `http` | A `Content-Security-Policy` in `web-lite.ts`, for Web attacks Intermediate |
 | Go Basic, the rest | No. `go-lite.ts` knows `main`, variables, `if`, `for` and printing | Functions with more than one result |
 | Go Intermediate | No | Slices, maps, structs, methods, errors and interfaces in `go-lite.ts` |
-| Python | Yes, in real CPython, with given files, and NumPy (2.1 MB more) on the steps that import it | Nothing |
-| Machine learning | Basic, yes, in Python and JavaScript: the `plot` drawing shows the points, the learner's line and how far off it is | For Intermediate: two kinds of points and the border between them in the same drawing |
+| Python | Yes, in real CPython, with given files, and NumPy (2.2 MB more) on the steps that import it | Nothing |
+| Machine learning | Basic and Intermediate, yes: the `plot` drawing shows points of two kinds, a line or a border, and two curves | For Advanced: three kinds of points, and a small picture made of numbers |
 | How LLMs work | Yes, with a tiny model in `js` and the real tokens of the `token-lab` step | Nothing |
 
 ## Paths
@@ -1035,22 +1035,40 @@ What the Python showed, also the agent's picks:
 
 Intermediate can use: rows as lists, `loss`, `start` and `per_size`, the split, and the baseline (always guessing the average). Its first lesson does the loss again in one line of NumPy. It still has to build: points of two kinds and a border in the `plot` drawing (see `Plot` in `types.ts`), and data where the classes overlap. It has to say that one test pile of two houses was only for practice, and that squared error isn't the only loss.
 
-**Intermediate.** After this you can tell a good model from one that only looks good.
+**Intermediate, live, in Python only.** After this you can tell a good model from one that only looks good.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Yes or no | Squeeze a number into a chance (logistic regression) | Turn a score into a chance |
+| Yes or no | Squeeze a score into a chance (logistic regression), and pay for being sure and wrong (log loss) | Train a small spam filter |
 | When 99% is bad | Rare things fool accuracy | Beat "always no" |
 | Precision and recall | Two ways to be wrong | Pick one for a spam filter and one for a health check |
-| Three piles | Choose with one pile, judge with another (validation) | Say why the test pile is opened once |
-| Where to cut | The threshold is your choice, not the model's | Move it, and see who pays |
+| Where to cut | The threshold is your choice, not the model's | Send the bill for a cut, and find the cheapest |
+| Three piles | Choose with one set, judge with another (validation) | Say why the test set is opened once |
 | Closest neighbors | Similar things are near, once the scales match | Write a nearest neighbor with NumPy. Lib |
-| Twenty questions | A tree asks the best question first | Pick the first question. Lib |
+| Twenty questions | A tree asks the best question first | Find that question. Lib |
 | Learned by heart | Overfitting: great on old data, bad on new | Read the two curves of a tree that grew too deep |
 | The answer leaked in | A feature from the future | Find the leak |
 | Checkpoint: who will leave | | Fix a model that's too good to be true |
 
-Forests and clustering (k-means) are cut from the first version. Both are worth a lesson once this level is live and people ask for more.
+What writing it showed, all the agent's picks:
+
+- Three piles comes after Where to cut, not before it. A validation set only makes sense once there's something to choose, and the cut is the first thing the learner chooses. The depth of a tree and the k in the checkpoint use it again.
+- Its best step is 50 models that flip coins. The best one is right 85% of the time on 20 people and 46.5% on 200 others. Nobody has to be told what the test set is for after that.
+- Our own validation curve was a lucky draw at first: 60 people, and new ones did better than old ones. An engineer who reviewed it found out by drawing 20,000 more. It has 300 now, and depth 3 is wrong about 26% there and 26% on 40,000 fresh ones. Do that check for every curve.
+- Check numbers in a story too. "Precision 0.98, 12 people found" can't exist, because 12 of 13 is 0.92.
+- The formulas for the slopes of log loss are given, and the learner works them out with NumPy. Where they come from is for Advanced (Slopes multiply).
+- The tree in `tree.py` is 40 lines with Gini, and finds the same as scikit-learn on the lesson's people. The learner writes the first question and the finished tree, never `grow`.
+- In the checkpoint a cut at 0.1 is cheapest, because a lost member costs 12 needless calls. Calling everybody is the baseline there: 205 against 80.
+- The other wrong ideas each have their own step: 0.7 means yes, raising the cut always raises precision, one pure group is enough, 40 more columns can't hurt, and splitting photos instead of patients.
+
+Forests and clustering (k-means) are cut from the first version. Both are worth a lesson once people ask for more.
+
+Advanced can use: `sigmoid`, log loss and its two slopes, `&` between checks, `chance(x, y)` with a border in the chart, two curves, the three sets, and `fit` and `predict` on a class. It needs, on top of that:
+
+- A chart where a hidden layer's border can bend, which is there, and three kinds of points for Many choices, which isn't.
+- A small picture made of numbers, for the digit in the checkpoint: 8 by 8 gray squares next to the code. scikit-learn's digits are that size (1,797 of them), so 200 fit in a file.
+- Training inside the 2 seconds a run gets. A network of 64, 16 and 10 with 300 rounds on 200 digits is well under that on a laptop, but measure it on a phone first.
+- Data that changes over time, for The world moves, and two groups with other base rates, for Who it fails. Both made up with fixed dice, like here.
 
 **Advanced.** After this you can build a small neural network and say what each part does.
 
@@ -1153,7 +1171,7 @@ Each wave makes at least one track better on its own. One thread per path. Two t
 2. **What Zaki asked for first.** The `plot` drawing and Machine learning Basic, both live, with the AI track. Python in the browser, Learn Python Basic, and Machine learning Basic in Python, live. How LLMs work Basic and Intermediate, live.
 3. **New with today's steps.** How the web works Basic, Algorithms Basic, Passwords and Web attacks Basic are live.
 4. **The runner waits for promises.** Live, and JavaScript Intermediate too, so everything in wave 5 can start.
-5. **On top of that.** NumPy and given files in the Python runner, and Python Intermediate, live. Next: Machine learning Intermediate. Testing Basic and Intermediate and Build an API Basic are live. Next to that: How LLMs work Basic in Python. TypeScript Intermediate and Advanced are live.
+5. **On top of that.** NumPy and given files in the Python runner, Python Intermediate and Machine learning Intermediate, live. Testing Basic and Intermediate and Build an API Basic are live. Next to that: How LLMs work Basic in Python. TypeScript Intermediate and Advanced are live.
 6. **React in the worker.** Live, and React in all three levels. The `html` steps and HTML and CSS Basic and Intermediate are live.
 7. **The `sql` steps** and SQL Basic, Intermediate and Advanced are live. **The `git` steps**, live. Next: Git.
 8. **More `http` headers.** Live, and How the web works Intermediate too. Log in with another site and Passkeys are live. Next: Web attacks Intermediate.
