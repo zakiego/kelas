@@ -989,6 +989,88 @@ const ART: Record<Slug, Art> = {
     ),
   },
 
+  // A capsule goes down with a question, through one function, and up with an answer.
+  "build-an-api": {
+    hue: 38,
+    scene: (
+      <>
+        {["stroke-(--pic-line)", "stroke-(--pic-soft)"].map((c, i) => (
+          <path
+            key={c}
+            d="M116-20V150Q116 196 162 196H238Q284 196 284 150V-20"
+            strokeWidth={i ? 61 : 64}
+            className={cn("fill-none", c)}
+          />
+        ))}
+        {[
+          [116, 84, "GET", mid],
+          [284, 60, "200", ink],
+        ].map(([x, y, text, cap]) => (
+          <g key={text} transform={`translate(${x} ${y})`}>
+            <rect
+              x={-24}
+              y={-40}
+              width={48}
+              height={80}
+              rx={22}
+              strokeWidth={1.5}
+              className={card}
+            />
+            {[1, -1].map((side) => (
+              <path
+                key={side}
+                d="M-24-18Q-24-40 0-40T24-18Z"
+                transform={`scale(1 ${side})`}
+                className={cap as string}
+              />
+            ))}
+            <Text x={0} y={0} size={17}>
+              {text}
+            </Text>
+          </g>
+        ))}
+        <path
+          d="M116 140v18m-7-7 7 8 7-8M284 158v-18m-7 7 7-8 7 8"
+          strokeWidth={3.5}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className={line}
+        />
+        <rect
+          x={150}
+          y={160}
+          width={100}
+          height={72}
+          rx={16}
+          strokeWidth={1.5}
+          className={card}
+        />
+        <Text x={200} y={196} size={26}>
+          {"{ }"}
+        </Text>
+      </>
+    ),
+    mark: (
+      <>
+        <path
+          d="M13 2V27Q13 38 24 38T35 27V2"
+          strokeWidth={13}
+          className="fill-none stroke-(--pic-mid)"
+        />
+        <rect x={8.5} y={8} width={9} height={16} rx={4.5} className={ink} />
+        <rect
+          x={30.5}
+          y={5}
+          width={9}
+          height={16}
+          rx={4.5}
+          className="fill-card"
+        />
+        <circle cx={24} cy={38} r={6.5} className={ink} />
+      </>
+    ),
+  },
+
   // Two mountains, a cable between them and an envelope on its way.
   "how-the-web-works": {
     hue: 325,

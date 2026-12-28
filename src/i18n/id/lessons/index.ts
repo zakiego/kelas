@@ -10,6 +10,7 @@ import { javascript } from "./javascript"
 import { jwt } from "./jwt"
 import { logInWithAnotherSite } from "./log-in-with-another-site"
 import { machineLearning } from "./machine-learning"
+import { buildAnApi } from "./build-an-api"
 import { passwords } from "./passwords"
 import { python } from "./python"
 import { sql } from "./sql"
@@ -86,6 +87,7 @@ export const lessons: LessonTexts = {
     python,
     sql,
     "how-the-web-works": howTheWebWorks,
+    "build-an-api": buildAnApi,
     typescript,
     "ui-sdk": uiSdk,
     hashing,

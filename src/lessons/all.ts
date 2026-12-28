@@ -18,6 +18,7 @@ import { javascript } from "./paths/javascript"
 import { jwt } from "./paths/jwt"
 import { logInWithAnotherSite } from "./paths/log-in-with-another-site"
 import { machineLearning } from "./paths/machine-learning"
+import { buildAnApi } from "./paths/build-an-api"
 import { passwords } from "./paths/passwords"
 import { python } from "./paths/python"
 import { sql } from "./paths/sql"
@@ -31,6 +32,7 @@ const paths = [
   javascript,
   python,
   howTheWebWorks,
+  buildAnApi,
   sql,
   typescript,
   uiSdk,
