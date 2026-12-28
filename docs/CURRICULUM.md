@@ -938,14 +938,12 @@ Sources: Docker's docs on [what a container is](https://docs.docker.com/get-star
 | When the quay is full | `append` gives a new frame back | Take a name off a list without a trace |
 | Look it up by name | Ask with two results to know if it's there | Count votes |
 | Letters and bytes | `len` counts bytes, a rune is a letter | Cut a title without breaking an é |
-| Things that belong together | A struct is a value, so `=` copies it | Model a song |
+| Things that belong together | A struct is a value, so `=` copies it | Model a song, and change one in a map |
 | Where it lives | A pointer leads to the real one | Let a function change your struct |
-| What a thing can do | The thing in front of the dot goes in as a copy too | Give a type its own methods |
-| A crate in a crate | Embedding is having one, not being one | Change a struct in a map |
+| What a thing can do | The thing in front of the dot goes in as a copy too | Give a type its own methods, or those of another |
 | Anything that fits | A type fits by what it can do, and nobody declares it | Write one function for many types |
-| Errors are values | Check it, and hand it back | Stop at the first bad price |
+| Errors are values | Check it, and hand it back | Stop at the first bad price, and still close the door |
 | Say where it went wrong | `%w` adds words and keeps the error | Tell which item had the bad price |
-| A function to hand over | A function is a value, and `defer` waits for the end | Sort by anything, and always clean up |
 | What others may see | A capital letter opens a name to others | Hide a lock's code in a package |
 | Checkpoint: the village bank | | Move money, or say exactly why not |
 

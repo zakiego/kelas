@@ -671,7 +671,7 @@ func main() {
       slug: "structs",
       title: "Things that belong together",
       summary: "Model a book with a struct",
-      minutes: 8,
+      minutes: 12,
       blocks: [
         {
           kind: "read",
@@ -841,6 +841,72 @@ func main() {
             "With for _, b := range books, b is a copy. What happens to a mark you put on a copy?",
             "Go through the slots instead, like with the prices that had to be doubled",
             "for i := range books. If books[i].Pages < 100, set books[i].Read = true",
+          ],
+        },
+        {
+          kind: "quiz",
+          title: "A boat out of a map",
+          question: "What does this print?",
+          code: {
+            lang: "go",
+            src: `type Boat struct{ Fuel int }
+
+func main() {
+	fleet := map[string]Boat{"Luna": {Fuel: 5}}
+	b := fleet["Luna"]
+	b.Fuel = 100
+	fmt.Println(fleet["Luna"].Fuel)
+}`,
+          },
+          options: ["100", "5", "0"],
+          answer: 1,
+          why: 'A map hands you a copy. Writing fleet["Luna"].Fuel = 100 doesn\'t build either, and Go says: cannot assign to struct field fleet["Luna"].Fuel in map. Change the copy and put it back: fleet["Luna"] = b',
+        },
+        {
+          kind: "write",
+          title: "One less on the shelf",
+          prompt:
+            "Write `sell`. It takes one off `Left` for the item with that name, in `stock` itself, and gives back `true`. When there's no such item, or none left, it changes nothing and gives back `false`",
+          lang: "go",
+          fold: FMT,
+          before: `${FMT}
+
+type Item struct {
+	Price, Left int
+}`,
+          after: `
+func main() {
+	stock := map[string]Item{"tea": {Price: 3, Left: 1}}
+	fmt.Println(sell(stock, "tea"), sell(stock, "tea"), sell(stock, "cola"))
+	fmt.Println(stock)
+}`,
+          solution: `
+func sell(stock map[string]Item, name string) bool {
+	item, ok := stock[name]
+	if !ok || item.Left == 0 {
+		return false
+	}
+	item.Left--
+	stock[name] = item
+	return true
+}`,
+          expected: "true false false\nmap[tea:{3 0}]",
+          cases: [
+            {
+              when: "there are more left",
+              after: `
+func main() {
+	stock := map[string]Item{"tea": {Price: 3, Left: 9}, "milk": {Price: 2, Left: 4}}
+	fmt.Println(sell(stock, "milk"))
+	fmt.Println(stock)
+}`,
+              expected: "true\nmap[milk:{2 3} tea:{3 9}]",
+            },
+          ],
+          hints: [
+            "First see if it can be sold at all. An item that isn't there has 0 left too",
+            "What you get out of the map is a copy. So where does the changed one have to go?",
+            "item := stock[name]. When item.Left == 0, return false. Then item.Left--, stock[name] = item, and return true",
           ],
         },
       ],
@@ -1016,7 +1082,7 @@ func main() {
       slug: "methods",
       title: "What a thing can do",
       summary: "Give a type functions of its own",
-      minutes: 9,
+      minutes: 12,
       blocks: [
         {
           kind: "read",
@@ -1159,58 +1225,6 @@ func main() {
           ],
         },
         {
-          kind: "write",
-          title: "Take some out",
-          prompt:
-            "Write the method `Take`. It takes liters out and gives back `true`. When there isn't enough, it changes nothing and gives back `false`",
-          lang: "go",
-          fold: FMT,
-          before: `${FMT}
-
-type Tank struct {
-	size, liters int
-}`,
-          after: `
-func main() {
-	t := &Tank{size: 50, liters: 30}
-	fmt.Println(t.Take(20), t.liters)
-	fmt.Println(t.Take(20), t.liters)
-}`,
-          solution: `
-func (t *Tank) Take(liters int) bool {
-	if liters > t.liters {
-		return false
-	}
-	t.liters -= liters
-	return true
-}`,
-          expected: "true 10\nfalse 10",
-          cases: [
-            {
-              when: "someone takes the last drop",
-              after: `
-func main() {
-	t := &Tank{size: 50, liters: 30}
-	fmt.Println(t.Take(30), t.liters)
-}`,
-              expected: "true 0",
-            },
-          ],
-          hints: [
-            "First look if it can be done, and only then touch the tank",
-            "Two things here are called liters: what's asked for, and what's in the tank. The second one is behind t.",
-            "If liters > t.liters, return false. After that, take it off t.liters and return true",
-          ],
-        },
-      ],
-    },
-    {
-      slug: "nested",
-      title: "A crate in a crate",
-      summary: "Put structs in structs and in maps",
-      minutes: 9,
-      blocks: [
-        {
           kind: "read",
           title: "It has one, it isn't one",
           body: "A struct can have another struct in it. Give it a name, like `Home Address`, and you go through that: `ana.Home.City`. Leave the name out, and Go embeds it: its places and methods work as if they're on the outside. It's not a parent, like a class can have. A ferry has a boat in it, but it isn't a `Boat`.",
@@ -1296,72 +1310,6 @@ func main() {
             "Two things go in it. One of them has a name and a type, and the other only a type",
             "m.Hello() has to work without m.Person in between. When does Go do that?",
             "type Member struct { }, with Person alone on a line, and Points int on the next",
-          ],
-        },
-        {
-          kind: "quiz",
-          title: "A boat out of a map",
-          question: "What does this print?",
-          code: {
-            lang: "go",
-            src: `type Boat struct{ Fuel int }
-
-func main() {
-	fleet := map[string]Boat{"Luna": {Fuel: 5}}
-	b := fleet["Luna"]
-	b.Fuel = 100
-	fmt.Println(fleet["Luna"].Fuel)
-}`,
-          },
-          options: ["100", "5", "0"],
-          answer: 1,
-          why: 'A map hands you a copy. Writing fleet["Luna"].Fuel = 100 doesn\'t build either, and Go says: cannot assign to struct field fleet["Luna"].Fuel in map. Change the copy and put it back, or keep pointers in the map',
-        },
-        {
-          kind: "write",
-          title: "One less on the shelf",
-          prompt:
-            "Write `sell`. It takes one off `Left` for the item with that name, in `stock` itself, and gives back `true`. When there's no such item, or none left, it changes nothing and gives back `false`",
-          lang: "go",
-          fold: FMT,
-          before: `${FMT}
-
-type Item struct {
-	Price, Left int
-}`,
-          after: `
-func main() {
-	stock := map[string]Item{"tea": {Price: 3, Left: 1}}
-	fmt.Println(sell(stock, "tea"), sell(stock, "tea"), sell(stock, "cola"))
-	fmt.Println(stock)
-}`,
-          solution: `
-func sell(stock map[string]Item, name string) bool {
-	item, ok := stock[name]
-	if !ok || item.Left == 0 {
-		return false
-	}
-	item.Left--
-	stock[name] = item
-	return true
-}`,
-          expected: "true false false\nmap[tea:{3 0}]",
-          cases: [
-            {
-              when: "there are more left",
-              after: `
-func main() {
-	stock := map[string]Item{"tea": {Price: 3, Left: 9}, "milk": {Price: 2, Left: 4}}
-	fmt.Println(sell(stock, "milk"))
-	fmt.Println(stock)
-}`,
-              expected: "true\nmap[milk:{2 3} tea:{3 9}]",
-            },
-          ],
-          hints: [
-            "First see if it can be sold at all. An item that isn't there has 0 left too",
-            "What you get out of the map is a copy. So where does the changed one have to go?",
-            "item := stock[name]. When item.Left == 0, return false. Then item.Left--, stock[name] = item, and return true",
           ],
         },
       ],
@@ -1601,7 +1549,7 @@ func size(x any) int {
       slug: "errors",
       title: "Errors are values",
       summary: "Give back an error, and deal with it",
-      minutes: 10,
+      minutes: 14,
       blocks: [
         {
           kind: "read",
@@ -1784,6 +1732,82 @@ func sum(prices []string) (int, error) {
             },
           ],
           hint: "Can this also happen to a program without a single mistake in it?",
+        },
+        {
+          kind: "read",
+          title: "Saved for the end",
+          body: "`defer` keeps a call for the end of the function, whichever way it ends: at a `return`, after an error, even with a panic. So you write the closing right behind the opening, and nobody forgets it. What you put between its `( )` is worked out right away. When there are several, the last one goes first.",
+          code: {
+            lang: "go",
+            src: `func visit(room string) {
+	fmt.Println("open", room)
+	defer fmt.Println("close", room)
+
+	if room == "cellar" {
+		fmt.Println("too dark")
+		return
+	}
+	fmt.Println("look around")
+}
+
+func main() {
+	visit("attic")  // open attic, look around, close attic
+	visit("cellar") // open cellar, too dark, close cellar
+}`,
+          },
+        },
+        {
+          kind: "write",
+          title: "Close the door behind you",
+          prompt:
+            "Write `visit`. It opens a room with `open`, and gives back what `search` gives back. When `open` fails, it gives back that error and there's nothing to close. Otherwise the room has to be closed with `shut`, however the search ends",
+          lang: "go",
+          fold: top("errors", "fmt"),
+          before: `${top("errors", "fmt")}
+
+func open(room string) error {
+	if room == "vault" {
+		return errors.New("no key")
+	}
+	fmt.Println("open", room)
+	return nil
+}
+
+func search(room string) error {
+	if room == "cellar" {
+		return errors.New("too dark")
+	}
+	fmt.Println("found a lamp")
+	return nil
+}
+
+func shut(room string) { fmt.Println("shut", room) }`,
+          after: `
+func main() {
+	fmt.Println(visit("attic"))
+	fmt.Println(visit("vault"))
+}`,
+          solution: `
+func visit(room string) error {
+	if err := open(room); err != nil {
+		return err
+	}
+	defer shut(room)
+	return search(room)
+}`,
+          expected: "open attic\nfound a lamp\nshut attic\n<nil>\nno key",
+          cases: [
+            {
+              when: "it's too dark to search",
+              after: '\nfunc main() {\n\tfmt.Println(visit("cellar"))\n}',
+              expected: "open cellar\nshut cellar\ntoo dark",
+            },
+          ],
+          hints: [
+            "Three things in a row, and the first one decides if the others happen at all",
+            "After a return nothing runs anymore, unless you saved it for the end. When is the right moment to save it?",
+            "if err := open(room); err != nil, return err. Then defer shut(room), and return search(room)",
+          ],
         },
       ],
     },
@@ -2003,170 +2027,6 @@ func main() {
           ],
           sample:
             'I\'d wrap it on the way up, like fmt.Errorf("price of %s: %w", item, err), so the message at the top tells the whole story: load menu: price of tea: strconv.Atoi: parsing "": invalid syntax. Only main or the request handler prints it, once. When everyone prints and hands it on, one problem shows up five times. And because of %w, the code at the top can still use errors.Is to see what it really was.',
-        },
-      ],
-    },
-    {
-      slug: "func-values",
-      title: "A function to hand over",
-      summary: "Pass a function along, and clean up with defer",
-      minutes: 9,
-      blocks: [
-        {
-          kind: "read",
-          title: "The question comes along",
-          body: "A function is a value too. You can store it, hand it over or give it back. Its type is what its `func` line says: `func(int) bool` takes a number and answers yes or no. You can write one on the spot, without a name. It uses the variables around it, the real ones and not a copy.",
-          code: {
-            lang: "go",
-            src: `func count(list []int, ok func(int) bool) int {
-	found := 0
-	for _, n := range list {
-		if ok(n) {
-			found++
-		}
-	}
-	return found
-}
-
-func main() {
-	limit := 10
-	big := func(n int) bool { return n > limit }
-	fmt.Println(count([]int{5, 20, 13}, big)) // 2
-
-	limit = 15                                // big sees this too
-	fmt.Println(count([]int{5, 20, 13}, big)) // 1
-}`,
-          },
-        },
-        {
-          kind: "write",
-          title: "Shortest song first",
-          prompt:
-            "Sort `songs`, the shortest one first. `slices.SortFunc(list, compare)` does it with a function of yours. That one gets two songs. It gives back a number below 0 when the first one goes first, above 0 when the second one does, and 0 when they're equal",
-          lang: "go",
-          fold: `${SLICES}\n\n${SONG}`,
-          before: `${SLICES}
-
-${SONG}
-
-func main() {
-	songs := []Song{{"Halo", "Ana", 200}, {"Rain", "Budi", 340}, {"Sun", "Citra", 95}}`,
-          after: `	for _, s := range songs {
-		fmt.Println(s.Title, s.Seconds)
-	}
-}`,
-          solution: `	slices.SortFunc(songs, func(a, b Song) int {
-		return a.Seconds - b.Seconds
-	})`,
-          expected: "Sun 95\nHalo 200\nRain 340",
-          cases: [
-            {
-              when: "there are other songs",
-              before: `${SLICES}
-
-${SONG}
-
-func main() {
-	songs := []Song{{"Long", "Eka", 500}, {"Mid", "Eka", 60}, {"Tiny", "Eka", 9}, {"Odd", "Eka", 61}}`,
-              expected: "Tiny 9\nMid 60\nOdd 61\nLong 500",
-            },
-          ],
-          hints: [
-            "SortFunc knows how to sort. It only doesn't know which of two songs goes first, so that's your part",
-            "It's a function without a name: func(a, b Song) int. Which subtraction is below 0 when a is the shorter one?",
-            "slices.SortFunc(songs, func(a, b Song) int { }), and between the braces return a.Seconds - b.Seconds",
-          ],
-        },
-        {
-          kind: "read",
-          title: "Saved for the end",
-          body: "`defer` keeps a call for the end of the function, whichever way it ends: at a `return`, after an error, even with a panic. So you write the closing right behind the opening, and nobody forgets it. What you put between its `( )` is worked out right away. When there are several, the last one goes first.",
-          code: {
-            lang: "go",
-            src: `func visit(room string) {
-	fmt.Println("open", room)
-	defer fmt.Println("close", room)
-
-	if room == "cellar" {
-		fmt.Println("too dark")
-		return
-	}
-	fmt.Println("look around")
-}
-
-func main() {
-	visit("attic")  // open attic, look around, close attic
-	visit("cellar") // open cellar, too dark, close cellar
-}`,
-          },
-        },
-        {
-          kind: "quiz",
-          title: "Three for later",
-          question: "What does this print?",
-          code: {
-            lang: "go",
-            src: `func main() {
-	for i := range 3 { // 0, 1 and 2
-		defer fmt.Print(i, " ")
-	}
-	fmt.Print("end ")
-}`,
-          },
-          options: ["0 1 2 end", "end 0 1 2", "end 2 1 0"],
-          answer: 2,
-          why: "They wait until main ends, not until the round of the loop ends. Then the last one that was saved goes first, like a stack of plates",
-        },
-        {
-          kind: "write",
-          title: "Turn off the light",
-          prompt:
-            "Write `withLight`. It turns the light `on()`, calls `work`, and gives back what `work` gave. The light has to go `off()` after that, however `work` ends",
-          lang: "go",
-          fold: top("errors", "fmt"),
-          before: `${top("errors", "fmt")}
-
-func on()  { fmt.Println("light on") }
-func off() { fmt.Println("light off") }`,
-          after: `
-func main() {
-	err := withLight(func() error {
-		fmt.Println("reading")
-		return nil
-	})
-	fmt.Println(err)
-}`,
-          solution: `
-func withLight(work func() error) error {
-	on()
-	defer off()
-	return work()
-}`,
-          expected: "light on\nreading\nlight off\n<nil>",
-          cases: [
-            {
-              when: "the book is gone",
-              after: `
-func main() {
-	fmt.Println(withLight(func() error { return errors.New("no book") }))
-}`,
-              expected: "light on\nlight off\nno book",
-            },
-            {
-              when: "the house is on fire",
-              after: `
-func main() {
-	defer func() { fmt.Println("stopped:", recover()) }()
-	withLight(func() error { panic("fire") })
-}`,
-              expected: "light on\nlight off\nstopped: fire",
-            },
-          ],
-          hints: [
-            "work is a function that takes nothing and gives back an error. So what's its type?",
-            "After a return nothing runs anymore, unless you saved it for the end",
-            "func withLight(work func() error) error. In it: on(), then defer off(), then return work()",
-          ],
         },
       ],
     },

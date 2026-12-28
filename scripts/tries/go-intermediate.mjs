@@ -261,19 +261,6 @@ const answers = {
       'func (t *Tank) String() string {\n\treturn "30 of 50 liters"\n}',
     ],
   },
-  "methods step 5": {
-    right: [
-      "func (t *Tank) Take(liters int) bool {\n\tif t.liters >= liters {\n\t\tt.liters -= liters\n\t\treturn true\n\t}\n\treturn false\n}",
-      "func (t *Tank) Take(want int) (ok bool) {\n\tif ok = want <= t.liters; ok {\n\t\tt.liters -= want\n\t}\n\treturn ok\n}",
-    ],
-    wrong: [
-      "func (t *Tank) Take(liters int) bool {\n\tt.liters -= liters\n\treturn t.liters >= 0\n}",
-      "func (t *Tank) Take(liters int) bool {\n\tif liters >= t.liters {\n\t\treturn false\n\t}\n\tt.liters -= liters\n\treturn true\n}",
-      "func (t Tank) Take(liters int) bool {\n\tif liters > t.liters {\n\t\treturn false\n\t}\n\tt.liters -= liters\n\treturn true\n}",
-      "func (t *Tank) Take(liters int) bool {\n\tif liters > t.liters {\n\t\tt.liters = 0\n\t\treturn false\n\t}\n\tt.liters -= liters\n\treturn true\n}",
-      "func (t *Tank) Take(liters int) bool {\n\tif liters > t.liters {\n\t\treturn false\n\t}\n\tliters -= t.liters\n\treturn true\n}",
-    ],
-  },
   "interfaces step 2": {
     right: [
       "func (c *Cake) price() int { return 0 }\n\nfunc (c Cake) Price() int { return 4 * c.Slices }",
@@ -350,6 +337,21 @@ const answers = {
       "func sum(prices []string) (int, error) {\n\ttotal := 0\n\tfor _, p := range prices {\n\t\ttotal += strconv.Atoi(p)\n\t}\n\treturn total, nil\n}",
     ],
   },
+  "errors step 7": {
+    right: [
+      "func visit(room string) error {\n\terr := open(room)\n\tif err != nil {\n\t\treturn err\n\t}\n\tdefer func() { shut(room) }()\n\treturn search(room)\n}",
+      "func visit(room string) (err error) {\n\tif err = open(room); err != nil {\n\t\treturn\n\t}\n\tdefer shut(room)\n\terr = search(room)\n\treturn\n}",
+      "func visit(room string) error {\n\tif err := open(room); err != nil {\n\t\treturn err\n\t}\n\terr := search(room)\n\tshut(room)\n\treturn err\n}",
+    ],
+    wrong: [
+      "func visit(room string) error {\n\tdefer shut(room)\n\tif err := open(room); err != nil {\n\t\treturn err\n\t}\n\treturn search(room)\n}",
+      "func visit(room string) error {\n\tif err := open(room); err != nil {\n\t\treturn err\n\t}\n\treturn search(room)\n\tshut(room)\n}",
+      "func visit(room string) error {\n\topen(room)\n\tdefer shut(room)\n\treturn search(room)\n}",
+      "func visit(room string) error {\n\tif err := open(room); err != nil {\n\t\treturn err\n\t}\n\tif err := search(room); err != nil {\n\t\treturn err\n\t}\n\tshut(room)\n\treturn nil\n}",
+      "func visit(room string) error {\n\tif err := open(room); err != nil {\n\t\treturn err\n\t}\n\tdefer shut\n\treturn search(room)\n}",
+      "func visit(room string) error {\n\tif err := open(room); err != nil {\n\t\treturn err\n\t}\n\tdefer shut(room)\n\tsearch(room)\n\treturn nil\n}",
+    ],
+  },
   "wrap step 2": {
     right: [
       'func price(item string, text string) (int, error) {\n\tn, err := strconv.Atoi(text)\n\tif err == nil {\n\t\treturn n, nil\n\t}\n\treturn 0, fmt.Errorf("price of "+item+": %w", err)\n}',
@@ -391,39 +393,6 @@ const answers = {
       "type ShortByError struct {\n\tAmount int\n}\n\nfunc (e *ShortByError) Error() string {\n\treturn e.Error()\n}",
     ],
   },
-  "func-values step 2": {
-    right: [
-      "slices.SortFunc(songs, func(a, b Song) int {\n\treturn cmp.Compare(a.Seconds, b.Seconds)\n})",
-      "slices.SortFunc(songs, func(a, b Song) int {\n\tif a.Seconds < b.Seconds {\n\t\treturn -1\n\t}\n\tif a.Seconds > b.Seconds {\n\t\treturn 1\n\t}\n\treturn 0\n})",
-      "shorter := func(a, b Song) int { return a.Seconds - b.Seconds }\nslices.SortFunc(songs, shorter)",
-      "sort.Slice(songs, func(i, j int) bool { return songs[i].Seconds < songs[j].Seconds })",
-    ],
-    wrong: [
-      "slices.SortFunc(songs, func(a, b Song) int {\n\treturn b.Seconds - a.Seconds\n})",
-      "slices.SortFunc(songs, func(a, b Song) bool {\n\treturn a.Seconds < b.Seconds\n})",
-      "slices.SortFunc(songs, (a, b) => a.Seconds - b.Seconds)",
-      "slices.Sort(songs)",
-      "slices.SortFunc(songs, func(a, b) int {\n\treturn a.Seconds - b.Seconds\n})",
-      "songs.sort()",
-    ],
-  },
-  "func-values step 5": {
-    right: [
-      "func withLight(work func() error) (err error) {\n\ton()\n\tdefer func() { off() }()\n\treturn work()\n}",
-      "func withLight(work func() error) (err error) {\n\tdefer off()\n\ton()\n\terr = work()\n\treturn\n}",
-    ],
-    wrong: [
-      "func withLight(work func() error) error {\n\ton()\n\tdefer off()\n\treturn work\n}",
-      "func withLight(work func() error) error {\n\ton()\n\tdefer off\n\treturn work()\n}",
-      "func withLight(work func() error) error {\n\ton()\n\terr := work()\n\toff()\n\treturn err\n}",
-      "func withLight(work func() error) error {\n\ton()\n\treturn work()\n\toff()\n}",
-      "func withLight(work func() error) error {\n\ton()\n\tdefer off()\n\twork()\n\treturn nil\n}",
-      "func withLight(work func() error) error {\n\ton()\n\tif err := work(); err != nil {\n\t\treturn err\n\t}\n\toff()\n\treturn nil\n}",
-      "func withLight(work func()) error {\n\ton()\n\tdefer off()\n\treturn work()\n}",
-      "func withLight(work func() error) error {\n\tdefer off()\n\treturn work()\n}",
-      "func withLight(work func() error) error {\n\ton()\n\toff()\n\treturn work()\n}",
-    ],
-  },
   "packages step 2": {
     right: [
       "total := cart.Total(prices)\nfmt.Println(total)",
@@ -454,7 +423,7 @@ const answers = {
       "type Lock struct {\n\tcode int\n}\n\nfunc New(code int) *Lock {\n\treturn &Lock{code: code}\n}\n\nfunc Open(l *Lock, code int) bool {\n\treturn code == l.code\n}",
     ],
   },
-  "nested step 3": {
+  "methods step 7": {
     right: [
       "type Member struct {\n\tPerson\n\tPoints int\n}",
       "type Member struct {\n\tPoints int\n\tPerson\n}",
@@ -467,7 +436,7 @@ const answers = {
       "type Member struct {\n\tPerson\n\tpoints int\n}",
     ],
   },
-  "nested step 5": {
+  "structs step 7": {
     right: [
       "func sell(stock map[string]Item, name string) bool {\n\titem := stock[name]\n\tif item.Left < 1 {\n\t\treturn false\n\t}\n\tstock[name] = Item{Price: item.Price, Left: item.Left - 1}\n\treturn true\n}",
       "func sell(stock map[string]Item, name string) bool {\n\tif item, ok := stock[name]; ok && item.Left > 0 {\n\t\titem.Left -= 1\n\t\tstock[name] = item\n\t\treturn true\n\t}\n\treturn false\n}",

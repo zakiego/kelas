@@ -11,11 +11,9 @@ export const goIntermediate: Pick<
   | "structs"
   | "pointers"
   | "methods"
-  | "nested"
   | "interfaces"
   | "errors"
   | "wrap"
-  | "func-values"
   | "packages"
   | "checkpoint-intermediate"
 > = {
@@ -325,6 +323,23 @@ func main() {
           "for i := range books. Kalau books[i].Pages < 100, isi books[i].Read = true",
         ],
       },
+      {
+        title: "Perahu dari dalam map",
+        question: "Apa yang dicetak kode ini?",
+        options: ["100", "5", "0"],
+        why: 'Map memberimu salinan. Menulis fleet["Luna"].Fuel = 100 juga tidak bisa di-build, dan Go bilang: cannot assign to struct field fleet["Luna"].Fuel in map. Ubah salinannya lalu masukkan lagi: fleet["Luna"] = b',
+      },
+      {
+        title: "Berkurang satu di rak",
+        prompt:
+          "Tulis `sell`. Dia mengurangi `Left` barang dengan nama itu sebanyak satu, langsung di `stock`, dan mengembalikan `true`. Kalau barangnya tidak ada, atau sudah habis, dia tidak mengubah apa-apa dan mengembalikan `false`",
+        cases: ["sisanya masih banyak"],
+        hints: [
+          "Lihat dulu apakah barangnya bisa dijual. Barang yang tidak ada juga sisanya 0",
+          "Yang kamu ambil dari map itu salinan. Jadi yang sudah diubah harus ke mana?",
+          "item := stock[name]. Kalau item.Left == 0, return false. Lalu kurangi item.Left satu, tulis stock[name] = item, dan return true",
+        ],
+      },
     ],
   },
   pointers: {
@@ -448,23 +463,6 @@ func main() {
         ],
       },
       {
-        title: "Ambil sedikit",
-        prompt:
-          "Tulis method `Take`. Dia mengambil sejumlah liter dan mengembalikan `true`. Kalau isinya tidak cukup, dia tidak mengubah apa-apa dan mengembalikan `false`",
-        cases: ["ada yang mengambil sampai tetes terakhir"],
-        hints: [
-          "Lihat dulu apakah bisa, baru setelah itu sentuh tangkinya",
-          "Di sini ada dua yang bernama liters: yang diminta, dan yang ada di tangki. Yang kedua ada di belakang t.",
-          "Kalau liters > t.liters, return false. Setelah itu kurangi t.liters dan return true",
-        ],
-      },
-    ],
-  },
-  nested: {
-    title: "Peti di dalam peti",
-    summary: "Taruh struct di dalam struct dan di dalam map",
-    blocks: [
-      {
         title: "Punya perahu, bukan perahu",
         body: "Struct bisa berisi struct lain. Beri nama, seperti `Home Address`, dan kamu lewat nama itu: `ana.Home.City`. Kalau namanya tidak ditulis, Go menyebutnya embed: tempat dan method-nya bisa dipakai seolah-olah ada di luar. Ini bukan induk seperti di class. Feri punya perahu di dalamnya, tapi dia bukan `Boat`.",
         code: `type Boat struct {
@@ -504,23 +502,6 @@ func main() {
           "Ada dua hal di dalamnya. Yang satu punya nama dan type, yang satunya cuma type",
           "m.Hello() harus jalan tanpa m.Person di tengahnya. Kapan Go melakukan itu?",
           "type Member struct { }, dengan Person sendirian di satu baris, dan Points int di baris berikutnya",
-        ],
-      },
-      {
-        title: "Perahu dari dalam map",
-        question: "Apa yang dicetak kode ini?",
-        options: ["100", "5", "0"],
-        why: 'Map memberimu salinan. Menulis fleet["Luna"].Fuel = 100 juga tidak bisa di-build, dan Go bilang: cannot assign to struct field fleet["Luna"].Fuel in map. Ubah salinannya lalu masukkan lagi, atau simpan pointer di map-nya',
-      },
-      {
-        title: "Berkurang satu di rak",
-        prompt:
-          "Tulis `sell`. Dia mengurangi `Left` barang dengan nama itu sebanyak satu, langsung di `stock`, dan mengembalikan `true`. Kalau barangnya tidak ada, atau sudah habis, dia tidak mengubah apa-apa dan mengembalikan `false`",
-        cases: ["sisanya masih banyak"],
-        hints: [
-          "Lihat dulu apakah barangnya bisa dijual. Barang yang tidak ada juga sisanya 0",
-          "Yang kamu ambil dari map itu salinan. Jadi yang sudah diubah harus ke mana?",
-          "item := stock[name]. Kalau item.Left == 0, return false. Lalu kurangi item.Left satu, tulis stock[name] = item, dan return true",
         ],
       },
     ],
@@ -684,6 +665,36 @@ func main() {
         ],
         hint: "Bisakah ini juga terjadi pada program yang tidak punya satu kesalahan pun?",
       },
+      {
+        title: "Disimpan untuk akhir",
+        body: "`defer` menyimpan sebuah pemanggilan untuk akhir function, bagaimana pun berakhirnya: di `return`, setelah error, bahkan saat panic. Jadi kamu menulis penutupnya tepat di belakang pembukanya, dan tidak ada yang lupa. Isi `( )`-nya dihitung saat itu juga. Kalau ada beberapa, yang terakhir jalan duluan.",
+        code: `func visit(room string) {
+	fmt.Println("open", room)
+	defer fmt.Println("close", room)
+
+	if room == "cellar" {
+		fmt.Println("too dark")
+		return
+	}
+	fmt.Println("look around")
+}
+
+func main() {
+	visit("attic")  // open attic, look around, close attic
+	visit("cellar") // open cellar, too dark, close cellar
+}`,
+      },
+      {
+        title: "Tutup pintunya setelah keluar",
+        prompt:
+          "Tulis `visit`. Dia membuka sebuah ruangan dengan `open`, dan mengembalikan apa yang dikembalikan `search`. Kalau `open` gagal, dia mengembalikan error itu dan tidak ada yang perlu ditutup. Kalau berhasil, ruangannya harus ditutup dengan `shut`, bagaimana pun pencariannya berakhir",
+        cases: ["ruangannya terlalu gelap"],
+        hints: [
+          "Ada tiga hal berurutan, dan yang pertama menentukan apakah sisanya terjadi",
+          "Setelah return tidak ada lagi yang jalan, kecuali yang sudah kamu simpan untuk akhir. Kapan saat yang tepat untuk menyimpannya?",
+          "if err := open(room); err != nil, return err. Lalu defer shut(room), dan return search(room)",
+        ],
+      },
     ],
   },
   wrap: {
@@ -749,87 +760,6 @@ func main() {
           'Malam-malam log-nya cuma berisi `strconv.Atoi: parsing "": invalid syntax`, seratus kali. Seorang rekan setim mau memperbaikinya dengan mencetak error di tiap function sebelum diteruskan. Apa yang akan kamu lakukan, dan kenapa itu lebih baik?',
         sample:
           'Aku akan membungkusnya di tiap function yang dilewatinya, seperti fmt.Errorf("price of %s: %w", item, err), jadi pesan di atas menceritakan semuanya: "load menu: price of tea: strconv.Atoi: parsing "": invalid syntax". Yang mencetaknya cuma main atau penangan request-nya, sekali saja. Kalau semua mencetak lalu meneruskan, satu masalah muncul lima kali. Dan karena %w, kode paling atas masih bisa memakai errors.Is untuk tahu itu sebenarnya error apa.',
-      },
-    ],
-  },
-  "func-values": {
-    title: "Function yang diserahkan",
-    summary: "Berikan function ke function lain, dan bereskan dengan defer",
-    blocks: [
-      {
-        title: "Pertanyaannya ikut dibawa",
-        body: "Function juga sebuah nilai. Kamu bisa menyimpan, menyerahkan, atau mengembalikannya. Type-nya sama dengan yang tertulis di baris `func`: `func(int) bool` menerima angka dan menjawab ya atau tidak. Kamu bisa menulisnya langsung di tempat, tanpa nama. Dia memakai variabel di sekitarnya, yang asli dan bukan salinan.",
-        code: `func count(list []int, ok func(int) bool) int {
-	found := 0
-	for _, n := range list {
-		if ok(n) {
-			found++
-		}
-	}
-	return found
-}
-
-func main() {
-	limit := 10
-	big := func(n int) bool { return n > limit }
-	fmt.Println(count([]int{5, 20, 13}, big)) // 2
-
-	limit = 15                                // big juga melihat ini
-	fmt.Println(count([]int{5, 20, 13}, big)) // 1
-}`,
-      },
-      {
-        title: "Lagu terpendek duluan",
-        prompt:
-          "Urutkan `songs`, mulai dari yang paling pendek. `slices.SortFunc(list, compare)` melakukannya dengan function buatanmu. Function itu menerima dua lagu. Dia mengembalikan angka di bawah 0 kalau yang pertama duluan, di atas 0 kalau yang kedua duluan, dan 0 kalau sama",
-        cases: ["lagunya lain lagi"],
-        hints: [
-          "SortFunc tahu cara mengurutkan. Dia cuma tidak tahu mana dari dua lagu yang duluan, jadi itu bagianmu",
-          "Ini function tanpa nama: func(a, b Song) int. Pengurangan mana yang hasilnya di bawah 0 kalau a lebih pendek?",
-          "slices.SortFunc(songs, func(a, b Song) int { }), dan di dalam kurung kurawal return a.Seconds - b.Seconds",
-        ],
-      },
-      {
-        title: "Disimpan untuk akhir",
-        body: "`defer` menyimpan sebuah pemanggilan untuk akhir function, bagaimana pun berakhirnya: di `return`, setelah error, bahkan saat panic. Jadi kamu menulis penutupnya tepat di belakang pembukanya, dan tidak ada yang lupa. Isi `( )`-nya dihitung saat itu juga. Kalau ada beberapa, yang terakhir jalan duluan.",
-        code: `func visit(room string) {
-	fmt.Println("open", room)
-	defer fmt.Println("close", room)
-
-	if room == "cellar" {
-		fmt.Println("too dark")
-		return
-	}
-	fmt.Println("look around")
-}
-
-func main() {
-	visit("attic")  // open attic, look around, close attic
-	visit("cellar") // open cellar, too dark, close cellar
-}`,
-      },
-      {
-        title: "Tiga untuk nanti",
-        question: "Apa yang dicetak kode ini?",
-        code: `func main() {
-	for i := range 3 { // 0, 1, dan 2
-		defer fmt.Print(i, " ")
-	}
-	fmt.Print("end ")
-}`,
-        options: ["0 1 2 end", "end 0 1 2", "end 2 1 0"],
-        why: "Semuanya menunggu sampai main selesai, bukan sampai putaran loop-nya selesai. Lalu yang terakhir disimpan jalan duluan, seperti tumpukan piring",
-      },
-      {
-        title: "Matikan lampunya",
-        prompt:
-          "Tulis `withLight`. Dia menyalakan lampu dengan `on()`, memanggil `work`, dan mengembalikan apa yang dikembalikan `work`. Setelah itu lampunya harus mati dengan `off()`, bagaimana pun `work` berakhir",
-        cases: ["bukunya hilang", "rumahnya kebakaran"],
-        hints: [
-          "work adalah function yang tidak menerima apa-apa dan mengembalikan error. Jadi apa type-nya?",
-          "Setelah return tidak ada lagi yang jalan, kecuali yang sudah kamu simpan untuk akhir",
-          "func withLight(work func() error) error. Di dalamnya: on(), lalu defer off(), lalu return work()",
-        ],
       },
     ],
   },

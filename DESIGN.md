@@ -630,7 +630,7 @@ Code and what it prints stay in English, comments in code are translated. When a
   - The drawings of the whole path are in a harbor, in `harbor-world.tsx`: a small harbor by day in the path's own blue, crates with names, and pelicans that do the work. There's no Go gopher, because that's somebody else's character. A pelican is a function or a goroutine, a crate is a value, and a flag says if it worked: green for true, red for false.
   - Two hands: the pelican always comes back with two things. In the last step someone ignores the red flag, reads place 0 and gets Ana, because that's the bug the lesson is about.
   - The learner's own reviewers got stuck on Go's words for mistakes like `name text` and `if n = 1; n > 0`. Those have a sentence of their own now, and `pnpm check:go` holds them.
-- 2026-12-28, Go Intermediate: thirteen lessons and a checkpoint, under the same words of Zaki's as Go Basic. The rest of this entry is the agent's pick, not Zaki's.
+- 2026-12-28, Go Intermediate: eleven lessons and a checkpoint, under the same words of Zaki's as Go Basic. The rest of this entry is the agent's pick, not Zaki's.
   - One harbor for the whole level. A slice is a frame in front of a row of crates, an array is the quay they stand on, a struct is a crate with labeled places, a pointer is a rope tied to the real boat, and an interface is a ring that any boat with a hook can tie up to.
   - Frames: painting a crate through one frame shows in the other, because there's one row. Only `slices.Clone` puts a second row on the quay.
   - New quay: the old quay stays where it is, with the old frame in front of it. That's why changing the new one doesn't show in the old one. The empty places at the end are dashed, and the next `append` uses them.
