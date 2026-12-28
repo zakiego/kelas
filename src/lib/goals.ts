@@ -1,6 +1,7 @@
 import type { CatalogPath, CatalogTrack } from "@/lessons"
 import {
   homeStats,
+  nextOnTrack,
   trackFor,
   trackStats,
   type LessonStats,
@@ -50,16 +51,13 @@ export function goalList(
           )
       : undefined
     const spot = here ?? r.next
-    const level =
-      spot?.levels.findLast((l) => l.started && !l.passed) ??
-      spot?.levels.find((l) => !l.passed)
     return {
       ...r,
       track,
       spot,
       here: !!here,
       at: spot && r.stages.findIndex((s) => s.parts.includes(spot)),
-      lesson: here ? current?.next : level?.next,
+      lesson: (here ? current : nextOnTrack(track, stats))?.next,
     }
   })
   const mine =

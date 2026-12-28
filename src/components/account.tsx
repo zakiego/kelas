@@ -21,21 +21,27 @@ import {
 } from "@/components/ui/popover"
 import { Spinner } from "@/components/ui/spinner"
 import { LanguageSwitch } from "@/components/language"
-import { syncProgress } from "@/hooks/use-progress"
+import { forgetProgress, syncProgress } from "@/hooks/use-progress"
 import { useUi } from "@/i18n"
 import { authClient } from "@/lib/auth-client"
 import {
-  isSignedIn,
   lockOtherTabs,
   resetSignIn,
   signInGate,
+  signedInAs,
   watchSignOut,
 } from "@/lib/auth-gate"
+import { watchOwner } from "@/lib/owner"
 import { retrier } from "@/lib/retrier"
 import { getAuthState } from "@/lib/sync"
 import { warmPages } from "@/lib/warm-pages"
 
-type AccountUser = { name: string; email: string; image: string | null }
+type AccountUser = {
+  id: string
+  name: string
+  email: string
+  image: string | null
+}
 type State = {
   // The first question to the server is over, with or without an answer.
   ready: boolean
@@ -71,7 +77,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       signal: AbortSignal.timeout(10_000),
     }).catch(() => null)
     // Without an answer, like offline, the gate stays as it was.
-    if (res && (res.user || res.checked)) answer(!!res.user)
+    if (res && (res.user || res.checked)) answer(res.user?.id ?? null)
     if (res?.user) warmPages(router)
     // No answer isn't "signed out", so what was known stays.
     setState((old) =>
@@ -80,27 +86,31 @@ export function AccountProvider({ children }: { children: ReactNode }) {
         : {
             ...old,
             ready: true,
-            user: isSignedIn() ? old.user : null,
+            user: signedInAs() ? old.user : null,
             checked: false,
           }
     )
     if (res?.checked) again.current.done()
     else again.current.later()
-    syncProgress(res ? !!res.user : isSignedIn())
+    void syncProgress(res ? (res.user?.id ?? null) : signedInAs())
   }, [router])
   const again = useRef(retrier(() => void load()))
 
   useEffect(() => {
-    if (isSignedIn()) warmPages(router)
+    if (signedInAs()) warmPages(router)
     load()
   }, [load, router])
 
   useEffect(() => watchSignOut(load), [load])
+  useEffect(watchOwner, [])
 
   // Every page needs an account, so signing out goes straight to the sign-in page.
   const signOut = useCallback(async () => {
+    // While there's still an account to save to.
+    const saved = await syncProgress(signedInAs())
     const { error } = await authClient.signOut().catch(() => ({ error: true }))
     if (error) return false
+    forgetProgress(saved)
     resetSignIn()
     lockOtherTabs()
     window.location.assign("/login")
@@ -130,7 +140,7 @@ export function AccountButton() {
   const [leaving, setLeaving] = useState<"busy" | "failed">()
 
   // Someone who got past the gate is never asked to sign in because of an outage.
-  if (!ready || (!user && !checked && isSignedIn()))
+  if (!ready || (!user && !checked && signedInAs()))
     return <span className="size-8" aria-hidden="true" />
 
   if (!user) {

@@ -20,9 +20,9 @@ import { readTrack, saveTrack } from "@/lib/track"
 import { cn } from "@/lib/utils"
 
 export const Route = createFileRoute("/roadmap/$goal")({
-  loader: ({ params }) => {
+  loader: ({ params, context }) => {
     if (!english.tracks.some((t) => t.slug === params.goal)) throw notFound()
-    return { snapshot: readSnapshot(), saved: readTrack() }
+    return { snapshot: readSnapshot(context.learner), saved: readTrack() }
   },
   head: ({ params, match }) => {
     const track = lessonsIn(match.context.lang).tracks.find(

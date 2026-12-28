@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState } from "react"
 import { createIsomorphicFn } from "@tanstack/react-start"
 import { getCookie } from "@tanstack/react-start/server"
+import { claim, readOwner } from "@/lib/owner"
 import {
   PROGRESS_COOKIE,
   decodeSnapshot,
+  emptySnapshot,
   encodeSnapshot,
   lastAt,
   type Last,
@@ -18,8 +20,9 @@ const EVENT = "kelas:progress"
 const key = (slug: string) => `${PREFIX}${slug}`
 
 // The browser copy is always written first, so lessons work offline and signed out.
-// When signed in, every change also goes to the account, and sign-in merges both.
-let signedIn = false
+// When signed in, every change also goes to the account, and sign-in merges both. This is
+// the account's id. Whose steps are in the browser is in owner.ts.
+let me: string | null = null
 
 function read(slug: string): number[] {
   try {
@@ -72,7 +75,11 @@ export function readLast(): Last | null {
 }
 
 function localSnapshot(): Snapshot {
-  return { progress: localEntries(), last: readLast() }
+  return {
+    progress: localEntries(),
+    last: readLast(),
+    owner: readOwner() ?? undefined,
+  }
 }
 
 // Keeps the cookie copy in step, so the next page the server renders matches.
@@ -83,9 +90,16 @@ function mirrorCookie() {
 }
 
 // For route loaders: the cookie copy on the server, localStorage in the browser.
+// `learner` is who's signed in. On a shared computer the cookie can still be the last
+// person's, and then the page starts empty until this one's steps are here.
 export const readSnapshot = createIsomorphicFn()
-  .server(() => decodeSnapshot(getCookie(PROGRESS_COOKIE)))
-  .client(localSnapshot)
+  .server((learner?: string | null) => {
+    const snap = decodeSnapshot(getCookie(PROGRESS_COOKIE))
+    return learner && snap.owner && snap.owner !== learner
+      ? emptySnapshot()
+      : snap
+  })
+  .client((_learner?: string | null) => localSnapshot())
 
 // The first render after a page load has to match the server's HTML. Anything
 // that mounts later (a client navigation) can read localStorage right away.
@@ -111,28 +125,60 @@ const notify = () => window.dispatchEvent(new Event(EVENT))
 const PUSH = 100
 
 // Steps that couldn't be saved are still in the browser, and a full sync sends them.
-const again = retrier(() => void syncProgress(signedIn))
+const again = retrier(() => {
+  // Not when somebody else signed in in another tab, because they aren't theirs.
+  if (me && (readOwner() ?? me) === me) void syncProgress(me)
+})
+const LIMIT_MS = 10_000
 
-function push(entries: { key: string; steps: number[] }[]) {
-  if (!signedIn) return
+// Gives true when all of them are in the account.
+async function push(entries: { key: string; steps: number[] }[]) {
+  const owner = me
+  if (!owner) return false
+  const parts = []
   for (let at = 0; at < entries.length; at += PUSH)
-    pushProgress({ data: { entries: entries.slice(at, at + PUSH) } }).catch(
-      again.later
+    parts.push(entries.slice(at, at + PUSH))
+  const saved = await Promise.all(
+    parts.map((part) =>
+      pushProgress({
+        data: { entries: part, owner },
+        signal: AbortSignal.timeout(LIMIT_MS),
+      }).then(
+        ({ ok }) => ok,
+        () => {
+          again.later()
+          return false
+        }
+      )
     )
+  )
+  return saved.every(Boolean)
 }
 
-export async function syncProgress(isSignedIn: boolean) {
-  signedIn = isSignedIn
-  if (!isSignedIn) return again.done()
+// Gives true when the account and this browser have the same steps.
+export async function syncProgress(id: string | null) {
+  me = id
+  if (!id) {
+    again.done()
+    return false
+  }
+  if (claim(id)) {
+    mirrorCookie()
+    notify()
+  }
   let remote
   try {
-    remote = await pullProgress()
+    remote = await pullProgress({
+      data: { owner: id },
+      signal: AbortSignal.timeout(LIMIT_MS),
+    })
   } catch {
-    return again.later()
+    again.later()
+    return false
   }
   again.done()
-  // Signed out in the meantime.
-  if (!remote) return
+  // Signed out in the meantime, or somebody else signed in.
+  if (!remote || me !== id || (readOwner() ?? id) !== id) return false
   const local = localEntries()
   const toPush: { key: string; steps: number[] }[] = []
   for (const k of new Set([...Object.keys(local), ...Object.keys(remote)])) {
@@ -142,8 +188,16 @@ export async function syncProgress(isSignedIn: boolean) {
     if (merged.length !== mine.length) write(k, merged)
     if (merged.length !== theirs.length) toPush.push({ key: k, steps: merged })
   }
-  push(toPush)
   notify()
+  return push(toPush)
+}
+
+// After signing out. Steps that may not be in the account yet are set aside for when
+// they're back, see owner.ts.
+export function forgetProgress(saved: boolean) {
+  me = null
+  again.done()
+  claim(null, saved)
 }
 
 // Bumps when a step is completed or synced progress lands, so pages that stay
@@ -182,7 +236,7 @@ export function useProgress(slug: string, initial?: number[]) {
       const next = [...saved, i]
       // Re-reading after a failed save would drop the step that's only in state.
       if (write(slug, next)) notify()
-      push([{ key: slug, steps: next }])
+      void push([{ key: slug, steps: next }])
     },
     [slug]
   )

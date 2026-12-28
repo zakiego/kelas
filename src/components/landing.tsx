@@ -36,25 +36,21 @@ type StartLink = {
   returning?: boolean
 }
 
-// A new visitor starts at the very first lesson. Someone with progress goes to the
-// lesson Home would offer, or back into their last path when all of them are finished.
+// The lesson Home would offer. For a new visitor that's the first one of the goal they
+// picked, or of the first path. Someone with progress goes on where they were, or back
+// into their last path when all of them are finished.
 function useStartLink(): StartLink {
   const t = useUi().landing
   const { paths, tracks } = useLessons()
   const { snapshot, track } = useLoaderData({ from: "/" })
   const snap = useSnapshot(snapshot)
   const { stats, current } = homeStats(paths, tracks, track, snap)
-  if (!stats.some((s) => s.started))
-    return {
-      label: t.start,
-      path: paths[0].slug,
-      lesson: paths[0].levels[0].lessons[0].slug,
-    }
+  const returning = stats.some((s) => s.started)
   const at =
     current ?? stats.find((s) => s.path.slug === snap.last?.path) ?? stats[0]
   return {
-    label: t.continueLearning,
-    returning: true,
+    label: returning ? t.continueLearning : t.start,
+    returning,
     path: at.path.slug,
     lesson: (at.next ?? at.levels[0].lessons[0]).lesson.slug,
   }

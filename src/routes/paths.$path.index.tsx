@@ -32,7 +32,7 @@ import { cn } from "@/lib/utils"
 import { useState } from "react"
 
 export const Route = createFileRoute("/paths/$path/")({
-  loader: ({ params }) => {
+  loader: ({ params, context }) => {
     if (!english.getPath(params.path)) {
       // A path that got another address.
       const moved = english.paths.find((p) =>
@@ -45,7 +45,11 @@ export const Route = createFileRoute("/paths/$path/")({
       if (!moved) throw notFound()
       throw redirect({ to: "/paths/$path", params: { path: moved.slug } })
     }
-    return { path: params.path, snapshot: readSnapshot(), track: readTrack() }
+    return {
+      path: params.path,
+      snapshot: readSnapshot(context.learner),
+      track: readTrack(),
+    }
   },
   head: ({ params, match }) => {
     const path = lessonsIn(match.context.lang).getPath(params.path)
