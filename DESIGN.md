@@ -132,8 +132,18 @@ Glossary, the same in every path:
 | tray (the staging area) | nampan |
 | jar, tag (a commit, a branch) | toples, label |
 | history (in Git) | riwayat |
+| the night fair | pasar malam |
+| the booth, clerk, big book | loket, petugas, buku besar |
+| line (of people waiting) | antrean |
+| part (of a design) | bagian |
+| busy, full (a server) | sibuk, penuh |
+| to hold (a design) | tahan |
+| out of date (a cache) | basi |
+| file storage | penyimpanan file |
+| worker (of a queue) | worker |
+| copy (of a database) | salinan |
 
-Stay in English, because Indonesian developers say them that way: array, string, function, loop, object, type, field, union, slot, key, hash, hash table, bucket, collision, token, payload, header, signature, secret, session id, cookie, flag, script, server, browser, request, database, password, encode, component names, component, JSX, props, state, hook, effect, ref, focus, screen reader, dialog, switch, trigger, output, error, deploy, machine learning, model, loss, learning rate, gradient descent, training set, test set, weight, LLM, chatbot, prompt, temperature, context window, training, promise, closure, export, import, method, destructuring, response, status code, HTML, CSS, tag, element names, attribute names, placeholder, label (of a field), class, selector, padding, margin, border, flex, layout, DNS, GET, POST, https, link, tab, wifi, salt, reset, backup, library, password manager, cache, CDN, CORS, API, preflight, idempotent, JSON, fetch, stack, queue, tree, graph, call stack, query, join, primary key, foreign key, transaction, passkey, security key. Explain one in plain Indonesian where the lesson introduces it.
+Stay in English, because Indonesian developers say them that way: array, string, function, loop, object, type, field, union, slot, key, hash, hash table, bucket, collision, token, payload, header, signature, secret, session id, cookie, flag, script, server, browser, request, database, password, encode, component names, component, JSX, props, state, hook, effect, ref, focus, screen reader, dialog, switch, trigger, output, error, deploy, machine learning, model, loss, learning rate, gradient descent, training set, test set, weight, LLM, chatbot, prompt, temperature, context window, training, promise, closure, export, import, method, destructuring, response, status code, HTML, CSS, tag, element names, attribute names, placeholder, label (of a field), class, selector, padding, margin, border, flex, layout, DNS, GET, POST, https, link, tab, wifi, salt, reset, backup, library, password manager, cache, CDN, CORS, API, balancer, bottleneck, microservices, worker, preflight, idempotent, JSON, fetch, stack, queue, tree, graph, call stack, query, join, primary key, foreign key, transaction, passkey, security key. Explain one in plain Indonesian where the lesson introduces it.
 
 Code and what it prints stay in English, comments in code are translated. When a prompt names an output, put it in backticks, exactly as in `expected`.
 
@@ -575,3 +585,17 @@ Code and what it prints stay in English, comments in code are translated. When a
   - A file is three sheets: in the commit, staged, in the folder. The same letter is the same text, so nothing rests on color.
   - Room for the end result is there from the start, so nothing moves under the learner's hands.
   - Up and down walk through what was typed, and Tab finishes a command, a branch or a file on screen. It never knows the solution. Touch screens get a button to run a line and a row of signs.
+- 2026-12-28, a design under load: a step where the learner changes a design, opens the doors and sees what happens to a crowd. The orchestrator thread asked for something to do and not only to read, for Zaki's "desain beneran lengkap semua muanya". How it looks and works is the agent's pick, not Zaki's.
+  - The design is one list, in the order a request goes through it: a row for each part with its icon, a minus and a plus, and how busy it was. No canvas with boxes to drag, because that's fiddly on a phone and the order of the parts is never the question.
+  - What can't be changed is in the list too, like the one database, or nobody sees that it's the full one. A bar turns red at 100%, and the number is next to it.
+  - Every part counts as one more to keep running, balancer included, and that sum is under the list. It's why adding everything is never the answer.
+  - The chart has the people who come as a dashed line before the first run. After it, what's under the line is who got an answer, and stripes are who left without one, so it isn't only red. Below it is the line of people waiting. The scales belong to the crowd and not to the run, so two runs can be compared.
+  - It opens from left to right in 1.1 seconds, because it's time that goes by. With reduced motion it's there at once. Pointing at a second gives its numbers, and screen readers get five moments in words.
+  - The goals are above the chart, with the number next to each one, because on a phone the two fit on one screen after a run. Changing the design fades the old result, so nobody reads it as the new one.
+  - After it's right the design can still be changed and run again.
+- 2026-12-28, System design scenes: five drawn scenes for Basic in a world of their own, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
+  - The world is a fair at night under strings of lamps, in `fair-world.tsx`, with the path's own hue 5. One role each, the same in every scene: rabbits are visitors with their phones, a penguin with a red cap at a window is a server, and the turtle with the big book is the database. Ana has a blue scarf and Budi a green one, with their names.
+  - One idea each: a photo that goes from a phone into the book, a line that grows by ten a minute, four clerks who wait for one turtle, a board that still says 8:00, and a torn page that's gone in the copy too.
+  - Facts the drawings must keep: Ana keeps her photo, a copy travels. One rabbit in the line is 50 people, and the numbers on the sign are the ones from the text. The backup has Ana and Budi but not Siti, because she ordered today.
+  - A dotted arrow shows which way something went in a still picture. It has a dark edge, so it can be seen on the sky and on the wall of a booth.
+  - A fresh reader saw only the pictures, without captions, and got the idea of all five. After that the dotted arrows came, the sign says "each minute", the slips got bigger, the penguin stands at the board when it changes, and a dashed line shows where Siti was.
