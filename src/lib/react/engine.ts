@@ -48,9 +48,10 @@ const unpack = (name: "$server" | "$ui") => {
     )(MODULES, host.Promise)
   )
 }
-let ui: Record<string, object | undefined> | undefined
+type Parts = Record<string, object | undefined>
+let ui: Parts | undefined
 const inUi = (name: string) => {
-  ui ??= (unpack("$ui") as { parts: typeof ui } | undefined)?.parts ?? {}
+  ui ??= (unpack("$ui") as { parts: Parts } | undefined)?.parts ?? {}
   return ui[name]
 }
 export const modules = (name: string) => {
