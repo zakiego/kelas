@@ -467,5 +467,6 @@
   "how-llms-work/no-peeking": 6,
   "how-llms-work/one-block-many-times": 7,
   "how-llms-work/who-to-look-at": 6,
-  "how-llms-work/why-the-first-word-is-slow": 6
+  "how-llms-work/why-the-first-word-is-slow": 6,
+  "javascript/counting-loop": 7
 }
