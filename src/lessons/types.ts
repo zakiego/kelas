@@ -1,4 +1,6 @@
 import type { FigureName } from "@/components/lesson/figures/names"
+import type { Outcome } from "@/lib/git/look"
+import type { RepoView } from "@/lib/git/view"
 import type { Page } from "@/lib/page-check"
 
 export type CodeTest = { args: unknown[]; want: unknown }
@@ -9,8 +11,9 @@ export type Snippet = {
   // Worked out while building, never written by hand: how many characters, and the
   // color they have.
   colors?: ColorRun[]
-  // Only for SQL: run it on the step's `db` while building and show the rows that come
-  // back under it, in `gives`.
+  // Run it while building. For SQL that's on the step's `db`, and `gives` gets the rows
+  // that come back. For Git it's in the step's project, and the sample shows what every
+  // command says.
   run?: true
   gives?: string
 }
@@ -19,7 +22,7 @@ export type ColorRun = [length: number, color: string]
 export type GivenFile = { name: string; src: string; folded?: true }
 
 export type WriteLang =
-  "js" | "ts" | "tsx" | "jsx" | "go" | "http" | "py" | "sql" | "html"
+  "js" | "ts" | "tsx" | "jsx" | "go" | "http" | "py" | "sql" | "html" | "git"
 
 // The database a step is about. Every run starts with a new one.
 export type OnDatabase = {
@@ -40,6 +43,17 @@ export type GivenTable = {
   rows: string
   more?: number
   folded?: true
+}
+
+// The project a step with Git is about.
+export type OnRepo = {
+  // Hidden commands that make it. The learner starts where they end, see README.md.
+  setup?: string
+  // What to draw of it: the commits, the three places a file is in, and the commits on
+  // the server. Steps in a terminal draw the commits and the files on their own.
+  see?: readonly ("graph" | "files" | "server")[]
+  // Worked out from those while building, never written by hand.
+  view?: RepoView
 }
 
 // What every step has where the learner writes the code from an empty editor. It's
@@ -99,10 +113,25 @@ export type PageCheck = {
   swap?: [from: string, to: string][]
 }
 
+// A step in a terminal, where the learner types real Git commands. It's checked by what
+// the project looks like afterwards, never by what they typed.
+export type GitBlock = WriteStep &
+  OnRepo & {
+    lang: "git"
+    // What has to be true, most basic first. The first one that isn't gets told, so `say`
+    // is what's wrong now, never which command to type. `ok` can only use `repo`: the
+    // build writes it down as text.
+    goal: RepoCheck[]
+    // Hidden commands that run on a copy afterwards, like a teammate who pulls. The
+    // checks see how that went in `repo.next`.
+    next?: string
+  }
+export type RepoCheck = { say: string; ok: (repo: Outcome) => boolean }
+
 // A step where the learner's code runs and prints something.
 export type WriteBlock = WriteStep &
   OnDatabase & {
-    lang: Exclude<WriteLang, "html">
+    lang: Exclude<WriteLang, "html" | "git">
     // What it prints. In an sql step these are the rows, as a table in text:
     // "title | price\nDune | 12".
     // Leave it empty in a step with `tests`.
@@ -248,39 +277,42 @@ export type Plot = {
 
 // A step where the answer is a decision about each thing on a list. All the cards are on
 // screen, and the learner puts each one in a named group.
-export type SortBlock = OnDatabase & {
-  kind: "sort"
-  title: string
-  question: string
-  code?: Snippet
-  // Two or three, named in one to three words.
-  groups: [string, string] | [string, string, string]
-  items: {
-    // A real situation, so the answer needs the idea and not a word it shares with
-    // the group's name.
-    text: string
-    // Which group it belongs in, from 0.
-    group: number
-    // Shows once the card is marked. It says what to look at, never the group's name.
-    why: string
-  }[]
-  // The question to ask about every card. Shows on the second wrong try.
-  hint: string
-}
+export type SortBlock = OnDatabase &
+  OnRepo & {
+    kind: "sort"
+    title: string
+    question: string
+    code?: Snippet
+    // Two or three, named in one to three words.
+    groups: [string, string] | [string, string, string]
+    items: {
+      // A real situation, so the answer needs the idea and not a word it shares with
+      // the group's name.
+      text: string
+      // Which group it belongs in, from 0.
+      group: number
+      // Shows once the card is marked. It says what to look at, never the group's name.
+      why: string
+    }[]
+    // The question to ask about every card. Shows on the second wrong try.
+    hint: string
+  }
 
 export type Block =
   | WriteBlock
   | PageBlock
+  | GitBlock
   | SortBlock
-  | (OnDatabase & {
-      kind: "read"
-      title: string
-      body: string
-      figure?: FigureName
-      code?: Snippet
-      // The same sample in Python.
-      python?: Snippet
-    })
+  | (OnDatabase &
+      OnRepo & {
+        kind: "read"
+        title: string
+        body: string
+        figure?: FigureName
+        code?: Snippet
+        // The same sample in Python.
+        python?: Snippet
+      })
   | {
       kind: "hash-lab"
       title: string
@@ -294,27 +326,29 @@ export type Block =
       // One word that takes at least this many tokens finishes the step.
       pieces: number
     }
-  | (OnDatabase & {
-      kind: "quiz"
-      title: string
-      question: string
-      code?: Snippet
-      python?: Snippet
-      options: string[]
-      answer: number
-      why: string
-    })
-  | (OnDatabase & {
-      // The learner explains something in their own words and the AI checks it.
-      kind: "essay"
-      title: string
-      question: string
-      // What the question is about, like code with a mistake in it.
-      code?: Snippet
-      // Every idea a good answer has to cover. Teach them all before this step.
-      points: string[]
-      sample: string
-    })
+  | (OnDatabase &
+      OnRepo & {
+        kind: "quiz"
+        title: string
+        question: string
+        code?: Snippet
+        python?: Snippet
+        options: string[]
+        answer: number
+        why: string
+      })
+  | (OnDatabase &
+      OnRepo & {
+        // The learner explains something in their own words and the AI checks it.
+        kind: "essay"
+        title: string
+        question: string
+        // What the question is about, like code with a mistake in it.
+        code?: Snippet
+        // Every idea a good answer has to cover. Teach them all before this step.
+        points: string[]
+        sample: string
+      })
   | {
       kind: "code"
       title: string

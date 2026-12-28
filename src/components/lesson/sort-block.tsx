@@ -3,6 +3,7 @@ import { CheckIcon, XIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useDraft } from "@/hooks/use-draft"
 import { useUi } from "@/i18n"
+import { GivenRepo } from "./given-repo"
 import { GivenTables } from "./rows-table"
 import { CodeSnippet, RichText } from "./snippet"
 import type { SortBlock as Block } from "@/lessons/types"
@@ -167,6 +168,7 @@ export function SortBlock({ block, draftKey, done = false, ...props }: Props) {
         <RichText text={block.question} />
       </p>
       <GivenTables tables={block.tables} />
+      <GivenRepo repo={block} />
       {block.code && (
         <div className="mt-3">
           <CodeSnippet code={block.code} />
