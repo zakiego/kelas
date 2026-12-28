@@ -39,6 +39,7 @@ import { react } from "@/lib/react"
 import { recover } from "@/lib/release"
 import { warmCounter, warmRunner } from "@/lib/run-code"
 import { sql } from "@/lib/sql"
+import { readTable, type Table } from "@/lib/sql-table"
 import { warmTypes } from "@/lib/type-check"
 import type { PageBlock, WriteBlock as CodeBlock } from "@/lessons/types"
 import { cn } from "@/lib/utils"
@@ -254,7 +255,9 @@ export function WriteBlock({
           {ui.common.correct}
         </p>
       )}
-      {!page.look.quiet && PageHeard && <PageHeard shown={framed} />}
+      {!page.look.quiet && PageHeard && (
+        <PageHeard shown={framed} named={page.look.whole} />
+      )}
       {page.look.quiet && !right && (
         <p className="text-xs text-muted-foreground">
           {pages()?.words[ui.lang].liveNote}
@@ -262,6 +265,8 @@ export function WriteBlock({
       )}
     </div>
   )
+  // What was tried afterwards is one table, with theirs next to how it should be.
+  const comparing = !!program && !!grade?.table && !offline && triedIn(program)
   const output = program && (
     <div
       className={cn(
@@ -280,11 +285,25 @@ export function WriteBlock({
           className="mb-3 split:min-h-10 split:overflow-y-auto"
           aria-live="polite"
         >
-          <Label>
-            {lang !== "sql" ? t.yours : block.sim ? t.afterYours : t.rowsYours}
-          </Label>
+          {!(grade.table && triedIn(program)) && (
+            <Label>
+              {lang !== "sql"
+                ? t.yours
+                : block.sim
+                  ? t.afterYours
+                  : t.rowsYours}
+            </Label>
+          )}
           {grade.table ? (
-            <Rows rows={grade.table} />
+            triedIn(program) ? (
+              <Tried
+                block={program}
+                want={program.expected}
+                yours={grade.table}
+              />
+            ) : (
+              <Rows rows={grade.table} />
+            )
           ) : (
             grade.logs.map((l, i) => (
               <p
@@ -321,7 +340,7 @@ export function WriteBlock({
           ))}
         </div>
       )}
-      {(right || !program.tests) && (
+      {(right || !program.tests) && !(comparing && !right) && (
         <Label>
           {right && (
             <CheckIcon className="size-3.5 text-ok" aria-hidden="true" />
@@ -338,9 +357,15 @@ export function WriteBlock({
       {program.tests ? (
         <TestReport block={program} grade={grade} solved={right} />
       ) : lang === "sql" ? (
-        <div aria-live="polite">
-          <Rows rows={program.expected} />
-        </div>
+        (right || !comparing) && (
+          <div aria-live="polite">
+            {triedIn(program) ? (
+              <Tried block={program} want={program.expected} />
+            ) : (
+              <Rows rows={program.expected} />
+            )}
+          </div>
+        )
       ) : (
         <p
           className="[overflow-wrap:anywhere] whitespace-pre-wrap"
@@ -486,19 +511,34 @@ export function WriteBlock({
                     >
                       <RichText text={noteText(ui, block, note)} />
                     </p>
-                    {program && note.kind === "case" && note.table && (
-                      <div className="flex w-full min-w-0 flex-col text-foreground">
-                        <Label>
-                          {program.sim ? t.afterYours : t.rowsYours}
-                        </Label>
-                        <Rows rows={note.table} />
-                        <div className="h-3" />
-                        <Label>
-                          {program.sim ? t.afterShould : t.rowsShould}
-                        </Label>
-                        <Rows rows={program.cases![note.at].expected} />
-                      </div>
-                    )}
+                    {program &&
+                      note.kind === "case" &&
+                      note.table &&
+                      triedIn(program) && (
+                        <div className="w-full min-w-0 text-foreground">
+                          <Tried
+                            block={program}
+                            want={program.cases![note.at].expected}
+                            yours={note.table}
+                          />
+                        </div>
+                      )}
+                    {program &&
+                      note.kind === "case" &&
+                      note.table &&
+                      !triedIn(program) && (
+                        <div className="flex w-full min-w-0 flex-col text-foreground">
+                          <Label>
+                            {program.sim ? t.afterYours : t.rowsYours}
+                          </Label>
+                          <Rows rows={note.table} />
+                          <div className="h-3" />
+                          <Label>
+                            {program.sim ? t.afterShould : t.rowsShould}
+                          </Label>
+                          <Rows rows={program.cases![note.at].expected} />
+                        </div>
+                      )}
                   </Fragment>
                 ))}
               {solo && <p>{t.noHints}</p>}
@@ -530,13 +570,52 @@ export function WriteBlock({
   )
 }
 
+const FRAMED = "rounded-lg bg-card ring-1 ring-foreground/10"
+
 // Rows in a frame of their own, so it's clear where a wide table is cut off.
 const Rows = ({ rows }: Pick<ComponentProps<typeof RowsTable>, "rows">) => (
-  <RowsTable
-    rows={rows}
-    className="rounded-lg bg-card ring-1 ring-foreground/10"
-  />
+  <RowsTable rows={rows} className={FRAMED} />
 )
+
+const triedIn = ({ expected }: CodeBlock) =>
+  expected.startsWith("what | result")
+
+// What an sql step tried afterwards, and how it went. In one table, because nobody can
+// compare eight rows with eight other rows further down.
+function Tried({
+  block: { outcomes = [] },
+  want,
+  yours,
+}: {
+  block: CodeBlock
+  want: string
+  yours?: Table
+}) {
+  const t = useUi().write
+  const say = (result?: string | null) =>
+    t.outcomes[result ?? ""] ?? result ?? null
+  const { rows } = readTable(want)
+  return (
+    <RowsTable
+      prose
+      off={rows.flatMap(([, result], i) =>
+        yours && yours.rows.at(i)?.[1] !== result ? [i] : []
+      )}
+      rows={{
+        columns: yours
+          ? [t.tried, t.triedYours, t.triedShould]
+          : [t.tried, t.triedShould],
+        // The lesson has these in English. A translation has them in `outcomes`.
+        rows: rows.map(([what, result], i) => [
+          outcomes.at(i) ?? what,
+          ...(yours ? [say(yours.rows.at(i)?.[1])] : []),
+          say(result),
+        ]),
+      }}
+      className={FRAMED}
+    />
+  )
+}
 
 // What the learner's `?` stand for, like a text someone typed in a search box.
 function Values({ values }: { values: readonly (string | number)[] }) {

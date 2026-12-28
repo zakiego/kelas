@@ -253,7 +253,7 @@ function detachedAt(repo: Repo) {
     [`refs/tags/${to}`, `refs/remotes/${to}`].find((r) => repo.refs.has(r))
   return {
     id,
-    name: ref && target(repo, repo.refs.get(ref)) === id ? to! : short(id),
+    name: ref && target(repo, repo.refs.get(ref)) === id ? to : short(id),
   }
 }
 
@@ -613,7 +613,9 @@ export function show(ctx: Ctx, args: string[]) {
       `your current branch '${branchOf(repo)}' does not have any commits yet`
     )
   things.forEach((thing, i) => {
-    const [rev, path] = thing.split(/:([\s\S]*)/)
+    const cut = thing.indexOf(":")
+    const rev = cut < 0 ? thing : thing.slice(0, cut)
+    const path = cut < 0 ? undefined : thing.slice(cut + 1)
     if (path !== undefined) {
       const id = rev === "" ? undefined : find(repo, rev)
       if (rev !== "" && !id) fatal(`invalid object name '${rev}'.`)
@@ -700,7 +702,7 @@ export function reflog(ctx: Ctx, args: string[]) {
 }
 
 export const badPath = (specs: string[], files: Iterable<string>) => {
-  const [first] = missed(specs, files)
+  const first = missed(specs, files).at(0)
   if (first !== undefined)
     fail(1, `error: pathspec '${first}' did not match any file(s) known to git`)
 }

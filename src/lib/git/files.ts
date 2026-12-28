@@ -48,10 +48,10 @@ export function add(ctx: Ctx, args: string[]) {
     (p) =>
       known(p) || (!o.on.has("update") && (!ignored(p) || skipped.includes(p)))
   )
-  const [lost] = missed(
+  const lost = missed(
     specs.filter((s) => s !== "."),
     [...all, ...repo.index.keys(), ...repo.clashes.keys(), ...folder.dirs]
-  )
+  ).at(0)
   if (lost !== undefined) fatal(`pathspec '${lost}' did not match any files`)
   for (const path of [...repo.index.keys(), ...repo.clashes.keys()])
     if (chosen(path) && !folder.files.has(path)) {
@@ -82,7 +82,7 @@ export function removeFiles(ctx: Ctx, args: string[]) {
   const paths = [
     ...new Set([...repo.index.keys(), ...repo.clashes.keys()]),
   ].sort()
-  const [lost] = missed(specs, paths)
+  const lost = missed(specs, paths).at(0)
   if (lost !== undefined) fatal(`pathspec '${lost}' did not match any files`)
   const dir = specs.find((s) => !paths.includes(s) && !/[*?]/.test(s))
   if (dir !== undefined && !o.on.has("r"))
@@ -247,7 +247,7 @@ export function reset(ctx: Ctx, args: string[]) {
     "-q --quiet",
   ])
   if (o.on.has("keep")) cant("resetKeep")
-  const [first] = o.rest
+  const first = o.rest.at(0)
   const isRev = first !== undefined && !!find(repo, first)
   const paths = [...o.rest.slice(isRev ? 1 : 0), ...(o.paths ?? [])]
   const how = ["soft", "hard", "mixed"].find((h) => o.on.has(h))

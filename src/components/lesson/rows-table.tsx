@@ -9,12 +9,22 @@ type Props = {
   rows: string | Table
   // Rows that aren't here.
   more?: number
+  // The first column is a sentence, so it wraps and what's next to it stays in sight.
+  prose?: boolean
+  // Rows that aren't what they should be, by number.
+  off?: readonly number[]
   className?: string
 }
 
 // Rows from a database. A wide table scrolls sideways inside its own frame, so the page
 // never does, and a cell stays on one line, so a row stays a row.
-export function RowsTable({ rows, more = 0, className }: Props) {
+export function RowsTable({
+  rows,
+  more = 0,
+  prose,
+  off = [],
+  className,
+}: Props) {
   const t = useUi().write
   const table = typeof rows === "string" ? readTable(rows) : rows
   const numbers = table.columns.map(
@@ -34,7 +44,12 @@ export function RowsTable({ rows, more = 0, className }: Props) {
         className
       )}
     >
-      <table className="w-max min-w-full border-collapse text-left tabular-nums">
+      <table
+        className={cn(
+          "border-collapse text-left align-top tabular-nums",
+          prose ? "w-full" : "w-max min-w-full"
+        )}
+      >
         <thead>
           <tr className="border-b border-foreground/15 text-foreground/70">
             {table.columns.map((c, i) => (
@@ -53,13 +68,23 @@ export function RowsTable({ rows, more = 0, className }: Props) {
         </thead>
         <tbody>
           {table.rows.map((row, r) => (
-            <tr key={r} className="border-b border-foreground/5 last:border-0">
+            <tr
+              key={r}
+              className={cn(
+                "border-b border-foreground/5 align-top last:border-0",
+                off.includes(r) && "bg-bad-soft"
+              )}
+            >
               {row.map((cell, i) => (
                 <td
                   key={i}
                   className={cn(
                     "px-2 py-1 first:pl-3 last:pr-3 sm:first:pl-4 sm:last:pr-4",
-                    numbers[i] && "text-right"
+                    numbers[i] && "text-right",
+                    prose &&
+                      (i
+                        ? "w-px"
+                        : "font-sans [overflow-wrap:anywhere] whitespace-normal")
                   )}
                 >
                   {cell ?? (

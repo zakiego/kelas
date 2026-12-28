@@ -66,9 +66,11 @@ const KEPT = [
   /\bYou have mail\b/g,
   /\bSent to (?:Ana|Budi)\b/g,
   /\b\w+=\{[^}]*\}/g, // a prop
+  /\{ is: [^}]*\}/g, // the shape of a state
+  /\bAna (?:Dewi|Putri)\b/g,
   /\blist\[0\]/g,
   /\bphotos\.\w+/g, // scopes
-  /\bPage</g,
+  /\bPage\b/g, // a component in most lessons
   /\bfor \w+(?:, \w+)* in \w+/g,
   /https?:\/\/\S+/g, // addresses, what's after their ?, and types of content
   /\b[\w-]+=[\w&=-]+/g,
@@ -82,14 +84,15 @@ let inPython = false
 // Strings that are the same in both languages on purpose: code, names, numbers and
 // terms Indonesian developers use in English.
 const SAME_OK =
-  /^[^a-zA-Z]*$|^[@\w./-]+(?: ?(?:=|:=) ?\d+)?$|^(?:Go|TypeScript|JavaScript|React|Web developer|Input|Roadmap|Hash|Big O|Stack|Queue|Trees?|Graphs?|[()[\]a]+|O\([^)]*\)|Machine learning|Loss \d+|Access token|Refresh token|Go 1 true|"Go" 1 true|"42"|4 \+ 2|(?:var|const) x = 1|Hi, \w+|ages? .*|a 97, b 98, c 99, d 100|Hash (?:act|cat|hi|3)|Header, payload, signature|Push "hat"|P@ssw0rd!2026|Ana&Budi12081994|undefined: \w+|Sidebar|number \| boolean|Promise<string>|\{"id".*\}|(?:const c|if \(first).*|Age: \w+|\[.*\]|\{.*\}|[\w.]+\(.*\)|[a-d](?: [a-d])+)$/
+  /^[^a-zA-Z]*$|^[@\w./-]+(?: ?(?:=|:=) ?\d+)?$|^(?:Go|TypeScript|JavaScript|React|Web developer|Input|Roadmap|Hash|Big O|Stack|Queue|Heap|Trees?|Graphs?|[()[\]a]+|O\([^)]*\)|Machine learning|Loss \d+|Access token|Refresh token|Go 1 true|"Go" 1 true|"42"|4 \+ 2|(?:var|const) x = 1|Hi, \w+|ages? .*|a 97, b 98, c 99, d 100|Hash (?:act|cat|hi|3)|Header, payload, signature|Push "hat"|P@ssw0rd!2026|Ana&Budi12081994|undefined: \w+|Sidebar|number \| boolean|Promise<string>|\{"id".*\}|(?:const c|if \(first).*|Age: \w+|\[.*\]|\{.*\}|[\w.]+\(.*\)|[a-d](?: [a-d])+)$/
 
 // The same for what a program prints, as the options of a quiz.
 const PRINTS =
   /^I'm \w+$|^`expect\(.*\)`$|^(?:[a-e]|\d|timer|end)(?: (?:[a-e]|\d|timer|end))+$/
 
 function words(where, english, other) {
-  if (/[\u2013\u2014]|--(?!\w)/.test(other))
+  // In SQL -- starts a comment, so it can be code or what an attacker types.
+  if (/[\u2013\u2014]|--(?!\w)/.test(other.replace(/`[^`]*`|= 1 --/g, "")))
     bad(where, `has a long dash: ${other}`)
   if ((other.match(/`/g) ?? []).length % 2)
     bad(where, `odd backticks: ${other}`)
@@ -185,6 +188,8 @@ const logic = (b) =>
   JSON.stringify({
     ...b,
     ...Object.fromEntries(Object.keys(text(b)).map((k) => [k, undefined])),
+    // Compared with the comments in `sim` further down.
+    outcomes: undefined,
     code: b.code && b.code.lang,
     cases: b.cases?.map((c) => ({ ...c, when: 0 })),
     probes: b.types?.probes?.map((p) => ({ ...p, say: 0 })),
@@ -214,13 +219,19 @@ const defined = (o) =>
   Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined))
 const bareCode = (src) =>
   src
+    .replace(/\/\*.*?\*\//g, "")
     .split("\n")
     .map((l) => l.replace(/(^|\s)(?:\/\/|#|--) .*/, "").trimEnd())
     .join("\n")
 const comments = (src) =>
   src
     .split("\n")
-    .flatMap((l) => /(?:^|\s)(?:\/\/|#|--) (.*)/.exec(l)?.[1] ?? [])
+    .flatMap(
+      (l) =>
+        /(?:^|\s)(?:\/\/|#) (.*)/.exec(l)?.[1] ??
+        /\/\* (.*?) \*\//.exec(l)?.[1].replace(/<.*>/, "") ??
+        []
+    )
 
 // A sorting step has to fit a phone and can't give itself away.
 function checkSort(where, { groups, items, hint }) {
@@ -381,6 +392,13 @@ for (const [p, path] of english.paths.entries()) {
         }
       }
       await checkRows(where, block)
+      // Learners read what was tried afterwards.
+      const attempts = [
+        ...((block.lang === "sql" && block.sim) || "").matchAll(/^-- (.+)$/gm),
+      ].map((m) => m[1])
+      if (attempts.length !== (mine.outcomes?.length ?? 0))
+        bad(where, `needs ${attempts.length} \`outcomes\` in the translation`)
+      else walk(`${where} outcomes`, attempts, mine.outcomes ?? [])
       if (block.kind === "sort")
         for (const b of [block, mine]) checkSort(where, b)
       if (block.kind !== "write") continue
@@ -403,12 +421,14 @@ for (const [p, path] of english.paths.entries()) {
           block.web,
           block.app,
           block.files?.flatMap((f) => [f.name, f.src]).join("\n"),
+          // What a page says, without its tags.
+          block.lang === "html" && block.solution.replace(/<[^>]*>/g, ""),
           block.types?.probes?.map((p) => p.code).join("\n"),
           'String(5) Number("5") for...in any { handle(event: T): void }',
-          "div undefined disabled={true} main",
-          "toPay(80, 0)",
+          'main div undefined null key={Math.random()} useMemo(() => work(a), [a]) slice(start, end) startTransition(() => { … }) disabled={true} { is: "done", books } { is: "failed" }',
+          "toPay(80, 0) vi.advanceTimersByTime(ms)",
           'a[a > 4] DRINKS.index("latte")',
-          'break split atob Date.now() exp $ true false name=value tokens.delete(id) Map Cache-Control: no-cache rows.slice(2, 4) loadPage(1) { items, more } find(text, signal) includes shift Math.floor(2.5) "ana" < "budi"'
+          '#000 #fff break split atob Date.now() exp $ true false name=value tokens.delete(id) Map Cache-Control: no-cache rows.slice(2, 4) loadPage(1) { items, more } find(text, signal) includes shift Math.floor(2.5) "ana" < "budi"'
         )
         .join("\n")
       for (const [, name] of mine.prompt.matchAll(/`([^`]+)`/g))
@@ -644,7 +664,9 @@ for (const [path, code] of english.paths.flatMap((p) =>
           const field =
             /^\.\w+$/.test(sign) &&
             (known.includes(name) || solution.includes(`${name} = `))
-          const given = known.includes(`def ${name}(`)
+          // Something the given code makes, like `isOver: () =>` in an object.
+          const given =
+            known.includes(`def ${name}(`) || known.includes(`${name}: (`)
           if (
             known.includes(sign) ||
             field ||

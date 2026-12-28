@@ -94,10 +94,13 @@ const Smile = ({
 export const Duck = ({
   brush = 0,
   left,
+  holds,
 }: {
   // How far the arm with the brush is up, in degrees.
   brush?: number
   left?: boolean
+  // Something else than the brush, drawn around the end of its wing.
+  holds?: ReactNode
 }) => (
   <>
     <ellipse rx={30} ry={4} fill={ink.dark} opacity={0.18} />
@@ -115,13 +118,19 @@ export const Duck = ({
         fill={ink.duck}
       />
       <Move to={[0, -32]} turn={-brush}>
-        <path d="M20-9 45-22" stroke={ink.wood} strokeWidth={3.4} />
-        <path
-          d="M43-26q7-5 12-3-2 6-9 8Z"
-          fill={ink.apple}
-          stroke={ink.dark}
-          strokeWidth={1}
-        />
+        {holds ? (
+          <g transform="translate(24 -8)">{holds}</g>
+        ) : (
+          <>
+            <path d="M20-9 45-22" stroke={ink.wood} strokeWidth={3.4} />
+            <path
+              d="M43-26q7-5 12-3-2 6-9 8Z"
+              fill={ink.apple}
+              stroke={ink.dark}
+              strokeWidth={1}
+            />
+          </>
+        )}
         <path d="M-12-8Q4-16 24-12 26-2 10 5-8 8-12-8Z" fill={ink.wing} />
       </Move>
       <circle cx={8} cy={-64} r={20} fill={ink.duck} />
@@ -442,15 +451,19 @@ export const Says = ({
   // How far the bubble is to the right of its point.
   side?: number
   children: ReactNode
-}) => (
-  <>
-    <path
-      d={`M${side - w / 2 + 11}-46H${side + w / 2 - 11}a10 10 0 0 1 10 10v14a10 10 0 0 1-10 10H${side > 0 ? 18 : 7}L0 0${side > 0 ? " 6" : "-7"}-12H${side - w / 2 + 11}a10 10 0 0 1-10-10v-14a10 10 0 0 1 10-10Z`}
-      fill={ink.white}
-      stroke={ink.dark}
-      strokeWidth={1.8}
-      strokeLinejoin="round"
-    />
-    <g transform={at0([side, -29])}>{children}</g>
-  </>
-)
+}) => {
+  // Where the point leaves the bubble, always along its straight edge.
+  const tail = Math.min(Math.max(0, side - w / 2 + 20), side + w / 2 - 20)
+  return (
+    <>
+      <path
+        d={`M${side - w / 2 + 11}-46H${side + w / 2 - 11}a10 10 0 0 1 10 10v14a10 10 0 0 1-10 10H${tail + 7}L0 0 ${tail - 7}-12H${side - w / 2 + 11}a10 10 0 0 1-10-10v-14a10 10 0 0 1 10-10Z`}
+        fill={ink.white}
+        stroke={ink.dark}
+        strokeWidth={1.8}
+        strokeLinejoin="round"
+      />
+      <g transform={at0([side, -29])}>{children}</g>
+    </>
+  )
+}

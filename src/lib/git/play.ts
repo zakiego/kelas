@@ -84,7 +84,8 @@ function off(a: string, b: string) {
 type Out = Pick<Ctx, "say" | "note">
 
 function runGit(world: World, folder: Folder, args: string[], out: Out) {
-  const [name, ...rest] = args
+  const name = args.at(0)
+  const rest = args.slice(1)
   if (name === undefined) throw new Unknown("command", "git")
   if (name === "--version" || name === "version")
     return out.say("git version 2.54.0")
@@ -116,7 +117,7 @@ function runGit(world: World, folder: Folder, args: string[], out: Out) {
 
 function init(world: World, folder: Folder, args: string[], { say }: Out) {
   const o = options("init", args, ["-b= --initial-branch=", "--bare"])
-  const [where] = o.rest
+  const where = o.rest.at(0)
   if (o.on.has("bare") && where && onServer(world, where))
     return initServer(world, where, say)
   if (where || o.on.has("bare")) cant("initWhere")
@@ -202,7 +203,8 @@ const PROGRAMS: Record<string, Program> = {
     world.at = name
   },
   ls: (world, folder, args, { say }) => {
-    const [only, more] = here(none(args, "ls", "a1"))
+    const asked = here(none(args, "ls", "a1"))
+    const [only, more] = [asked.at(0), asked.at(1)]
     if (more !== undefined) throw new Unknown("cant", "lsMany")
     const all = args.some((a) => /^-1*a/.test(a))
     if (only !== undefined && folder.files.has(only)) return say(only)
@@ -331,14 +333,14 @@ function runOne(world: World, command: Command, answer: Answer) {
     say: (...more) => void said.push(...more.flatMap((l) => l.split("\n"))),
     note: (key, ...args) => void answer.notes.push({ key, args }),
   }
-  const [name, ...args] = spread(folder, command)
+  const [name = "", ...args] = spread(folder, command)
   answer.code = 0
   try {
     if (name === "git") runGit(world, folder, args, out)
-    else if (name !== undefined && Object.hasOwn(PROGRAMS, name))
+    else if (Object.hasOwn(PROGRAMS, name))
       PROGRAMS[name](world, folder, args, out, command.given)
     else if (EDITORS.includes(name)) throw new Unknown("cant", "editorProgram")
-    else if (name !== undefined) throw new Unknown("program", name)
+    else if (name) throw new Unknown("program", name)
   } catch (err) {
     if (err instanceof Stop) {
       // Errors go to the screen, also when the rest goes to a file.

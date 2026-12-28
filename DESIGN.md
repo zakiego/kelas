@@ -44,6 +44,12 @@ Glossary, the same in every path:
 | notebook (state) | buku catatan |
 | name tag (a `key`) | tanda pengenal |
 | the parent (of a component) | induk |
+| to plug in, to pull out (an effect) | memasang, mencabut |
+| cleanup | pembersihan |
+| doorman (`memo`) | penjaga pintu |
+| kitchen, table (server, browser) | dapur, meja |
+| pocket (a ref) | saku |
+| slip (an action) | slip |
 | both, either, not | dan, atau, bukan |
 | canceled | dibatalkan |
 | copy, original | salinan, yang asli |
@@ -59,6 +65,9 @@ Glossary, the same in every path:
 | broken copy, rewrite | salinan yang rusak, ditulis ulang |
 | edge, limit | batas |
 | plank, barrier (of the bridge) | papan, palang |
+| stand-in, mock | pengganti, mock |
+| cardboard | karton |
+| to swap (the clock) | menukar |
 | load (from a server) | muat, memuat |
 | address (of a page) | alamat |
 | answer (of a server) | jawaban |
@@ -87,6 +96,12 @@ Glossary, the same in every path:
 | sealed parcel, inspector (`unknown`, `satisfies`) | paket tersegel, petugas pemeriksa |
 | gate, mold (a conditional type, `infer`) | gerbang, cetakan |
 | tag on a key (a brand) | gantungan kunci |
+| heading, level 2 (of a page) | judul, tingkat 2 |
+| field (of a form) | kolom |
+| sign, stall (headings) | papan nama, lapak |
+| rule (CSS), property, value | aturan, properti, nilai |
+| row, next to each other | jajaran, berjajar |
+| bigger text (the browser's setting) | teks yang lebih besar (never "huruf besar", that's capitals) |
 | vet for cats (variance) | dokter kucing |
 | step (of work) | langkah |
 | round (of a loop) | putaran |
@@ -107,13 +122,15 @@ Glossary, the same in every path:
 | pile (a stack), line (a queue) | tumpukan, antrean |
 | recursion, a function that calls itself | rekursi, function yang memanggil dirinya |
 | ring (of a search) | lingkaran |
+| window (over a list) | jendela |
+| stop (on a route) | tujuan |
 | commit, branch, merge, stash | commit, branch, merge, stash |
 | conflict | konflik |
 | tray (the staging area) | nampan |
 | jar, tag (a commit, a branch) | toples, label |
 | history (in Git) | riwayat |
 
-Stay in English, because Indonesian developers say them that way: array, string, function, loop, object, type, field, union, slot, key, hash, hash table, bucket, collision, token, payload, header, signature, secret, session id, cookie, flag, script, server, browser, request, database, password, encode, component names, component, JSX, props, state, hook, effect, ref, focus, screen reader, dialog, switch, trigger, output, error, deploy, machine learning, model, loss, learning rate, gradient descent, training set, test set, weight, LLM, chatbot, prompt, temperature, context window, training, promise, closure, export, import, method, destructuring, response, status code, DNS, GET, POST, https, link, tab, wifi, salt, reset, backup, library, password manager, cache, CDN, CORS, API, preflight, idempotent, JSON, fetch, stack, queue, tree, graph, call stack, query, join, primary key, foreign key, transaction, passkey, security key. Explain one in plain Indonesian where the lesson introduces it.
+Stay in English, because Indonesian developers say them that way: array, string, function, loop, object, type, field, union, slot, key, hash, hash table, bucket, collision, token, payload, header, signature, secret, session id, cookie, flag, script, server, browser, request, database, password, encode, component names, component, JSX, props, state, hook, effect, ref, focus, screen reader, dialog, switch, trigger, output, error, deploy, machine learning, model, loss, learning rate, gradient descent, training set, test set, weight, LLM, chatbot, prompt, temperature, context window, training, promise, closure, export, import, method, destructuring, response, status code, HTML, CSS, tag, element names, attribute names, placeholder, label (of a field), class, selector, padding, margin, border, flex, layout, DNS, GET, POST, https, link, tab, wifi, salt, reset, backup, library, password manager, cache, CDN, CORS, API, preflight, idempotent, JSON, fetch, stack, queue, tree, graph, call stack, query, join, primary key, foreign key, transaction, passkey, security key. Explain one in plain Indonesian where the lesson introduces it.
 
 Code and what it prints stay in English, comments in code are translated. When a prompt names an output, put it in backticks, exactly as in `expected`.
 
@@ -490,6 +507,38 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Snapshot: a slow snail carries a copy of an old painting. The copy never changes, however long the walk takes, and that's the whole idea.
   - Keys: a balloon belongs to a place, or to a name tag. Ana looks sad when Zul has her balloon.
   - A fresh reader saw only the pictures and got the idea of all three. After that the arm comes from outside the picture, the brush doesn't cross the beak, everybody holds their balloon with a paw, and it's clear that the snail is the one talking.
+- 2026-12-28, HTML and CSS scenes: four drawn scenes in a world of their own, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
+  - The world is a kite maker's yard under a sea green sky, in `kite-world.tsx`. The path's own hue is 205, because two others have 170 already. Pak Tarno wears a straw hat. Bamboo is what something is, paper is how it looks. Names from the code hang on paper tags.
+  - Budi is blind in this path: dark glasses, a white cane and one earphone. He's never lost because of that, only because of the page. With signs he's as quick as anyone.
+  - Mobile: parts hang from the part they're in. The list moves and its kites come along, which no diagram of boxes shows as well.
+  - Market: with `h2` signs two jumps are enough. Without them the same words are still there, painted big on the cloth, and he has to pass everything.
+  - Twins: from the front `button` and `div` are the same kite. The back and the wind tell the difference.
+  - Wall: padding has the color of the frame's inside, margin is only wall.
+  - A picture is only for an idea the live page can't show by itself. The other lessons have none, because the page next to the editor already does it.
+- 2026-12-28, React scenes for Intermediate: three more in the same attic, in `studio-app-scenes.tsx`. The agent's pick, not Zaki's.
+  - Effect: a phone on a cord. Without a cleanup two plugs are in, and two rooms talk at once. With one, the old plug comes out before the new one goes in, and that's a step of its own.
+  - Late answer: two snails with a sign, te and tea. What the page shows is written in it, in green when it fits the field and in red when it doesn't. The duck with the flag is the cleanup.
+  - Context: a letter that goes through every paw, or a radio that only the bear listens to.
+- 2026-12-28, SQL scenes for Intermediate: two more in the bookshop, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
+  - Drawer: books stand on the shelf in the order they came in, like rows in a table, and only have the number of their place. The index is a cabinet with a card for each book, by the alphabet, and a card says where to walk. An eye above a book is one look. Without the drawer all twelve get one, also after the first hit, because there could be another book by the same writer.
+  - Adding a book is part of the scene: it goes in the next free place, but its card has to go in between two others. That's what an index costs.
+  - Halfway: credit is coins of 10 in glass jars, so what's missing can be seen. The power fails while two coins are in the air. With a transaction the changes are chalk on a board first, and the jars only change at `COMMIT`. The amounts can be read in the dark, because that's the moment that counts.
+  - Facts the drawings must keep: the places on the cards are the places on the shelf, and together the jars always hold 60, except when it goes wrong. The transaction scenes start over from 50 and 10, and the captions say so.
+  - A fresh reader saw only the pictures, without captions, and got the idea of both. They asked why the search goes on after the match and why the 50 came back, so the captions answer that now.
+- 2026-12-28, scenes for planning: six more scenes in the ant hill, for Algorithms Advanced. The agent's pick, not Zaki's.
+  - One idea each: a frame that slides over piles, pots that move to a room twice as big, a number that climbs and one that sinks, roads where a crossed out number shows a shorter way, coins next to a table, and three routes for the same seven stops.
+  - Facts the drawings must keep: all of them are worked out by the real algorithm, also the best of the 5,040 routes. The stops are picked so that turning pieces around does not end at the best route. With most maps it does, and then the picture teaches that small changes always get there.
+  - A fresh reader saw only the pictures and got all six. After that the coins leave the table before the second way starts, and "2 leaves" became "2 is taken out", because in a tree it read as two leaves.
+- 2026-12-28, React scenes for Advanced: three more in the same attic, in `studio-speed-scenes.tsx`. The agent's pick, not Zaki's.
+  - A draw: the whole table is sketched again on paper, and only the second apple goes on the wall.
+  - Typing first: a small sign with the letters, and a big wall of tiles that spells the same word. The duck drops the half te when an a comes, and starts again for tea.
+  - Drawn twice: the server's painting comes with a stamp, and the duck lays its own on top. When one shows the morning and the other the night, the duck paints it again.
+- 2026-12-28, scenes for Testing Intermediate: five more at the same bridge, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
+  - They're in `standin-scenes.tsx`, with the bridge, the truck and the people of `bridge-world.tsx`.
+  - One idea each: an inspector who signs while the truck is halfway, a postman made of cardboard whose letters stay in his bag, a clock Ana turns by hand, two halves that are each fine against cardboard and don't meet, and a crate that the first truck leaves for the second.
+  - Cardboard is always brown with a dashed cut line, for the postman and for half a bridge. So a stand-in looks like one without a word.
+  - A step that's another run, not the next moment, says run 2 on a yellow sign. A fresh reader thought the inspector had come back.
+  - A fresh reader saw only the pictures, without captions, and got the idea of all five.
 - 2026-12-28, Git steps: a terminal where the learner types real commands. The orchestrator thread asked for it, for Zaki's "Jangan cuman basic dong, desain beneran lengkap semua muanya. Di semua path". How it works is the agent's pick, not Zaki's.
   - It answers like real Git, word for word, also the long and unfriendly answers. Learning to read those is half of not being afraid of Git. The app's own words come after them, start with "Kelas says", and look different.
   - Enter runs a line, and the step is done as soon as the project is right. Check is for who thinks it's done and sees nothing happen: it says what isn't true yet, and that earns a hint. Looking around with `git status` never counts as a try.

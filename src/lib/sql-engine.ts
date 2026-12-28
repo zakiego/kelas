@@ -35,6 +35,8 @@ export type SqlReply = {
   stopped?: true
   // BEGIN without a COMMIT, so nothing was kept.
   unfinished?: true
+  // In how many separate goes the learner's SQL changed rows. A transaction is one.
+  goes?: number
   steps?: number
 }
 
@@ -83,7 +85,7 @@ export function makeEngine(sqlite3: Sqlite3Static) {
     capi.sqlite3_db_config(db, capi.SQLITE_DBCONFIG_DQS_DML, 0, 0)
     capi.sqlite3_db_config(db, capi.SQLITE_DBCONFIG_DQS_DDL, 0, 0)
     db.exec("PRAGMA foreign_keys = ON")
-    db.exec(setup)
+    if (setup) db.exec(setup)
     return db
   }
 
@@ -134,6 +136,54 @@ export function makeEngine(sqlite3: Sqlite3Static) {
 
   const isOpen = (db: Database) => capi.sqlite3_get_autocommit(db) === 0
 
+  function errorOf(err: unknown, db: Database, src: string): SqlError {
+    const at = capi.sqlite3_error_offset(db)
+    return {
+      text: String((err as Error).message).replace(
+        /^SQLITE_\w+: sqlite3 result code \d+: /,
+        ""
+      ),
+      src,
+      schema: schemaOf(db),
+      ...(at >= 0 && { near: wordAt(src, at) }),
+    }
+  }
+
+  // A rule of a table said no. Everything else is a mistake in the table itself, like a
+  // foreign key to a table that isn't there.
+  const isRefusal = (err: unknown) => {
+    const code = ((err as { resultCode?: number }).resultCode ?? 0) & 0xff
+    return code === capi.SQLITE_CONSTRAINT || code === capi.SQLITE_MISMATCH
+  }
+
+  // SQLite lets a text point at a number, and Postgres refuses to make that table.
+  function keyType(db: Database): LintError | undefined {
+    const typeOf = (table: string, column: string) =>
+      db.selectValue(
+        "SELECT type FROM pragma_table_info(?) WHERE name = ? COLLATE NOCASE",
+        [table, column]
+      ) as string | undefined
+    for (const table of Object.keys(schemaOf(db)))
+      for (const key of db.selectObjects(
+        `PRAGMA foreign_key_list(${QUOTE(table)})`
+      )) {
+        const [from, to] = [String(key.from), String(key.table)]
+        const target =
+          key.to === null
+            ? db.selectValue(
+                "SELECT name FROM pragma_table_info(?) WHERE pk = 1",
+                [to]
+              )
+            : key.to
+        const [mine, theirs] = [typeOf(table, from), typeOf(to, String(target))]
+        if (mine && theirs && /text/i.test(mine) !== /text/i.test(theirs))
+          return {
+            rule: "keyType",
+            args: [from, mine, `${to}.${target}`, theirs],
+          }
+      }
+  }
+
   // The hidden part. A statement under a comment is something that's tried, and its
   // row says how it went. Without comments the last rows are the answer.
   function look(db: Database, sim: string, tally?: { steps: number }) {
@@ -166,6 +216,7 @@ export function makeEngine(sqlite3: Sqlite3Static) {
             : "nothing changed"
       } catch (err) {
         if (isInterrupt(err)) throw err
+        if (!isRefusal(err)) throw new BadTable(errorOf(err, db, s.src))
         refused = true
         row[1] = "refused"
         if (isOpen(db)) db.exec("ROLLBACK")
@@ -203,30 +254,44 @@ export function makeEngine(sqlite3: Sqlite3Static) {
     )
     const tally = count ? { steps: 0 } : undefined
     const reply: SqlReply = {}
+    const goes = new Set<number>()
+    let go = 0
     try {
       for (const s of splitSql(src)) {
+        // Other databases have more ways to say it.
+        const said = s.toks
+          .filter((t) => t.t !== "com")
+          .map((t) => t.v.toUpperCase())
+          .join(" ")
+        const code =
+          said === "START TRANSACTION"
+            ? "BEGIN"
+            : /^(?:BEGIN|COMMIT|ROLLBACK) WORK$/.test(said)
+              ? said.replace(" WORK", "")
+              : s.src
         const schema = schemaOf(db)
+        const [wasOpen, had] = [isOpen(db), db.changes(true)]
+        if (!wasOpen) go++
         const lint = lintSql(s.toks, schema)
         try {
           // A mistake SQLite sees too gets SQLite's own message first.
-          const got = plain(step(db, s.src, tally, values))
-          if (lint) return { error: { lint, src: s.src, schema } }
+          const got = plain(step(db, code, tally, values))
+          const wrong =
+            lint ??
+            (values && s.toks.some((t) => t.v === "'?'")
+              ? ({ rule: "quotedMark", args: [] } as const)
+              : /^create$/i.test(s.toks[0].v)
+                ? keyType(db)
+                : undefined)
+          if (wrong) return { error: { lint: wrong, src: s.src, schema } }
+          if (db.changes(true) !== had) goes.add(go)
+          // Nothing of it happened after all.
+          if (wasOpen && !isOpen(db) && /^ROLLBACK\b/.test(said))
+            goes.delete(go)
           if (got) reply.table = got
         } catch (err) {
           if (isInterrupt(err)) return { stopped: true }
-          const text = String((err as Error).message).replace(
-            /^SQLITE_\w+: sqlite3 result code \d+: /,
-            ""
-          )
-          const at = capi.sqlite3_error_offset(db)
-          return {
-            error: {
-              text,
-              src: s.src,
-              schema,
-              ...(at >= 0 && { near: wordAt(s.src, at) }),
-            },
-          }
+          return { error: { ...errorOf(err, db, s.src), schema } }
         }
       }
       // The next person to connect doesn't see what was never committed.
@@ -234,15 +299,25 @@ export function makeEngine(sqlite3: Sqlite3Static) {
         db.exec("ROLLBACK")
         reply.unfinished = true
       }
+      reply.goes = goes.size
       if (sim) reply.table = look(db, sim, tally)
       if (tally) reply.steps = tally.steps
       return reply
     } catch (err) {
       if (isInterrupt(err)) return { stopped: true }
+      if (err instanceof BadTable) return { error: err.error }
       throw err
     } finally {
       db.close()
     }
+  }
+}
+
+class BadTable extends Error {
+  error: SqlError
+  constructor(error: SqlError) {
+    super(error.text)
+    this.error = error
   }
 }
 

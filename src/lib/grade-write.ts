@@ -41,7 +41,8 @@ export type Grade = {
   // What the learner's tests made of every copy of the code, in order: right is a pass
   // on one that works and a failure on a bad one. None when they don't pass on the
   // step's own code yet.
-  copies?: { right: boolean; failed?: TestResult }[]
+  // `late` is a mistake that only came out after the test was green.
+  copies?: { right: boolean; late?: Fault }[]
   // What React says in the console, in its own words. The code still runs.
   warnings?: string[]
   // How much work it was, for a step that counts it and an answer that's right.
@@ -73,6 +74,8 @@ export type Note =
   | { kind: "unfinished" }
   // Of a git step: what isn't true about the project yet.
   | { kind: "repo"; at: number }
+  // Changes that belong together, but can still stop halfway.
+  | { kind: "apart" }
 
 const norm = (s: string) =>
   s
@@ -106,7 +109,7 @@ export const guard = (src: string, lang: WriteBlock["lang"] | "html" = "js") =>
 // Drops comments and what's inside quotes, so `needs` only sees code.
 const bare = (src: string, lang: WriteBlock["lang"]) => {
   if (lang === "sql")
-    return src.replace(/'(?:''|[^'])*'|--.*/g, (s) =>
+    return src.replace(/'(?:''|[^'])*'|--.*|\/\*[\s\S]*?\*\//g, (s) =>
       s[0] === "'" ? "''" : ""
     )
   // In one pass, or a quote in a comment would open a string. The blanks of an
@@ -290,6 +293,8 @@ export function noteText(
       return t.write.rowOrder
     case "unfinished":
       return t.write.unfinished
+    case "apart":
+      return t.write.apart
     case "work": {
       const { when, expected } = block.work!
       if (block.lang === "sql")
@@ -368,8 +373,14 @@ async function checkTests(block: WriteBlock, src: string): Promise<Grade> {
   }
   const copies: Grade["copies"] = []
   for (const { bad, files } of block.copies ?? []) {
-    const res = await go(files)
-    copies.push({ right: res.fine === !bad, failed: res.failed })
+    const { error, failed, fine, tests } = await go(files)
+    // An error after the tests are done belongs to none of them. They were all green, so
+    // nothing got caught.
+    const caught = !!failed || !tests
+    copies.push({
+      right: bad ? caught : fine,
+      late: bad && !caught ? error : undefined,
+    })
   }
   const right = copies.every((c) => c.right)
   return { ...main, copies, status: right ? "right" : "wrong", notes: [] }
@@ -384,7 +395,7 @@ async function look(block: PageBlock, src: string): Promise<Grade> {
     logs: [],
     notes: [
       ...faults.map((fault) => ({ kind: "slip" as const, fault })),
-      { kind: "look", at, width },
+      ...(at === undefined ? [] : [{ kind: "look" as const, at, width }]),
     ],
   }
 }
@@ -449,7 +460,7 @@ async function check(block: WriteBlock, src: string): Promise<Grade> {
   for (const [at, c] of cases.entries()) {
     const res = await run(
       joinCode(c.before ?? before, mine, c.after ?? after),
-      c.app ? { ...block, app: c.app } : block,
+      { ...block, app: c.app ?? block.app, ssr: c.ssr ?? block.ssr },
       c.expected,
       c.files,
       c.web

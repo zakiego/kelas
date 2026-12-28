@@ -12,6 +12,7 @@ import { auth } from "./paths/auth"
 import { go } from "./paths/go"
 import { hashTables } from "./paths/hash-tables"
 import { hashing } from "./paths/hashing"
+import { html } from "./paths/html"
 import { howLlmsWork } from "./paths/how-llms-work"
 import { howTheWebWorks } from "./paths/how-the-web-works"
 import { javascript } from "./paths/javascript"
@@ -33,6 +34,7 @@ import type { LevelOutline, Outline, Path } from "./types"
 const paths = [
   javascript,
   python,
+  html,
   howTheWebWorks,
   sql,
   typescript,

@@ -13,9 +13,12 @@ export const FIGURES = {
   passkeys: ["stamp", "fresh-number", "other-name"],
   program: ["links", "backpack", "ticket"],
   engine: ["one-cook", "notes", "play", "balloons", "late-answer"],
+  standins: ["signed", "cardboard", "hands", "halves", "crate"],
   testing: ["truck", "lamp", "limit", "planks", "rebuild"],
   python: ["hallway"],
   studio: ["notebook", "snapshot", "name-tags"],
+  "studio-app": ["cord", "late", "radio"],
+  "studio-speed": ["compare", "first", "drawn-twice"],
   snakes: ["two-tags", "mold", "squeeze"],
   typing: ["blank", "dial", "sealed", "gate", "vet", "tags"],
   learning: ["examples", "one-knob", "squares", "fog", "strides", "covers"],
@@ -44,9 +47,11 @@ export const FIGURES = {
     "receipt",
     "permission",
   ],
-  shop: ["photos", "price-stamp"],
+  shop: ["photos", "price-stamp", "drawer", "halfway"],
   steps: ["pots", "floors", "guard", "halves", "shafts"],
+  pages: ["mobile", "market", "twins", "wall"],
   shapes: ["brackets", "line", "rooms", "door", "rounds", "rings"],
+  plans: ["window", "moving", "climb", "roads", "coins", "route"],
 } as const
 
 type Groups = typeof FIGURES

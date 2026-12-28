@@ -122,7 +122,8 @@ export function branch(ctx: Ctx, args: string[]) {
   if (!o.rest.length || listing.some((n) => o.on.has(n)))
     return ctx.say(...branches(repo, o.on, o.rest, very))
 
-  const [name, from] = o.rest
+  const [name] = o.rest
+  const from = o.rest.at(1)
   nameCheck(name)
   const ref = `refs/heads/${name}`
   const exists = repo.refs.has(ref)
@@ -530,7 +531,8 @@ export function checkout(ctx: Ctx, args: string[]) {
   const fresh = make ?? over
   if (fresh !== undefined)
     return start(ctx, fresh, o.rest.at(0), over !== undefined)
-  const [first, ...more] = o.rest
+  const first = o.rest.at(0)
+  const more = o.rest.slice(1)
   const give = (specs: string[], rev?: string) => {
     const id = rev === undefined ? undefined : mustFind(repo, rev)
     const n = takeBack(ctx, specs, {

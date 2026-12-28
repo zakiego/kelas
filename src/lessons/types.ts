@@ -150,6 +150,11 @@ export type WriteBlock = WriteStep &
     copies?: { say: string; bad?: true; files: GivenFile[] }[]
     // The order of the rows counts too, because the task asks for one. Only for sql.
     ordered?: true
+    // Everything the learner changes has to happen in one transaction. Only for sql.
+    together?: true
+    // The comments in `sim` in another language, in the same order. Learners read them
+    // next to what happened. Only a translation has them.
+    outcomes?: readonly string[]
     // What each `?` in the learner's SQL stands for, in order. It's on screen too.
     values?: readonly (string | number)[]
     // The same code again with other given code, so an answer that only fits the
@@ -160,9 +165,10 @@ export type WriteBlock = WriteStep &
       after?: string
       // Take the place of the files with the same name.
       files?: GivenFile[]
-      // Take the place of the step's own `web` and `app`.
+      // Take the place of the step's own `web`, `app` and `ssr`.
       web?: string
       app?: string
+      ssr?: string
       // SQL that changes the rows, after the step's own `db` and `add`.
       add?: string
       values?: readonly (string | number)[]
@@ -195,6 +201,9 @@ export type WriteBlock = WriteStep &
     // Without Strict Mode, for a step where drawing twice or starting an effect twice
     // would show.
     loose?: true
+    // Draws `app` on a server first, and lets React join that page in the browser. The
+    // code in it runs in between: what only the browser knows, like something saved.
+    ssr?: string
     // More room for what it shows.
     tall?: true
     // Hidden code that runs last and prints what the learner's code did: what a
@@ -235,6 +244,7 @@ export type Work = {
   // Take the place of the step's own given code.
   before?: string
   after?: string
+  values?: readonly (string | number)[]
   expected: string
   // The steps the solution takes. `pnpm check:lessons` counts them.
   enough: number

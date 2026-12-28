@@ -14,8 +14,11 @@ export const tracks = [
         parts: [{ path: "javascript", levels: ["basic"] }],
       },
       {
-        title: "See how the web works",
-        parts: [{ path: "how-the-web-works", levels: ["basic"] }],
+        title: "Make a page",
+        parts: [
+          { path: "html", levels: ["basic"] },
+          { path: "how-the-web-works", levels: ["basic"] },
+        ],
       },
       {
         title: "Write real programs",
@@ -27,7 +30,11 @@ export const tracks = [
       },
       {
         title: "Build UI",
-        parts: [{ path: "react", levels: ["basic"] }, { path: "ui-sdk" }],
+        parts: [
+          { path: "react", levels: ["basic"] },
+          { path: "ui-sdk" },
+          { path: "react", levels: ["intermediate"] },
+        ],
       },
       {
         title: "Talk to a server",
@@ -47,6 +54,8 @@ export const tracks = [
         parts: [
           { path: "typescript", levels: ["intermediate", "advanced"] },
           { path: "javascript", levels: ["advanced"] },
+          { path: "react", levels: ["advanced"] },
+          { path: "testing", levels: ["intermediate"] },
         ],
       },
     ],
@@ -68,7 +77,7 @@ export const tracks = [
       { title: "Find things fast", parts: [{ path: "hash-tables" }] },
       {
         title: "Solve bigger problems",
-        parts: [{ path: "algorithms", levels: ["intermediate"] }],
+        parts: [{ path: "algorithms", levels: ["intermediate", "advanced"] }],
       },
     ],
   },
@@ -136,7 +145,7 @@ export const tracks = [
         title: "Log people in",
         parts: [{ path: "passwords" }, { path: "jwt" }, { path: "auth" }],
       },
-      { title: "Ship it", parts: [{ path: "testing", levels: ["basic"] }] },
+      { title: "Ship it", parts: [{ path: "testing" }] },
     ],
   },
   {

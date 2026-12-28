@@ -175,8 +175,8 @@ export function merge(ctx: Ctx, args: string[]) {
     )
   if (repo.doing) cant("mergeInside")
   if (o.rest.length > 1) cant("octopus")
-  const [text] = o.rest
-  if (text === undefined) cant("mergeUpstream")
+  const text = o.rest.at(0)
+  if (text === undefined) return cant("mergeUpstream")
   const id = find(repo, text)
   if (!id)
     return fail(
@@ -466,7 +466,7 @@ export function pick(ctx: Ctx, is: Pick, args: string[]) {
   if (!o.rest.length) cant("pickNothing")
   const ids = o.rest.flatMap((text) => {
     const [from, to] = text.split("..")
-    if (to === undefined) {
+    if (!text.includes("..")) {
       const id = find(repo, text)
       return id ?? fatal(`bad revision '${text}'`)
     }
@@ -587,8 +587,8 @@ export function rebase(ctx: Ctx, args: string[], log = "rebase") {
 
   if (doing) cant("mergeInside")
   if (o.rest.length > 1) cant("rebaseOther")
-  const [upstream] = o.rest
-  if (upstream === undefined) cant("rebaseUpstream")
+  const upstream = o.rest.at(0)
+  if (upstream === undefined) return cant("rebaseUpstream")
   const head = headOf(repo)
   const base = find(repo, upstream)
   if (!base) return fatal(`invalid upstream '${upstream}'`)

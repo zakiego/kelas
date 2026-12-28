@@ -19,6 +19,9 @@ export type Rule =
   | "notCondition"
   | "bareDate"
   | "total"
+  // These two need more than the text, so sql-engine.ts looks for them.
+  | "keyType"
+  | "quotedMark"
 
 const AGGREGATE =
   /^(?:count|sum|avg|min|max|total|group_concat|string_agg|json_group_array)$/i

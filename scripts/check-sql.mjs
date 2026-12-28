@@ -222,8 +222,6 @@ const trick = "x' OR 1 = 1 --"
 for (const [src, values, want] of [
   ["SELECT title FROM books WHERE title = ?", ["Emma"], "title\nEmma"],
   ["SELECT title FROM books WHERE title = ?", [trick], "title"],
-  // In quotes it's a question mark like any other.
-  ["SELECT title FROM books WHERE title = '?'", ["Emma"], "title"],
   [
     "SELECT title FROM books WHERE price > ? AND stock > ?",
     [9, 2],
@@ -236,6 +234,24 @@ for (const [src, values, want] of [
     error ? faultText(en, error) : writeTable(table),
     want
   )
+}
+
+// --- One transaction, or more ---
+
+const TWO =
+  "UPDATE books SET stock = 1 WHERE id = 1; UPDATE books SET stock = 1 WHERE id = 2"
+for (const [src, goes] of [
+  [TWO, 2],
+  [`BEGIN; ${TWO}; COMMIT`, 1],
+  [`START TRANSACTION; ${TWO}; COMMIT WORK;`, 1],
+  [`BEGIN; ${TWO.replace(";", "; COMMIT; BEGIN;")}; COMMIT`, 2],
+  [`BEGIN; COMMIT; ${TWO}; BEGIN; COMMIT`, 2],
+  [`BEGIN; ${TWO}; ROLLBACK; UPDATE books SET stock = 7`, 1],
+  ["UPDATE books SET stock = CASE id WHEN 1 THEN 1 ELSE 2 END", 1],
+  ["SELECT 1", 0],
+]) {
+  const res = await run(src)
+  same(`goes of ${src}`, res.error ? faultText(en, res.error) : res.goes, goes)
 }
 
 // --- What it says about a mistake ---
@@ -296,6 +312,7 @@ const BROKEN = [
   "SELECT id FROM orders WHERE day < 2026-03-08",
   "DELETE FROM orders WHERE day < 2026-03-08",
   "SELECT TOTAL(price) FROM books",
+  "CREATE TABLE gifts (id INTEGER PRIMARY KEY, book_id TEXT REFERENCES books (id)) STRICT",
   "SELECT city, COUNT(*) FROM customers GROUP BY city IS NULL",
   "SELECT id, title, COUNT(*) FILTER (WHERE price > 10) FROM books",
   "SELECT name FROM customers JOIN orders",
@@ -326,6 +343,22 @@ for (const src of BROKEN) {
       problems.push(`${src}\n  has odd backticks: ${s}`)
   }
 }
+
+// A table that can't work says why, and not only that every row is refused.
+const lost = await run(
+  "CREATE TABLE gifts (id INTEGER PRIMARY KEY, book_id INTEGER REFERENCES book (id)) STRICT",
+  { sim: "-- A gift\nINSERT INTO gifts VALUES (1, 1)" }
+)
+same(
+  "a foreign key to nowhere",
+  lost.error && faultText(en, lost.error),
+  "There's no table called `book`. Did you mean `books`?"
+)
+const quoted = await run("SELECT title FROM books WHERE title = '?'", {
+  values: ["Emma"],
+})
+if (quoted.error?.sql?.lint?.rule !== "quotedMark")
+  problems.push("'?' isn't noticed")
 
 // --- Too much work ---
 

@@ -10,7 +10,7 @@ const { en } = await load("/src/i18n/en.ts")
 await loadReact()
 
 const ALL =
-  'import { createContext, memo, StrictMode, Suspense, use, useContext, useDeferredValue, useEffect, useId, useReducer, useRef, useState, useSyncExternalStore } from "react"\nimport { createPortal } from "react-dom"\n'
+  'import { createContext, memo, StrictMode, Suspense, use, useContext, useDeferredValue, useEffect, useId, useReducer, useRef, useState, useSyncExternalStore, useTransition } from "react"\nimport { createPortal } from "react-dom"\n'
 
 // Each one: the component, what a step does with it, and what that prints. A line that
 // starts with ! is an error, and one with ? is what React says in the console.
@@ -213,6 +213,36 @@ const RUNS = {
     ``,
     "! react doesn't export useStat",
   ],
+  "a page from a server is joined, not drawn again": [
+    `function App() { const [n, set] = useState(1); const id = useId(); return <><label htmlFor={id}>Name</label><input id={id} /><button onClick={() => set(n + 1)}>Add {n}</button></> }`,
+    `console.log(app.first, app.matched(), app.changes().length); await app.press("Add 1"); console.log(app.line())`,
+    "Name [_] [Add 1] true 0\nName [_] [Add 2]",
+    "<App />",
+    false,
+    "",
+  ],
+  "a server has no window, and the browser has": [
+    `function App() { const [is, set] = useState(typeof window + typeof localStorage + typeof document); return <p>{is}</p> }`,
+    `console.log(app.first); console.log(app.matched(), app.line())`,
+    "undefinedundefinedundefined\nfalse objectobjectobject",
+    "<App />",
+    true,
+    "",
+  ],
+  "effects don't run on a server": [
+    `function App() { const [is, set] = useState("light"); useEffect(() => { console.log("effect"); set(localStorage.getItem("theme")) }, []); return <p>{is}</p> }`,
+    `console.log(app.first, app.matched(), app.line())`,
+    "effect\nlight true dark",
+    "<App />",
+    true,
+    'localStorage.setItem("theme", "dark")',
+  ],
+  "a press comes through while a slow draw can wait": [
+    `const Slow = () => { const end = performance.now() + 3; while (performance.now() < end) {} return <li>x</li> }
+     function App() { const [tab, set] = useState("a"); const [, startTransition] = useTransition(); return <><button onClick={() => startTransition(() => set("b"))}>B</button><button onClick={() => startTransition(() => set("c"))}>C</button><p>{tab}</p>{tab === "b" && Array.from({ length: 100 }, (_, i) => <Slow key={i} />)}</> }`,
+    `const from = performance.now(); app.watch(() => console.log(app.text(app.query("p")[0]), performance.now() - from < 100 ? "soon" : "late")); setTimeout(() => app.now.press("C"), 50); app.now.press("B"); await app.wait(600)`,
+    "a soon\na soon\nc soon",
+  ],
   "nothing of the app can be reached": [
     `function App() { return null }`,
     `const tries = { cookie: () => document.cookie || "empty", storage: () => localStorage.length, parent: () => typeof window.parent, database: () => typeof indexedDB, network: () => typeof fetch, socket: () => typeof WebSocket, place: () => location.origin }
@@ -226,18 +256,18 @@ const problems = []
 let checked = 0
 for (const [
   name,
-  [src, sim, want, app = "<App />", loose = true],
+  [src, sim, want, app = "<App />", loose = true, ssr],
 ] of Object.entries(RUNS)) {
   if (only && !name.includes(only)) continue
   checked++
   const res = await runComponent(
-    { src: ALL + src, block: { app, sim, loose }, files: {} },
+    { src: ALL + src, block: { app, sim, loose, ssr }, files: {} },
     1000
   )
   const got = [
     ...res.logs,
     ...(res.error ? [`! ${faultText(en, res.error)}`] : []),
-    ...(res.warnings ?? []).map((w) => `? ${w}`),
+    ...(ssr === undefined ? (res.warnings ?? []) : []).map((w) => `? ${w}`),
   ].join("\n")
   if (got !== want) problems.push(`${name}\n  wanted ${want}\n  got    ${got}`)
 }

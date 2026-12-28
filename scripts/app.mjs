@@ -8,7 +8,7 @@ import { createServer } from "vite"
 import { loadPyodide } from "pyodide"
 import { lessonFiles } from "./lessons/plugin.ts"
 import { pythonFiles } from "./python/build-lib.ts"
-import { reactFile } from "./react/build.ts"
+import { reactFile, serverFile } from "./react/build.ts"
 
 // Runs the app's worker source in a Node thread.
 globalThis.Worker = class extends EventTarget {
@@ -112,9 +112,9 @@ const pythonBoot = {
 }
 
 // React comes straight from the build instead of over the network.
-globalThis.reactHere = async () => {
+globalThis.reactHere = async (half) => {
   if (offline) throw new Error("Failed to fetch")
-  return reactFile()
+  return half === "server" ? serverFile() : reactFile()
 }
 const reactHere = {
   name: "react-here",
@@ -122,7 +122,7 @@ const reactHere = {
   resolveId: (id) => (id === "./react-file" ? "\0react-file" : undefined),
   load: (id) =>
     id === "\0react-file"
-      ? "export const fetchReact = () => reactHere()"
+      ? "export const fetchReact = (half) => reactHere(half)"
       : undefined,
 }
 
