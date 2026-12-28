@@ -446,7 +446,7 @@ export const javascript: LessonTexts["paths"]["javascript"] = {
         {
           title: "Cetak papan nomor untuk tiap meja",
           prompt:
-            "Sebuah restoran punya meja sebanyak `tables`, dan tiap meja butuh papan nomor. Kamu sudah kenal `<` dan `>=`. Ada juga `<=`, yang hasilnya benar kalau angka pertama lebih kecil, dan juga kalau keduanya sama.\n\nCetak `Table 1`, `Table 2`, dan seterusnya, masing-masing di barisnya sendiri, sampai meja terakhir juga tercetak",
+            "Sebuah restoran punya meja sebanyak `tables`, dan tiap meja butuh papan nomor. Kamu sudah kenal `<`, yang mengecek apakah sebuah angka lebih kecil. `<=` juga benar kalau kedua angkanya sama.\n\nCetak `Table 1`, `Table 2`, dan seterusnya, masing-masing di barisnya sendiri, sampai meja terakhir juga tercetak",
           cases: ["ada 6 meja", "cuma ada 1 meja"],
           hints: [
             "Di sini tidak ada array, cuma ada angka. Jadi kamu butuh loop yang menghitung. Angka pertama di papannya berapa, dan angka terakhirnya berapa?",
@@ -456,7 +456,7 @@ export const javascript: LessonTexts["paths"]["javascript"] = {
         },
         {
           title: "Memakai angkanya sebagai index",
-          body: 'Item di array juga punya nomor, yaitu index-nya. Jadi di dalam loop penghitung, `names[i]` adalah item untuk putaran itu.\n\nIndex pertama itu 0, jadi `i` mulai dari 0. Di kode ini ada 3 nama, jadi `names.length` nilainya 3 dan index terakhirnya 2. Karena itu syaratnya memakai `<`. Dengan `<=` akan ada satu putaran lagi, dengan `i` bernilai 3. Tidak ada item di index itu, jadi `names[3]` hasilnya `undefined`, nilai yang artinya "tidak ada isinya".\n\nKalau kamu cuma butuh item-nya, lebih baik pakai `for...of`. Kodenya lebih pendek, dan awal atau akhirnya tidak mungkin salah. Pakai loop penghitung kalau kamu juga butuh angkanya, atau kalau `i` harus bergerak dengan cara lain. Langkahnya bisa juga `i = i + 2`, misalnya.',
+          body: 'Item di array juga punya nomor, yaitu index-nya. Jadi di dalam loop penghitung, `names[i]` adalah item untuk putaran itu.\n\nIndex pertama itu 0, jadi `i` mulai dari 0. Di kode ini ada 3 nama, jadi `names.length` nilainya 3 dan index terakhirnya 2. Karena itu syaratnya memakai `<`. Dengan `<=` akan ada satu putaran lagi, dengan `i` bernilai 3. Tidak ada item di index itu, jadi `names[3]` hasilnya `undefined`, nilai yang artinya "tidak ada isinya".\n\nKalau kamu cuma butuh item-nya, lebih baik pakai `for...of`. Kodenya lebih pendek, dan awal atau akhirnya tidak mungkin salah. Pakai loop penghitung kalau kamu juga butuh angkanya, atau kalau `i` harus bergerak dengan cara lain, misalnya dengan langkah `i = i + 2`.',
         },
         {
           title: "Loop dengan dua kesalahan",

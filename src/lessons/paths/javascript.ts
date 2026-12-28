@@ -905,7 +905,7 @@ export const javascript = definePath({
               kind: "write",
               title: "Print a sign for every table",
               prompt:
-                "A restaurant has `tables` tables and needs a sign for each of them. You already know `<` and `>=`. There's also `<=`, which is true when the first number is smaller, and when the two are the same.\n\nPrint `Table 1`, `Table 2` and so on, each on its own line, up to and including the last table",
+                "A restaurant has `tables` tables and needs a sign for each of them. You already know `<`, which checks if a number is smaller. `<=` is also true when the two numbers are the same.\n\nPrint `Table 1`, `Table 2` and so on, each on its own line, up to and including the last table",
               lang: "js",
               before: "const tables = 4",
               solution:
@@ -933,7 +933,7 @@ export const javascript = definePath({
             {
               kind: "read",
               title: "Use the number as an index",
-              body: "The items of an array have numbers too: their index. So in a counting loop, `names[i]` is the item of this round.\n\nThe first index is 0, so `i` starts at 0. The code has 3 names, so `names.length` is 3 and the last index is 2. That's why the condition uses `<`. With `<=` there would be one more round, with `i` at 3. No item has that index, so `names[3]` is `undefined`, the value for \"nothing here\".\n\nWhen you only need the items, `for...of` is the better choice. It's shorter, and you can't get the start or the end wrong. Use a counting loop when you also need the number, or when `i` has to move in another way. The step can be `i = i + 2`, for example.",
+              body: "The items of an array have numbers too: their index. So in a counting loop, `names[i]` is the item of this round.\n\nThe first index is 0, so `i` starts at 0. The code has 3 names, so `names.length` is 3 and the last index is 2. That's why the condition uses `<`. With `<=` there would be one more round, with `i` at 3. No item has that index, so `names[3]` is `undefined`, the value for \"nothing here\".\n\nWhen you only need the items, `for...of` is the better choice. It's shorter, and you can't get the start or the end wrong. Use a counting loop when you also need the number, or when `i` has to move differently, for example with the step `i = i + 2`.",
               code: {
                 lang: "js",
                 src: 'const names = ["Ana", "Budi", "Citra"]\nfor (let i = 0; i < names.length; i++) {\n  console.log(i, names[i])\n}\n// 0 Ana\n// 1 Budi\n// 2 Citra',
