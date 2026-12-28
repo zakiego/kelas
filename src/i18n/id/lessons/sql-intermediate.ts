@@ -442,7 +442,7 @@ export const intermediate: Pick<LessonTexts["paths"]["sql"]["lessons"], Slug> =
         },
         {
           title: "Salinan supaya cepat",
-          body: "Ada alasan lain untuk menyalin: kecepatan. Halaman depan menampilkan berapa kali setiap buku terjual, dan menjumlahkannya dari semua baris jadi lambat kalau ada jutaan. Jadi seseorang menambah `books.sold` dan menaikkannya di setiap penjualan. Sekarang fakta yang sama ada dua, dan satu `UPDATE` yang terlupa membuat keduanya tidak cocok. Jadi mulailah dengan satu tempat untuk setiap fakta, dan baru tambah salinan kalau kamu sudah mengukur bahwa itu perlu.",
+          body: "Ada alasan lain untuk menyalin: kecepatan. Halaman depan menampilkan berapa kali setiap buku terjual, dan menjumlahkannya dari semua baris jadi lambat kalau ada jutaan. Jadi seseorang menambah `books.sold` dan menaikkannya di setiap penjualan.\n\nSekarang fakta yang sama ada dua, dan satu `UPDATE` yang terlupa membuat keduanya tidak cocok. Jadi mulailah dengan satu tempat untuk setiap fakta, dan baru tambah salinan kalau kamu sudah mengukur bahwa itu perlu.",
         },
         {
           title: "Cari yang sudah melenceng",
@@ -601,7 +601,7 @@ export const intermediate: Pick<LessonTexts["paths"]["sql"]["lessons"], Slug> =
       blocks: [
         {
           title: "Di antara dua langkah",
-          body: "Ana memberi Budi 20 dari saldo di kartu tokonya, yang ada di kolom `credit`. Itu dua perubahan: punya Ana turun, punya Budi naik. Kalau listrik mati di tengahnya, 20 itu hilang. Masukkan keduanya ke dalam satu transaction: `BEGIN` memulainya, dan `COMMIT` membuat semuanya permanen sekaligus. Kalau berhenti sebelum itu, semuanya kembali seperti semula. Dengan `ROLLBACK` kamu sendiri yang menarik semuanya kembali. Contoh ini memindahkan buku ke gudang.",
+          body: "Ana memberi Budi 20 dari saldo di kartu tokonya, yang ada di kolom `credit`. Itu dua perubahan: punya Ana turun, punya Budi naik. Kalau listrik mati di tengahnya, 20 itu hilang.\n\nMasukkan keduanya ke dalam satu transaction: `BEGIN` memulainya, dan `COMMIT` membuat semuanya permanen sekaligus. Kalau berhenti sebelum itu, semuanya kembali seperti semula. Dengan `ROLLBACK` kamu sendiri yang menarik semuanya kembali. Contoh ini memindahkan buku ke gudang.",
         },
         {
           title: "Ana memberi 20",

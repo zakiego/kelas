@@ -68,6 +68,11 @@ const count = (text = "") => text.split(/\s+/).filter(Boolean).length
 
 const wordsOf = (b: Block) =>
   ("body" in b ? count(b.body) : 0) +
+  ("table" in b && b.table
+    ? count(
+        [b.table.caption, ...b.table.head, ...b.table.rows.flat()].join(" ")
+      )
+    : 0) +
   ("question" in b ? count(b.question) : 0) +
   ("prompt" in b ? count(b.prompt) : 0) +
   ("options" in b ? count(b.options.join(" ")) : 0) +

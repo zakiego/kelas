@@ -190,7 +190,7 @@ export const intermediate: Pick<
         prompt:
           "Ada yang menyimpan cadangan keranjang, lalu cadangan sebuah harga. Isi nilainya selagi kodenya berjalan",
         asks: [
-          "Baris 2 tidak menyalin array-nya. `cart` dan `backup` adalah dua nama untuk array yang sama, jadi item yang ditambahkan lewat satu nama juga ada di nama lainnya",
+          "`const backup = cart` tidak menyalin array-nya. `cart` dan `backup` adalah dua nama untuk array yang sama, jadi item yang ditambahkan lewat satu nama juga ada di nama lainnya",
           "Array-nya cuma satu. Isinya sudah dua item, dan baris ini menambah satu lagi",
           "Angka itu disalin. `oldPrice` punya salinannya sendiri, dan baris ini cuma mengubah `price`",
         ],

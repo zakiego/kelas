@@ -43,8 +43,16 @@ function clip(s: string) {
 }
 
 const tablesIn = (block: Block) =>
-  "tables" in block &&
-  block.tables?.map((t) => `Table ${t.name}:\n${clip(t.rows)}`).join("\n")
+  [
+    "table" in block &&
+      block.table &&
+      `Table on screen, ${block.table.caption}:\n${[block.table.head, ...block.table.rows].map((r) => r.join(" | ")).join("\n")}`,
+    ...(("tables" in block && block.tables) || []).map(
+      (t) => `Table ${t.name}:\n${clip(t.rows)}`
+    ),
+  ]
+    .filter(Boolean)
+    .join("\n")
 
 const NAMES = { saved: "commit", staged: "staged", folder: "folder" } as const
 const repoIn = (block: Block) =>

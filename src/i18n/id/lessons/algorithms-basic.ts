@@ -6,37 +6,37 @@ type Slug = (typeof english)["lessons"][number]["slug"]
 export const basic: Pick<LessonTexts["paths"]["algorithms"]["lessons"], Slug> =
   {
     "count-the-steps": {
-      title: "Hitung langkahnya",
-      summary: "Mengukur kerja tanpa jam",
+      title: "Menghitung langkah",
+      summary: "Mengukur banyaknya kerja kode tanpa memakai waktu",
       blocks: [
         {
-          title: "Tahun lalu masih cepat",
-          body: "Untuk tiap pesanan, sebuah toko menelusuri daftar pelanggannya sampai ketemu orang yang tepat. Waktu pelanggannya baru 10, tidak terasa. Setelah 100.000, halamannya merayap. Kerjanya bertambah berapa banyak? Jam tidak bisa menjawab, karena hasil di HP dan laptop beda. Jadi hitung langkahnya. Seekor semut mencari madu dengan membuka kendi satu per satu, dan tiap kendi itu satu langkah.",
+          title: "Mengukur kerja kode dengan menghitung langkah",
+          body: "Untuk setiap pesanan, sebuah toko mencari pelanggannya dengan menelusuri daftar pelanggan dari awal. Kalau pelanggannya cuma 10, itu cepat. Kalau sudah 100.000, nama yang harus dilihat jauh lebih banyak, jadi halamannya lambat.\n\nMengukurnya dengan detik kurang pas, karena kode yang sama butuh waktu lebih lama di HP lama daripada di laptop baru. Jadi programmer menghitung langkah. Satu langkah adalah satu kerja kecil, misalnya melihat satu nama, dan jumlah langkahnya sama di perangkat apa pun.\n\nDi gambar ini, semutnya adalah kodemu dan kendinya adalah isi daftar. Dia mencari madu, dan setiap kendi yang dia buka dihitung satu langkah.",
         },
         {
-          title: "Hitung tiap kali melihat",
+          title: "Hitung nama yang dilihat",
           prompt:
-            "`stepsTo` menghitung berapa nama yang kamu lihat sampai ketemu `wanted`. Tulis isi loop-nya: hitung namanya, dan berhenti kalau itu yang dicari. `return` langsung keluar dari loop dan dari function-nya",
-          cases: ["nama pertama yang dicari", "namanya tidak ada"],
+            "`stepsTo` mengembalikan berapa nama yang dilihat loop-nya sampai ketemu `wanted`, dan `wanted` sendiri ikut dihitung. Tulis isi loop-nya: hitung namanya, lalu berhenti kalau itu nama yang dicari. `return` langsung menghentikan loop dan function-nya",
+          cases: ["nama pertama yang dicari", "namanya tidak ada di daftar"],
           hints: [
-            "Untuk tiap nama ada dua hal: dihitung, dan dicek apakah itu yang dicari",
-            "Nama yang kamu cari juga dihitung satu kali lihat. Jadi mana yang duluan, menghitung atau mengecek?",
+            "Untuk setiap nama ada dua hal yang terjadi: namanya dihitung, dan dicek apakah itu yang dicari",
+            "Nama yang dicari juga dihitung satu langkah. Jadi mana yang harus duluan, menghitung atau mengecek?",
             "Tambah steps dengan 1. Setelah itu, kalau name sama dengan wanted, return steps",
           ],
         },
         {
-          title: "Nama yang tidak ada",
+          title: "Mencari nama yang tidak ada",
           question:
-            "Toko ini punya 100.000 pelanggan, tidak diurutkan. Kamu mencari Zoe, yang belum pernah belanja. Loop-mu melihat berapa nama?",
+            "Toko ini punya 100.000 pelanggan, dan urutannya acak. Kamu mencari Zoe, yang belum pernah belanja. Berapa nama yang dilihat loop-mu?",
           options: [
             "Cuma beberapa, karena cepat ketahuan kalau dia tidak ada",
             "Sekitar 50.000, karena rata-rata orang ketemu di tengah",
             "Semuanya, 100.000",
           ],
-          why: "Bisa saja dia ada di urutan terakhir, jadi baru di ujung daftar kamu bisa bilang tidak ada. Ini namanya kasus terburuk. Biasanya kasus ini yang dihitung, karena di saat itulah halamanmu terasa rusak",
+          why: "Karena urutannya acak, bisa saja Zoe ada di urutan paling akhir. Loop-mu baru tahu dia tidak ada setelah melihat semua 100.000 nama. Ini namanya kasus terburuk (worst case): jumlah langkah paling banyak yang mungkin dibutuhkan. Biasanya kasus ini yang dihitung, karena di situ halamannya paling lambat",
         },
         {
-          title: "Dua jam",
+          title: "Pencarian yang sama di dua perangkat",
           question:
             "Ana dan Budi menjalankan pencarian yang sama di daftar yang sama. Laptop Ana butuh 4 milidetik, HP lama Budi butuh 90. Apa yang pasti benar?",
           options: [
@@ -44,372 +44,392 @@ export const basic: Pick<LessonTexts["paths"]["algorithms"]["lessons"], Slug> =
             "HP Budi butuh lebih banyak langkah",
             "Laptop Ana bisa melompati sebagian namanya",
           ],
-          why: "Kodenya sama dan daftarnya sama, jadi langkahnya juga sama. Yang beda cuma waktu untuk satu langkah, dan itu soal perangkatnya, bukan soal kodemu",
+          why: "Kode dan daftarnya sama, jadi jumlah langkahnya juga sama. HP Budi cuma butuh waktu lebih lama untuk setiap langkah. Jadi bedanya berasal dari perangkatnya, bukan dari kodenya",
         },
         {
-          title: "Kalau daftarnya makin panjang",
+          title: "Tugas mana yang langkahnya bertambah",
           question:
-            "Array-mu makin panjang tiap hari. Tugas mana yang langkahnya ikut bertambah?",
+            "Array-mu makin panjang setiap hari. Tugas mana yang langkahnya ikut bertambah karena itu?",
           groups: ["Tetap sama", "Ikut bertambah"],
           items: [
             {
               text: "Cetak nama terakhir, pakai `names[names.length - 1]`",
-              why: "Kamu tahu nomor slotnya, jadi bisa langsung ke sana tanpa melewati yang lain",
+              why: "Kamu tahu nomor slotnya, jadi kodenya langsung ke sana tanpa melihat nama yang lain",
             },
             {
               text: "Cari harga termurah di toko",
-              why: "Yang termurah bisa ada di slot mana saja, jadi semua harga harus dilihat",
+              why: "Harga termurah bisa ada di slot mana saja, jadi kodenya harus melihat semua harga",
             },
             {
               text: "Sebutkan jumlah pesanan yang masuk, pakai `orders.length`",
-              why: "Array menyimpan panjangnya sendiri. Isinya tidak dihitung ulang waktu kamu bertanya",
+              why: "Array mencatat panjangnya sendiri, jadi tidak ada yang perlu dihitung lagi waktu kamu memintanya",
             },
             {
               text: "Taruh satu tamu di ujung pakai `push`",
-              why: "Tamunya masuk ke slot kosong berikutnya, dan yang lain tidak pindah",
+              why: "Tamunya masuk ke slot kosong berikutnya, dan tamu yang lain tidak perlu digeser",
             },
             {
               text: "Pastikan tidak ada pesanan di atas 500",
-              why: "Kamu baru bisa bilang tidak ada setelah melihat yang terakhir",
+              why: "Pesanan di atas 500 bisa ada di mana saja, jadi semuanya harus dicek sampai yang terakhir",
             },
           ],
-          hint: "Bisa selesai tanpa melihat isi yang lain?",
+          hint: "Apa tugas ini bisa selesai tanpa melihat isi yang lain?",
         },
       ],
     },
     "loop-in-a-loop": {
       title: "Loop di dalam loop",
       summary:
-        "Lihat kenapa membandingkan semua dengan semua cepat jadi kebanyakan",
+        "Lihat kenapa membandingkan semua dengan semua butuh banyak sekali langkah",
       blocks: [
         {
-          title: "Satu lantai untuk tiap foto",
-          body: "Foto mana yang tersimpan dua kali? Ide pertama: ambil satu foto, bawa melewati semuanya, lalu ambil foto berikutnya. Bayangkan sarang semut di mana tiap semut punya lantai sendiri untuk itu. Tambah satu foto, tiap lantai jadi lebih panjang, dan lantainya juga nambah satu. (Kode sungguhan melompati foto yang sedang kamu pegang, tapi hematnya hampir tidak ada.)",
+          title: "Nested loop membandingkan semua pasangan",
+          body: "Kamu mau mencari foto yang tersimpan dua kali. Cara paling sederhana: bandingkan setiap foto dengan semua foto di daftar. Di kode, itu berarti loop di dalam loop, dan namanya nested loop. Loop luar mengambil satu foto, `a`. Lalu loop dalam menelusuri seluruh daftar, jadi `a` dibandingkan dengan setiap foto `b`.\n\nSatu putaran loop dalam itu satu langkah. Kalau fotonya 4, ada 4 putaran untuk masing-masing dari 4 foto itu: 4 × 4 = 16 langkah. Kalau fotonya 8, jadinya 8 × 8 = 64. Jadi daftar yang dua kali lebih panjang butuh kerja empat kali lipat.\n\nDi gambar ini, satu semut adalah satu putaran loop luar, dan satu lampu adalah satu langkah. Kode di bawah menghitung langkahnya untuk 3 foto.",
         },
         {
-          title: "Teman yang sama",
+          title: "Cari teman yang sama",
           prompt:
-            "Dua orang ingin tahu siapa teman mereka yang sama. Untuk tiap teman di `mine`, telusuri `yours`. Kalau namanya sama, masukkan ke `shared` dengan push",
+            "Dua orang ingin tahu siapa saja teman mereka yang sama. Untuk setiap teman di `mine`, telusuri semua nama di `yours`. Kalau kedua namanya sama, masukkan nama itu ke `shared` dengan push",
           cases: ["tidak ada teman yang sama", "cuma teman terakhir yang sama"],
           hints: [
-            "Ambil satu nama dari mine dan bandingkan dengan tiap nama di yours. Lalu nama berikutnya",
-            "Itu loop dengan loop lain di dalamnya. Kedua namanya cuma ada di loop yang dalam",
-            "Telusuri mine, dan di dalamnya telusuri yours. Kalau kedua namanya sama, push salah satunya ke shared",
+            "Ambil nama pertama dari mine, lalu bandingkan dengan setiap nama di yours. Setelah itu lakukan hal yang sama dengan nama berikutnya",
+            "Itu nested loop. Kedua namanya cuma ada di loop dalam, jadi di situlah kamu membandingkannya",
+            "Telusuri mine, dan di dalam loop itu telusuri yours. Kalau kedua namanya sama, push salah satunya ke shared",
           ],
         },
         {
-          title: "Temannya makin banyak",
+          title: "Dua daftar yang panjangnya beda",
           question:
-            "Sekarang temanmu 300 dan teman orang itu 200. Berapa kali bagian dalam kedua loop-mu jalan?",
+            "Sekarang kamu punya 300 teman, dan orang satunya punya 200. Berapa kali kode di dalam kedua loop itu jalan?",
           options: ["500 kali", "60.000 kali", "90.000 kali"],
-          why: "Masing-masing dari 300 nama melewati 200 nama satunya, jadi 300 kali 200. Loop di dalam loop itu perkalian",
+          why: "Loop luar berputar 300 kali, dan setiap kali loop dalam menelusuri semua 200 nama. Jadi 300 × 200 = 60.000. Di nested loop, panjang kedua daftarnya dikalikan",
         },
         {
-          title: "Satu demi satu",
-          question: "`orders` berisi 1.000 pesanan. Totalnya berapa putaran?",
+          title: "Putaran untuk total dan yang belum dibayar",
+          question:
+            "`orders` berisi 1.000 pesanan. Kalau dijumlah, kedua loop ini berputar berapa kali?",
           options: ["1.000.000", "1.000", "2.000"],
-          why: "Loop kedua baru mulai setelah yang pertama selesai, jadi tinggal dijumlah: 1.000 ditambah 1.000. Yang jadi perkalian cuma loop yang ada di dalam loop lain",
+          why: "Loop kedua baru mulai setelah yang pertama selesai, jadi putarannya dijumlahkan: 1.000 + 1.000 = 2.000. Perkalian cuma dipakai kalau satu loop ada di dalam loop yang lain",
         },
         {
-          title: "Berapa putaran",
+          title: "Hitung putaran sebuah laporan",
           prompt:
-            "Sebuah laporan menelusuri `n` pesanan satu kali untuk menghitung total. Lalu tiap pesanan dibandingkan dengan semua pesanan, untuk mencari yang dobel. Tulis isi `rounds`: totalnya berapa putaran? Hitung tanpa loop",
+            "Sebuah laporan dibuat dari `n` pesanan. Pertama, semua pesanan ditelusuri satu kali untuk menghitung totalnya. Setelah itu, setiap pesanan dibandingkan dengan semua pesanan untuk mencari yang duplikat. Tulis isi `rounds`: kembalikan jumlah putaran keduanya. Hitung tanpa loop",
           cases: ["pesanannya cuma satu", "pesanannya 2.000"],
           hints: [
-            "Ada dua bagian di sini, dan yang satu jalan setelah yang lain",
-            "Bagian pertama satu loop. Bagian kedua loop di dalam loop. Mana yang dijumlah, mana yang dikali?",
-            "Return n untuk totalnya, ditambah n kali n untuk yang dobel",
+            "Laporannya punya dua bagian, dan bagian kedua baru mulai setelah yang pertama selesai",
+            "Bagian pertama satu loop biasa, bagian kedua nested loop. Mana yang dikalikan? Lalu bagaimana kedua bagian itu digabung?",
+            "Return n untuk totalnya, ditambah n kali n untuk mencari yang duplikat",
           ],
         },
       ],
     },
     "twice-the-data": {
       title: "Datanya dua kali lipat",
-      summary: "Tanyakan apa yang terjadi kalau daftarnya jadi dua kali lipat",
+      summary:
+        "Cari tahu jumlah langkahnya kalau daftarnya dua kali lebih panjang",
       blocks: [
         {
-          title: "Pertanyaan yang tepat",
-          body: "Satu hitungan saja belum bilang banyak. Jadi tanyakan: langkahnya jadi berapa kalau daftarnya dua kali lebih panjang? Mengambil yang pertama tetap satu langkah. Melewati semuanya jadi dua kali lipat. Membandingkan semua dengan semua jadi empat kali lipat. Begitulah kerja kode bertumbuh, dan itu yang menentukan apakah halamanmu masih lancar tahun depan.",
-          code: "isi daftar              100      200\n\nambil yang pertama        1        1\nlewati semuanya         100      200\nsemua dengan semua   10.000   40.000",
+          title: "Bagaimana jumlah langkahnya bertambah",
+          body: "Hari ini kodemu butuh 10.000 langkah. Angka itu saja belum memberi tahu apakah tahun depan masih cepat, waktu datanya sudah lebih banyak. Jadi lihat bagaimana langkahnya bertambah: kalau daftarnya dua kali lebih panjang, langkahnya jadi berapa kali lipat? Programmer menyebut ini time complexity.\n\nTabel ini menunjukkan tiga jenis kode. Mengambil data pertama selalu 1 langkah. Dengan satu loop, daftar yang dua kali lebih panjang butuh langkah dua kali lipat. Dengan nested loop jadi empat kali lipat, karena 200 × 200 itu empat kalinya 100 × 100.\n\nItu sebabnya nested loop bisa terasa cepat waktu daftarnya kecil, lalu jadi terlalu lambat waktu daftarnya memanjang.",
+          table: {
+            caption: "Jumlah langkah yang dibutuhkan kodenya",
+            head: ["Yang dilakukan kodenya", "100 data", "200 data"],
+            rows: [
+              ["Ambil data pertama", "1", "1"],
+              ["Satu loop menelusuri daftar", "100", "200"],
+              ["Nested loop, bandingkan semua pasangan", "10.000", "40.000"],
+            ],
+          },
         },
         {
-          title: "Tebak yang berikutnya",
+          title: "Perkirakan langkah untuk 400 pesanan",
           question:
-            "Kamu tidak melihat kodenya, cuma hitungannya: 5.000 langkah untuk 100 pesanan dan 20.000 langkah untuk 200. Untuk 400 berapa?",
+            "Kamu tidak bisa melihat kodenya, cuma jumlah langkahnya: 5.000 untuk 100 pesanan dan 20.000 untuk 200 pesanan. Untuk 400 pesanan, kira-kira berapa langkah?",
           options: ["40.000", "80.000", "320.000"],
-          why: "Pesanannya dua kali lipat, langkahnya jadi empat kali. Kalau pesanannya dobel lagi, berarti empat kali 20.000",
+          why: "Waktu pesanannya naik dari 100 ke 200, langkahnya naik dari 5.000 ke 20.000, jadi empat kali lipat. Kalau pesanannya naik dua kali lipat lagi jadi 400, hal yang sama terjadi: 4 × 20.000 = 80.000",
         },
         {
-          title: "Waktu daftarnya jadi dobel",
+          title: "Kalau daftarnya jadi dua kali lebih panjang",
           question:
-            "Semua daftar di sini jadi dua kali lebih panjang. Langkahnya jadi berapa?",
+            "Semua daftar di sini jadi dua kali lebih panjang. Jumlah langkahnya jadi bagaimana?",
           groups: ["Sama saja", "Dua kali", "Sekitar 4 kali"],
           items: [
             {
               text: "Telusuri semua pesanan untuk totalnya, lalu telusuri semuanya lagi untuk yang termahal",
-              why: "Satu putaran setelah yang lain. Keduanya makin panjang, tapi tetap cuma ada dua",
+              why: "Ini dua loop yang berurutan. Tiap loop jadi lebih panjang, tapi jumlah loop-nya tidak bertambah",
             },
             {
-              text: "Bandingkan tiap foto dengan semua foto, untuk mencari yang dobel",
-              why: "Fotonya lebih banyak, dan tiap foto harus melewati deretan yang lebih panjang",
+              text: "Bandingkan tiap foto dengan semua foto, untuk mencari yang duplikat",
+              why: "Foto yang dibandingkan lebih banyak, dan tiap foto juga dibandingkan dengan lebih banyak foto",
             },
             {
               text: "Tampilkan sepuluh postingan pertama di feed",
-              why: "Memang loop, tapi selalu berhenti setelah sepuluh, sepanjang apa pun feed-nya",
+              why: "Loop ini selalu berhenti setelah sepuluh postingan, sepanjang apa pun feed-nya",
             },
             {
               text: "Kirim satu pengingat ke tiap pelanggan",
-              why: "Tiap pelanggan baru menambah satu pengingat, dan yang lain tidak berubah",
+              why: "Setiap pelanggan baru menambah satu pengingat. Kerja untuk pelanggan yang lain tidak berubah",
             },
             {
               text: "Setiap pemain di klub bertanding melawan semua pemain lain",
-              why: "Tiap pemain baru harus bertemu semua yang sudah ada",
+              why: "Pemainnya lebih banyak, dan tiap pemain juga harus melawan lebih banyak orang",
             },
             {
               text: "Tampilkan pesan terbaru, yang selalu ada di ujung array",
-              why: "Kamu tahu slotnya, jadi pesan yang lama tidak perlu dilewati",
+              why: "Kamu tahu nomor slotnya, jadi kodenya tidak perlu melihat pesan-pesan yang lama",
             },
           ],
-          hint: "Bayangkan daftar berisi 10 dan daftar berisi 20. Masing-masing berapa langkah?",
+          hint: "Coba hitung untuk daftar berisi 10, lalu untuk daftar berisi 20. Masing-masing butuh berapa langkah?",
         },
         {
-          title: "Komputer yang lebih cepat",
+          title: "Komputer yang lebih cepat membantu sejauh apa",
           question:
-            "Halamanmu membandingkan tiap nama dengan semua nama. Untuk 10.000 nama butuh satu detik. Kamu beli komputer yang 100 kali lebih cepat. Dalam satu detik dia sanggup berapa nama?",
+            "Halamanmu membandingkan setiap nama dengan semua nama. Untuk 10.000 nama, itu butuh satu detik. Kamu membeli komputer yang 100 kali lebih cepat. Berapa nama yang bisa dibandingkan dalam satu detik?",
           options: ["100.000", "1.000.000", "Tetap 10.000"],
-          why: "Dia sanggup 100 kali lebih banyak langkah, tapi 10 kali lebih banyak nama saja sudah butuh 100 kali langkahnya. Jadi komputer yang 100 kali lebih cepat cuma memberimu 10 kali lebih banyak nama",
+          why: "Dalam satu detik, komputer baru itu sanggup melakukan 100 kali lebih banyak langkah. Tapi kalau namanya 10 kali lebih banyak, nested loop sudah butuh 10 × 10 = 100 kali lebih banyak langkah. Jadi komputer yang 100 kali lebih cepat cuma sanggup menangani 10 kali lebih banyak nama",
         },
         {
-          title: "Masih kuat atau tidak",
+          title: "Perkirakan jumlah langkah berikutnya",
           prompt:
-            "Seseorang menghitung langkah sebuah program dua kali: `first` untuk 100 data dan `second` untuk 200 data. Di program ini, tiap kali datanya dobel, langkahnya naik dengan kelipatan yang sama. Tulis isi `next`: berapa langkah untuk 400 data?",
+            "Seseorang menghitung langkah sebuah program dua kali: `first` untuk 100 data, dan `second` untuk 200 data. Di program ini, setiap kali datanya jadi dua kali lipat, langkahnya dikalikan dengan angka yang sama. Tulis isi `next`: kembalikan jumlah langkah untuk 400 data",
           cases: ["hitungannya tetap 3", "naiknya dari 50 ke 400"],
           hints: [
-            "Hitungan kedua itu berapa kali hitungan pertama? Hal yang sama terjadi sekali lagi",
-            "Untuk tahu berapa kali lipatnya, bagi hitungan kedua dengan yang pertama",
+            "Hitungan kedua itu berapa kali lipat dari yang pertama? Dari 200 ke 400 data, hal yang sama terjadi sekali lagi",
+            "Untuk tahu berapa kali lipatnya, bagi hitungan kedua dengan hitungan pertama",
             "Bagi second dengan first, lalu kalikan second dengan hasilnya",
           ],
         },
       ],
     },
     "hidden-loops": {
-      title: "Loop yang tidak kelihatan",
-      summary: "Satu kata di kodemu bisa jadi perjalanan panjang",
+      title: "Loop yang tersembunyi",
+      summary: "Lihat bagaimana satu includes bisa butuh banyak langkah",
       blocks: [
         {
-          title: "Satu kata, banyak langkah",
-          body: "`includes` memberi tahu apakah sesuatu ada di array. Buatmu cuma satu kata, tapi bukan satu langkah. Cara kerjanya seperti semut dengan kendinya: isinya dilihat satu per satu sampai ketemu, atau sampai habis. Jadi `includes` di dalam loop itu sama dengan loop di dalam loop, cuma salah satunya tidak kelihatan.",
+          title: "Cara includes mencari di array",
+          body: "`includes` memberi tahu apakah sebuah nilai ada di array. Kamu cuma menulis satu kata, tapi komputernya butuh banyak langkah. Isi array-nya dilihat satu per satu, sampai nilainya ketemu atau array-nya habis. Jadi di dalam `includes` ada loop, cuma loop itu tidak kelihatan di kodemu.\n\nDi kode di bawah, `budi` itu nama kedua, jadi pencariannya 2 langkah. `zoe` tidak ada di array, jadi ketiga namanya dilihat dulu sebelum jawabannya `false`.\n\nIni paling terasa kalau kamu memakai `includes` di dalam loop. Hasilnya jadi nested loop, padahal kamu cuma menulis satu `for`.",
           code: 'const names = ["ana", "budi", "eka"]\n\nconsole.log(names.includes("budi")) // true, 2 langkah\nconsole.log(names.includes("zoe")) // false, 3 langkah',
         },
         {
-          title: "Sudah dipakai belum",
+          title: "Cek apakah namanya masih bebas",
           prompt:
-            "Seseorang memilih nama untuk akunnya. Tulis isi `isFree`: hasilnya `true` kalau nama itu belum ada di `taken`",
+            "Seseorang memilih nama untuk akunnya. Tulis isi `isFree`: kembalikan `true` kalau nama itu belum ada di `taken`, dan `false` kalau sudah ada",
           cases: ["belum ada yang punya akun", "ada yang mau pakai nama ana"],
           hints: [
-            "includes menjawab pertanyaan kebalikannya. Pertanyaan apa itu?",
-            "Hasilnya true kalau namanya sudah dipakai. Ada tanda yang membalik jawaban",
-            "Return tanda seru, lalu taken.includes(name)",
+            "includes menjawab pertanyaan yang kebalikannya. Pertanyaan apa itu?",
+            "includes memberi true kalau namanya sudah dipakai. JavaScript punya operator yang mengubah true jadi false, dan false jadi true",
+            "Return tanda seru, dan tepat setelahnya taken.includes(name)",
           ],
         },
         {
-          title: "Simpan satu kali saja",
+          title: "Buang nama yang duplikat",
           prompt:
-            "Ada orang yang mendaftar dua kali. Isi `result` dengan tiap nama dari `signups` satu kali saja, urutannya sesuai waktu mereka datang",
+            "Ada orang yang mendaftar dua kali. Isi `result` dengan nama-nama dari `signups`, supaya setiap nama cuma ada satu kali, sesuai urutan mereka mendaftar",
           cases: ["ada satu orang yang mendaftar tiga kali"],
           hints: [
-            "Telusuri pendaftarannya, dan tambahkan nama cuma kalau masih baru",
-            "Masih baru artinya belum ada di result. Pertanyaannya mirip dengan langkah tadi",
-            "Telusuri signups dengan loop. Kalau result belum punya namanya, push",
+            "Telusuri pendaftarannya satu per satu, dan tambahkan nama cuma kalau nama itu masih baru",
+            "Sebuah nama masih baru kalau belum ada di result. Pertanyaan ini hampir sama dengan soal sebelumnya",
+            "Telusuri signups dengan loop. Kalau namanya belum ada di result, push ke result",
           ],
         },
         {
-          title: "Hitung perjalanannya",
+          title: "Hitung langkah di dalam includes",
           question:
-            "Tiap email dari 1.000 email dicek ke 5.000 alamat yang diblokir. Tidak ada yang diblokir. Berapa langkah yang habis di dalam `includes`?",
+            "Kode ini mengecek 1.000 email ke daftar berisi 5.000 alamat yang diblokir. Ternyata tidak ada email yang diblokir. `includes` butuh berapa langkah untuk semuanya?",
           options: ["5.000.000", "6.000", "25.000.000"],
-          why: "Tidak ada yang ketemu, jadi tiap includes berjalan sampai ujung: 5.000 langkah, seribu kali",
+          why: "Tidak ada email yang ada di daftar blokir, jadi setiap kali `includes` harus melihat semua 5.000 alamat. Loop-nya melakukan itu untuk 1.000 email, jadi 1.000 × 5.000 = 5.000.000 langkah",
         },
         {
-          title: "Feed yang makin lambat",
+          title: "Kenapa feed yang panjang jadi lambat",
           question:
-            "Sebuah feed menambah 20 postingan tiap kali kamu scroll. Lalu dia menelusuri seluruh feed dan menyimpan tiap postingan satu kali, pakai `includes`, seperti yang barusan kamu buat. Awalnya lancar. Lama-lama tiap scroll terasa macet. Kenapa?",
+            "Sebuah feed menambah 20 postingan setiap kali kamu scroll. Setelah itu kodenya menelusuri lagi seluruh feed, dan memakai `includes` supaya setiap postingan cuma ada satu kali. Awalnya lancar. Setelah lama scroll, halamannya macet sebentar di setiap scroll. Kenapa?",
           options: [
             "push butuh waktu lebih lama kalau array-nya makin panjang",
             "includes cuma sanggup untuk array yang pendek",
-            "Postingannya dua kali lipat berarti empat kali lebih banyak yang dilihat",
+            "Kalau postingannya dua kali lipat, langkahnya jadi empat kali lipat",
           ],
-          why: "Tiap postingan dicari di antara postingan sebelumnya. Dengan 100 postingan itu sekitar 5.000 kali lihat, dengan 10.000 jadi 50 juta, di tiap scroll. push cuma mengisi slot berikutnya",
+          why: "Untuk setiap postingan, `includes` mencari di antara postingan sebelumnya. Dengan 100 postingan, itu rata-rata 50, jadi 100 × 50 = 5.000 langkah. Dengan 10.000 postingan jadi 10.000 × 5.000 = 50 juta, di setiap scroll. `push` bukan masalahnya, karena dia cuma mengisi slot kosong berikutnya",
         },
       ],
     },
     remember: {
-      title: "Ingat yang sudah lewat",
-      summary: "Tahu dalam satu langkah apakah sesuatu sudah pernah lewat",
+      title: "Mencari cepat dengan Set",
+      summary:
+        "Mengecek dalam kira-kira satu langkah apakah sesuatu sudah pernah muncul",
       blocks: [
         {
-          title: "Penjaga yang kenal semua orang",
-          body: "Siapa yang sudah masuk? Bisa saja kamu melewati semua orang. Bisa juga ada penjaga dengan papan, dan tiap nama punya gantungan sendiri. Dia melihat gantungan itu dan langsung tahu. Di JavaScript namanya `Set`. `new Set()` membuat yang masih kosong, `add` memasukkan sesuatu, dan `has` menjawab ada atau tidak, kira-kira dalam satu langkah, sebanyak apa pun isinya.",
+          title: "Set menemukan nilai dalam kira-kira satu langkah",
+          body: "`includes` makin lambat kalau array-nya makin panjang, karena isinya dilihat satu per satu. `Set` adalah kumpulan nilai yang dibuat khusus untuk mengecek apakah sebuah nilai ada di dalamnya. Set menghitung tempat menyimpan sebuah nilai dari nilai itu sendiri, jadi waktu mencari dia bisa langsung ke tempat itu. Kira-kira cukup satu langkah, sebanyak apa pun isinya.\n\n`new Set()` membuat Set kosong, `add` memasukkan nilai, dan `has` menjawab `true` atau `false`.\n\nDi gambar ini, penjaga mengecek apakah budi ada di dalam. Awalnya tamunya dicek satu per satu, seperti `includes`. Lalu ada papan dengan gantungan untuk setiap huruf, dan dia cukup melihat huruf b. Set juga begitu, tapi Set yang asli memakai seluruh nilainya, bukan cuma huruf pertamanya.",
         },
         {
-          title: "Yang pertama balik lagi",
+          title: "Cari nama pertama yang muncul lagi",
           prompt:
-            "`firstTwice` mengembalikan nama pertama yang lewat untuk kedua kalinya. Tulis isi loop-nya. Satu kali menelusuri `names` harus cukup, jadi tanya saja ke `seen`. Kodemu juga dijalankan dengan 1.000 nama, dan putarannya kami hitung",
-          cases: ["nama terakhir yang balik lagi", "tidak ada yang balik lagi"],
+            "`firstTwice` mengembalikan nama pertama yang muncul untuk kedua kalinya. Tulis isi loop-nya, dan pakai `seen` untuk mengingat nama yang sudah lewat. Telusuri `names` satu kali saja: kodemu juga dijalankan dengan 1.000 nama, dan kami menghitung berapa putaran dan pencarian yang dibutuhkan",
+          cases: [
+            "nama yang muncul lagi ada di urutan terakhir",
+            "tidak ada nama yang muncul lagi",
+          ],
           work: "1.000 nama",
           hints: [
-            "Untuk tiap nama ada dua pertanyaan: apa aku sudah kenal kamu, dan bagaimana aku bisa kenal kamu nanti?",
-            "Tanya seen dulu. Kalau namanya kamu tambahkan sebelum bertanya, semua nama kelihatan sudah pernah lewat",
-            "Kalau seen punya namanya, return nama itu. Setelah itu, tambahkan namanya ke seen",
+            "Untuk setiap nama ada dua hal yang harus dilakukan: mengecek apakah nama itu sudah pernah lewat, dan mengingatnya untuk nanti",
+            "Cek seen dulu. Kalau namanya kamu tambahkan sebelum dicek, semua nama akan kelihatan sudah pernah lewat",
+            "Kalau namanya sudah ada di seen, return nama itu. Kalau belum, tambahkan namanya ke seen",
           ],
         },
         {
-          title: "Satu kali saja, tapi cepat",
+          title: "Buang yang duplikat dalam sekitar 1.000 langkah",
           prompt:
-            "Tulis isi `once`: tiap nama satu kali saja, urutannya sesuai waktu datang. Pakai `includes` butuh 500.500 langkah untuk 1.000 nama. Sekarang harus sekitar 1.000",
-          cases: ["ada nama yang datang tiga kali"],
+            "Tulis isi `once`: kembalikan setiap nama satu kali saja, sesuai urutan datangnya. Dengan `includes`, ini butuh 500.500 langkah untuk 1.000 nama. Kali ini harus sekitar 1.000",
+          cases: ["ada nama yang muncul tiga kali"],
           work: "1.000 nama",
           hints: [
-            "Loop-nya sama seperti tadi. Yang lambat itu caramu bertanya apakah sebuah nama sudah kamu kenal",
-            "Pakai array untuk jawabannya dan Set untuk yang sudah kamu lihat. Dua-duanya perlu",
-            "Buat Set baru. Untuk tiap nama: kalau Set belum punya, push ke result. Lalu tambahkan ke Set",
+            "Loop-nya sama seperti tadi. Yang lambat itu caramu mengecek apakah sebuah nama sudah pernah lewat",
+            "Kamu butuh dua hal: array untuk nama yang dikembalikan, dan Set untuk mengecek nama mana yang sudah lewat",
+            "Buat Set baru. Untuk setiap nama: kalau belum ada di Set, push ke result. Lalu tambahkan namanya ke Set",
           ],
         },
         {
-          title: "Bayarannya",
+          title: "Biaya memakai Set",
           question:
-            "Dengan `Set`, langkahnya jadi 500 kali lebih sedikit. Apa bayarannya?",
+            "Dengan `Set`, langkah kodemu turun dari 500.500 jadi sekitar 1.000. Apa ruginya?",
           options: [
-            "Tidak ada, semuanya jadi lebih bagus",
+            "Tidak ada, semuanya jadi lebih baik",
             "Memori, karena tiap nama sekarang disimpan di dua tempat",
             "Urutannya, karena namanya jadi acak",
           ],
-          why: "Kamu menukar memori dengan langkah. Kalau namanya jutaan, simpanan kedua itu bisa jadi masalah. Dan satu langkah di Set sedikit lebih berat daripada sekali lihat di array, jadi untuk daftar yang kecil sekali tidak ada untungnya",
+          why: "Namanya sekarang ada di array dan di Set, jadi memori yang dipakai lebih banyak. Kalau namanya jutaan, itu bisa jadi masalah. Selain itu, mengecek Set sedikit lebih lama daripada melihat satu isi array, jadi untuk daftar yang pendek sekali Set tidak membantu",
         },
         {
-          title: "Teman yang sama, akun besar",
+          title: "Cari teman yang sama di daftar besar",
           prompt:
-            "Dua orang masing-masing punya 1.000 teman, dan loop di dalam loop butuh satu juta langkah. Tulis isi `sharedFriends` supaya cukup beberapa ribu, dengan urutan nama seperti di `mine`. `new Set(yours)` langsung membuat Set dari satu array",
+            "Dua orang masing-masing punya 1.000 teman. Dengan nested loop, mencari teman yang sama butuh sejuta langkah. Tulis isi `sharedFriends` supaya cukup beberapa ribu langkah, dengan urutan nama seperti di `mine`. `new Set(yours)` langsung membuat Set dari semua nama di sebuah array",
           cases: ["tidak ada teman yang sama"],
           work: "masing-masing 1.000 teman",
           hints: [
-            "Pertanyaannya sama sampai seribu kali: apa nama ini ada di daftar satunya? Buat pengecekannya cepat dulu",
-            "Membuat Set menelusuri seluruh daftar satu kali. Jadi baris itu harus di mana, di dalam loop atau sebelumnya?",
-            "Sebelum loop, buat Set dari yours. Lalu telusuri mine, dan push namanya kalau Set punya",
+            "Untuk setiap nama dari 1.000 nama itu, yang dicek selalu sama: apa nama ini ada di daftar satunya? Buat pengecekan itu cepat dulu",
+            "Membuat Set berarti menelusuri seluruh daftar satu kali. Jadi baris itu harus ada di mana, di dalam loop atau sebelumnya?",
+            "Sebelum loop, buat Set dari yours. Lalu telusuri mine, dan push namanya kalau ada di Set",
           ],
         },
       ],
     },
     "repeat-until": {
-      title: "Ulangi sampai",
-      summary: "Jalan terus sampai sesuatu terpenuhi, berapa pun putarannya",
+      title: "Mengulang dengan while",
+      summary: "Mengulang kode kalau kamu belum tahu butuh berapa putaran",
       blocks: [
         {
-          title: "Remah yang kebesaran",
-          body: "Seekor semut menemukan remah 64 gram, padahal dia cuma kuat 10. Dia menggigitnya jadi dua, lalu jadi dua lagi, sampai cukup ringan. Dari awal dia tidak tahu harus berapa kali. `for...of` butuh daftar, tapi `while` cuma butuh pertanyaan: dia berputar selama jawabannya true. Di dalam loop harus ada yang berubah, supaya akhirnya berhenti.",
+          title: "Loop while jalan selama syaratnya true",
+          body: "Loop `for...of` berputar satu kali untuk setiap isi daftar. Kadang tidak ada daftarnya, dan kamu juga belum tahu butuh berapa putaran. Di situ kamu pakai `while`. Sebelum setiap putaran, `while` mengecek syarat di dalam tanda kurung. Kalau true, loop-nya jalan lagi. Kalau false, loop-nya berhenti.\n\nDi kode di bawah, seekor semut menemukan remah 64 gram, padahal dia cuma sanggup membawa 10 gram. Selama remahnya lebih berat dari 10, dia menggigitnya jadi setengah: 64, 32, 16, 8. Jadi 3 gigitan.\n\nKode di dalam loop harus mengubah sesuatu yang dicek di syaratnya, di sini `crumb`. Kalau tidak, syaratnya true terus dan loop-nya tidak pernah berhenti.",
         },
         {
-          title: "Ada yang kurang",
-          question: "Kode ini melakukan apa?",
+          title: "Apa yang dicetak loop ini",
+          question: "Apa yang terjadi kalau kode ini dijalankan?",
           options: [
             "Mencetak 3, 2, 1",
             "Mencetak 3 satu kali",
             "Mencetak 3 dan tidak pernah berhenti",
           ],
-          why: "Tidak ada yang mengubah left di dalam loop, jadi pertanyaannya selalu dapat jawaban yang sama. Loop for...of selesai waktu daftarnya habis. Loop while cuma selesai kalau kamu yang membuatnya selesai",
+          why: "Tidak ada yang mengubah `left` di dalam loop, jadi nilainya tetap 3 dan `left > 0` selalu true. Loop-nya mencetak 3 terus-menerus. Loop `for...of` berhenti sendiri di akhir daftar, tapi loop `while` baru berhenti kalau kodemu membuat syaratnya false",
         },
         {
-          title: "Sampai tinggal satu",
+          title: "Hitung berapa kali angka bisa dibagi dua",
           prompt:
-            "Tulis isi `halvings`: berapa kali `n` bisa dibagi dua sampai jadi 1 atau kurang?",
+            "Tulis isi `halvings`. Function ini mengembalikan berapa kali `n` bisa dibagi dua sampai nilainya 1 atau kurang, jadi simpan hitungannya di `count`",
           cases: ["n-nya 1", "n-nya 100"],
           hints: [
-            "Kamu tidak tahu butuh berapa putaran, cuma tahu kapan harus berhenti",
-            "Pertanyaan setelah while harus true selama kamu masih mau lanjut. Kapan masih ada yang bisa dibagi?",
+            "Kamu tidak tahu butuh berapa putaran, cuma tahu kapan harus berhenti. Loop mana yang dibuat untuk itu?",
+            "Syaratnya harus true selama kamu masih mau lanjut. Untuk nilai n berapa kamu masih harus membagi?",
             "Selama n lebih dari 1: bagi n dengan 2, dan tambah count dengan 1",
           ],
         },
         {
-          title: "Dari seribu ke sejuta",
+          title: "Sejuta bisa dibagi dua berapa kali",
           question:
-            "Untuk seribu, function-mu menjawab 10. Sejuta itu seribu kalinya. Berapa kali sejuta bisa dibagi dua?",
+            "Function-mu bilang 1.000 bisa dibagi dua sepuluh kali sampai jadi 1 atau kurang. Sejuta itu 1.000 kali lebih besar. Berapa kali sejuta bisa dibagi dua?",
           options: ["20 kali", "10.000 kali", "500.000 kali"],
-          why: "Sepuluh kali dibagi dua, sejuta jadi sekitar seribu, dan sisanya kamu sudah tahu: sepuluh lagi. Tiap kali angkanya jadi dobel, cuma nambah satu kali bagi",
+          why: "Setelah dibagi dua sepuluh kali, sejuta tinggal sekitar 1.000. Dari situ tinggal sepuluh kali lagi, seperti yang sudah kamu hitung, jadi totalnya 20. Kalau angkanya dua kali lebih besar, kamu cuma perlu membaginya satu kali lebih banyak",
         },
         {
-          title: "Sampai penuh",
+          title: "Kapan servernya tidak kuat lagi",
           prompt:
-            "Sebuah aplikasi baru punya `users` orang, dan jumlahnya dobel tiap bulan. Servernya sanggup menampung `limit` orang. Tulis isi `monthsLeft`: setelah berapa bulan jumlahnya lebih dari itu? `<=` artinya paling banyak",
-          cases: ["jumlahnya pas di batas", "dari awal sudah kebanyakan"],
+            "Sebuah aplikasi baru punya `users` pengguna, dan setiap bulan jumlahnya jadi dua kali lipat. Servernya paling banyak sanggup menampung `limit` orang. Tulis isi `monthsLeft`: hitung di `months` berapa bulan lagi sampai jumlahnya lebih dari itu. `<=` artinya kurang dari atau sama dengan",
+          cases: [
+            "jumlah penggunanya sempat pas sama dengan batasnya",
+            "dari awal penggunanya sudah kebanyakan",
+          ],
           hints: [
-            "Tiap putaran itu satu bulan. Apa yang berubah dalam sebulan, dan kapan kamu berhenti?",
-            "Kalau jumlahnya pas sama dengan batas, itu masih muat. Jadi kapan kamu lanjut?",
-            "Selama users paling banyak sama dengan limit: kalikan users dengan 2, dan tambah months dengan 1",
+            "Satu putaran loop itu satu bulan. Apa yang berubah dalam sebulan, dan kapan kamu berhenti?",
+            "Kalau jumlahnya pas sama dengan batasnya, servernya masih sanggup. Jadi untuk jumlah berapa loop-nya masih lanjut?",
+            "Selama users kurang dari atau sama dengan limit: kalikan users dengan 2, dan tambah months dengan 1",
           ],
         },
       ],
     },
     "cut-in-half": {
-      title: "Bagi dua terus",
-      summary: "Temukan satu di antara sejuta dengan 20 kali lihat",
+      title: "Mencari dengan binary search",
+      summary: "Menemukan satu di antara sejuta dalam sekitar 20 langkah",
       blocks: [
         {
-          title: "Buka yang di tengah",
-          body: "Kalau kendinya berjajar dari yang ringan sampai yang berat, semut tidak mulai dari yang pertama. Dia membuka yang di tengah. Terlalu ringan? Berarti semua yang sebelumnya juga terlalu ringan, dan setengah deretan langsung gugur. Sisanya dia cari dengan cara yang sama. Ini namanya binary search, dan cuma bisa kalau daftarnya terurut.",
+          title: "Binary search membuang setengah daftar tiap kali",
+          body: "Kalau daftarnya terurut, kamu tidak perlu mencari dari awal. Lihat dulu isi yang di tengah. Kalau itu terlalu kecil, semua yang sebelumnya juga pasti terlalu kecil, jadi setengah daftar itu bisa diabaikan. Lalu ulangi di setengah yang tersisa, sampai yang dicari ketemu. Cara ini namanya binary search.\n\nDi gambar ini, kendinya berjajar dari yang ringan sampai yang berat, dan semutnya mencari kendi 47 gram. Dia menemukannya setelah 4 kali lihat. Kalau mulai dari kendi pertama, dia butuh 11 kali.\n\nCara ini cuma bisa dipakai kalau daftarnya terurut. Di daftar yang acak, isi yang di tengah tidak memberi tahu apa-apa soal yang lain.",
         },
         {
-          title: "Bisa dipakai di mana",
-          question: "Di daftar mana kamu bisa mencari dengan cara ini?",
+          title: "Kapan binary search bisa dipakai",
+          question: "Di daftar mana kamu bisa memakai binary search?",
           options: [
             "Pesan yang diurutkan menurut jam kirim, untuk mencari yang dikirim jam 3",
             "Pengguna yang diurutkan menurut waktu daftar, untuk mencari yang namanya Maya",
             "Foto yang diurutkan menurut tanggal, untuk mencari file terbesar",
           ],
-          why: "Sekali lihat baru berguna kalau kamu jadi tahu harus ke sisi mana. Jadi daftarnya harus diurutkan menurut hal yang kamu cari",
+          why: "Pesannya diurutkan menurut jam, dan yang kamu cari juga jam. Jadi pesan yang di tengah langsung memberi tahu apakah jam 3 ada sebelum atau sesudahnya. Penggunanya tidak diurutkan menurut nama, dan fotonya tidak diurutkan menurut ukuran, jadi di sana yang di tengah tidak memberi tahu setengah mana yang bisa diabaikan",
         },
         {
-          title: "Cari tengahnya",
+          title: "Cari slot yang di tengah",
           prompt:
-            "`low` dan `high` itu slot pertama dan terakhir yang masih mungkin. Buat const `mid` yang isinya slot di tengah. Tengahnya 0 dan 5 itu dua setengah, dan slot seperti itu tidak ada. `Math.floor(2.5)` hasilnya 2",
-          cases: ["dari slot 7 sampai slot 10", "tinggal satu slot"],
+            "`low` dan `high` adalah slot pertama dan terakhir dari bagian yang masih harus dicari. Buat const `mid` yang isinya slot di tengah keduanya. Tengahnya 0 dan 5 itu 2,5, tapi nomor slot harus bulat, jadi bulatkan ke bawah. `Math.floor(2.5)` hasilnya 2",
+          cases: ["bagiannya dari slot 7 sampai slot 10", "tinggal satu slot"],
           hints: [
-            "Tengah dari dua angka itu sama dengan rata-ratanya",
-            "Jumlahkan, lalu bagi dua. Tanda kurung membuat penjumlahannya jalan duluan",
+            "Tengah dari dua angka itu rata-ratanya",
+            "Jumlahkan kedua angkanya, lalu bagi hasilnya dengan 2. Beri tanda kurung di penjumlahannya, supaya itu dihitung duluan",
             "Buat const bernama mid: Math.floor dari (low + high) / 2",
           ],
         },
         {
-          title: "Setengah mana yang gugur",
+          title: "Abaikan setengah yang tidak mungkin",
           prompt:
-            'Nama di tengah bukan yang dicari. Geser `low` atau `high`, supaya yang tersisa cuma setengah yang masih mungkin berisi `wanted`. Semua namanya huruf kecil, jadi `<` mengikuti urutan abjad: `"ana" < "budi"` itu true. Kami menghitung berapa kali kamu melihat di 1.000 nama',
-          cases: ["yang dicari paling depan", "yang dicari paling belakang"],
+            'Nama yang di tengah bukan yang dicari. Geser `low` atau `high`, supaya yang tersisa cuma setengah yang masih mungkin berisi `wanted`. Semua namanya huruf kecil, jadi `<` membandingkannya menurut abjad: `"ana" < "budi"` itu true. Kodemu juga dijalankan dengan 1.000 nama, dan kami menghitung berapa nama yang kamu lihat',
+          cases: ["yang dicari nama pertama", "yang dicari nama terakhir"],
           work: "1.000 nama",
           hints: [
-            "Nama di tengah itu sebelum atau sesudah yang kamu cari? Dari situ ketahuan sisi mana yang gugur",
-            "Yang di tengah juga gugur, karena barusan kamu lihat. Jadi batas barunya tepat di sebelahnya",
+            "Nama yang di tengah itu sebelum atau sesudah nama yang kamu cari? Dari situ kamu tahu setengah mana yang bisa diabaikan",
+            "Nama yang di tengah sudah kamu lihat, jadi yang itu juga bisa diabaikan. Jadi low atau high pindah ke slot tepat di sebelahnya",
             "Kalau names[mid] < wanted, low jadi mid + 1. Kalau tidak, high jadi mid - 1",
           ],
         },
         {
-          title: "Belum diurutkan",
+          title: "Mencari satu kali di daftar yang acak",
           question:
-            "Kamu punya 50.000 pesanan yang acak, dan perlu mencari satu saja, sekali ini. Mana yang paling sedikit kerjanya?",
+            "Kamu punya 50.000 pesanan yang urutannya acak, dan perlu mencari satu pesanan, sekali saja. Cara mana yang butuh paling sedikit langkah?",
           options: [
-            "Urutkan dulu, lalu cari dengan bagi dua",
-            "Langsung cari dengan bagi dua, itu lebih cepat",
+            "Urutkan dulu, lalu pakai binary search",
+            "Langsung pakai binary search, karena lebih cepat",
             "Telusuri dari awal",
           ],
-          why: "Untuk mengurutkan, semuanya harus dilihat paling tidak satu kali, dan itu saja sudah sebanyak menelusuri. Mengurutkan baru untung kalau kamu mencari di daftar yang sama berkali-kali, dan Set juga begitu. Bedanya, daftar yang terurut juga memberi tahu posisinya dan apa yang ada di sebelahnya",
+          why: "Untuk mengurutkan, komputer harus melihat setiap pesanan paling tidak satu kali, dan itu saja sudah sebanyak menelusuri dari awal. Tanpa diurutkan, binary search bisa melewatkan pesanan yang kamu cari. Mengurutkan baru menguntungkan kalau kamu mencari di daftar yang sama berkali-kali, karena cukup diurutkan satu kali",
         },
         {
-          title: "Rilis mana yang merusaknya",
+          title: "Cari rilis yang merusak aplikasi",
           prompt:
-            "Aplikasimu rusak, padahal di rilis 1 masih jalan. Mencoba satu rilis butuh sepuluh menit. Setelah rilis rusak yang pertama, semuanya rusak. Panggil `isBroken` dengan sebuah nomor, dan hasilnya `true` kalau rilis itu rusak. Lengkapi `firstBroken`: geser `low` atau `high`, supaya keduanya berakhir di rilis rusak yang pertama",
-          cases: ["cuma rilis terakhir yang rusak", "yang merusak rilis 2"],
+            "Aplikasimu rusak, padahal rilis 1 masih jalan. Semua rilis setelah rilis rusak yang pertama juga rusak. Mengetes satu rilis butuh sepuluh menit, jadi tes sesedikit mungkin. `isBroken` itu function yang sudah disediakan: panggil dengan nomor rilis, dan hasilnya `true` kalau rilis itu rusak. Lengkapi `firstBroken`: geser `low` atau `high`, supaya keduanya berakhir di rilis rusak yang pertama",
+          cases: [
+            "cuma rilis terakhir yang rusak",
+            "rilis 2 yang pertama rusak",
+          ],
           work: "1.000 rilis",
           hints: [
-            "Misalkan yang di tengah rusak. Rilis mana yang masih mungkin jadi yang pertama rusak?",
-            "Yang di tengah dan rusak bisa jadi justru yang pertama, jadi jangan dibuang. Yang masih jalan tidak mungkin",
+            "Misalkan rilis yang di tengah rusak. Rilis mana saja yang masih mungkin jadi rilis rusak yang pertama?",
+            "Kalau yang di tengah rusak, bisa jadi justru itu yang pertama, jadi jangan diabaikan. Kalau masih jalan, tidak mungkin, jadi abaikan",
             "Kalau isBroken(mid), high jadi mid. Kalau tidak, low jadi mid + 1",
           ],
         },
@@ -417,214 +437,215 @@ export const basic: Pick<LessonTexts["paths"]["algorithms"]["lessons"], Slug> =
     },
     "big-o": {
       title: "Big O",
-      summary: "Nama pendek untuk cara kerja kode bertumbuh",
+      summary: "Nama yang dipakai programmer untuk pertumbuhan kerja kode",
       blocks: [
         {
-          title: "Nama untuk yang sudah kamu tahu",
-          body: "Kamu sudah melihat empat cara bertumbuh, dan semuanya punya nama. `n` itu jumlah isi daftarnya. O(1) selalu sama. O(log n) itu berapa kali n bisa dibagi dua, jadi daftar yang dobel cuma nambah satu langkah. O(n) melewati semuanya. O(n²) membandingkan semua dengan semua. Nama-nama ini disebut Big O.",
+          title: "Big O menunjukkan pertumbuhan langkah",
+          body: "Big O adalah cara programmer menulis bagaimana jumlah langkah bertambah. `n` itu jumlah isi daftarnya. Kamu sudah ketemu empat jenisnya.\n\nO(1): langkahnya tetap, seperti `has` di Set. O(log n): `log n` itu kira-kira berapa kali n bisa dibagi dua, jadi daftar dua kali lipat cuma menambah satu langkah, seperti binary search. O(n): daftar dua kali lipat berarti langkah dua kali lipat, seperti satu loop. O(n²): n² artinya n × n, jadi daftar dua kali lipat berarti langkah empat kali lipat, seperti nested loop.\n\nDi gambar ini, setiap tangga adalah satu jenis, dan satu anak tangga adalah satu langkah. Gandakan daftarnya, lalu lihat mana yang jadi jauh lebih dalam.",
         },
         {
-          title: "Beri nama yang pas",
-          question: "`n` itu jumlah isi daftarnya. Nama mana yang cocok?",
+          title: "Cocokkan kode dengan Big O-nya",
+          question:
+            "`n` itu jumlah isi daftarnya. Big O mana yang cocok untuk masing-masing?",
           groups: ["O(log n)", "O(n)", "O(n²)"],
           items: [
             {
               text: "Mencari kata di kamus cetak dengan membuka bagian tengahnya, berulang-ulang",
-              why: "Tiap kali melihat, setengah halamannya gugur",
+              why: "Setiap kali kamu membukanya, setengah dari halaman yang tersisa bisa diabaikan",
             },
             {
               text: "Memanggil `includes` di daftar alamat yang diblokir, satu kali",
-              why: "Cuma satu kata, tapi alamatnya dilewati satu per satu",
+              why: "Panggilannya cuma satu, tapi di dalamnya alamatnya dicek satu per satu",
             },
             {
               text: "Untuk tiap tamu, pakai `includes` di daftar yang sama panjangnya, untuk mengecek apakah dia sudah bayar",
-              why: "Loop-nya melewati semua tamu, dan tiap kali daftar satunya ditelusuri lagi",
+              why: "Loop-nya menelusuri semua tamu, dan untuk setiap tamu `includes` menelusuri daftar satunya",
             },
             {
               text: "Memasukkan semua nama ke `Set`, lalu menelusurinya sekali lagi",
-              why: "Dua putaran, satu setelah yang lain. Bertanya ke Set kira-kira satu langkah",
+              why: "Ini dua loop yang berurutan. Memasukkan satu nama ke Set kira-kira satu langkah",
             },
             {
               text: "Membandingkan tiap lagu dengan semua lagu, untuk mencari yang mirip",
-              why: "Lagunya dua kali lipat, pasangannya jadi empat kali lipat",
+              why: "Kalau lagunya dua kali lipat, pasangan yang harus dibandingkan jadi empat kali lipat",
             },
           ],
-          hint: "Langkahnya jadi berapa kalau daftarnya dua kali lebih panjang?",
+          hint: "Kalau daftarnya dua kali lebih panjang, langkahnya jadi berapa?",
         },
         {
-          title: "Ambil yang paling cepat bertumbuh",
-          body: "Laporanmu butuh n + n × n putaran. Dengan 10 pesanan, bagian pertama itu 10 dari 110. Dengan 1.000 pesanan, cuma 1.000 dari 1.001.000, dan tidak terasa lagi. Jadi yang masuk ke namanya cuma bagian yang paling cepat bertumbuh: O(n²). Angka di depannya juga dibuang. Dua putaran itu 2n langkah, tapi data dua kali lipat tetap jadi kerja dua kali lipat: O(n).",
+          title: "Big O cuma memakai bagian yang paling cepat bertambah",
+          body: "Laporan yang tadi butuh n + n × n putaran: satu loop untuk totalnya, dan nested loop untuk mencari yang duplikat. Coba lihat porsi tiap bagian. Dengan 10 pesanan, loop pertama itu 10 dari 110 putaran. Dengan 1.000 pesanan, cuma 1.000 dari 1.001.000. Itu kecil sekali, jadi boleh diabaikan. Jadi laporan itu O(n²).\n\nAngka di depan n juga dibuang. Dua loop berurutan butuh 2n langkah. Tapi kalau datanya dua kali lipat, langkahnya tetap dua kali lipat, sama seperti satu loop. Jadi tulisnya O(n), bukan O(2n).",
         },
         {
-          title: "Dua loop",
-          question: "`orders` berisi `n` pesanan. Ini namanya apa?",
+          title: "Pesanan untuk setiap hari",
+          question: "`orders` berisi `n` pesanan. Apa Big O kode ini?",
           options: [
             "O(n²), karena ada loop di dalam loop",
             "O(n), karena loop yang dalam selalu 7 putaran",
             "O(1), karena seminggu selalu 7 hari",
           ],
-          why: "Jangan menghitung jumlah loop, tapi tanyakan apa yang terjadi kalau pesanannya dobel. Seminggu tidak jadi lebih panjang, jadi 7 putaran untuk tiap pesanan, dan angka 7-nya dibuang",
+          why: "Kalau pesanannya dua kali lipat, loop luarnya berputar dua kali lebih banyak, tapi seminggu tetap 7 hari. Jadi kodenya butuh 7 × n langkah, dan angka 7 dibuang di Big O. Menghitung jumlah loop saja tidak cukup: cek loop mana yang makin panjang kalau datanya bertambah",
         },
         {
-          title: "Mana yang lebih cepat",
+          title: "Bandingkan dua program di daftar pendek",
           question:
             "Program A itu O(n) dan program B itu O(n²). Keduanya kamu jalankan dengan daftar 5 nama. Mana yang selesai duluan?",
           options: [
-            "A, karena O(n) yang lebih cepat",
-            "Sama saja, karena 5 terlalu sedikit",
+            "A, karena O(n) lebih cepat daripada O(n²)",
+            "Selesainya bersamaan, karena 5 nama terlalu sedikit",
             "Belum bisa dipastikan dari sini",
           ],
-          why: "Big O bilang bagaimana kerjanya bertumbuh, bukan berapa lama. Bisa saja A melakukan hal yang lambat untuk tiap nama. Tapi kalau namanya cukup banyak, A pasti menang",
+          why: "Big O menunjukkan bagaimana langkahnya bertambah, bukan berapa lama programnya jalan. Bisa saja A melakukan sesuatu yang lambat untuk setiap nama, jadi di daftar pendek B yang menang. Tapi kalau daftarnya cukup panjang, A pasti lebih cepat, karena langkahnya bertambah lebih pelan",
         },
         {
-          title: "Tanya papannya",
+          title: "Big O dari sebuah Set",
           question:
-            "Kamu bertanya ke sebuah `Set` berisi `n` nama apakah dia punya nama tertentu, pakai `has`. Ini namanya apa?",
+            "Kamu memakai `has` untuk mengecek apakah sebuah nama ada di `Set` berisi `n` nama. Apa Big O pengecekan itu?",
           options: [
-            "O(n), karena namanya harus dilihat satu per satu",
+            "O(n), karena namanya dilihat satu per satu",
             "O(1), karena langsung ke tempat nama itu seharusnya ada",
-            "O(log n), karena namanya dibagi dua terus",
+            "O(log n), karena setiap kali setengah namanya diabaikan",
           ],
-          why: "Namanya dua kali lipat, tetap kira-kira satu langkah. Membuat Set-nya beda lagi: tiap nama harus dimasukkan satu kali, jadi itu O(n)",
+          why: "Walau namanya dua kali lipat, `has` tetap kira-kira satu langkah. Membuat Set-nya beda lagi: setiap nama harus dimasukkan satu kali, jadi itu O(n)",
         },
         {
           title: "Di laptopku cepat, kok",
           question:
-            'Rekan setimmu membuat halaman yang membandingkan tiap pelanggan dengan semua pelanggan. Katanya: "Aman, di laptopku cuma sepersepuluh detik." Dia mencobanya dengan 3.000 pelanggan, padahal tokonya punya 300.000. Kamu bilang apa?',
+            'Rekan setimmu membuat halaman yang membandingkan setiap pelanggan dengan semua pelanggan. Katanya: "Aman, di laptopku cuma sepersepuluh detik." Dia mencobanya dengan 3.000 pelanggan, padahal tokonya punya 300.000. Apa yang kamu bilang ke dia?',
           sample:
-            "Percobaanmu cuma membuktikan kalau 3.000 pelanggan itu aman. Tiap pelanggan dibandingkan dengan semuanya, jadi ini O(n²): pelanggan 10 kali lipat berarti langkahnya 100 kali lipat. Pelanggan toko ini 100 kali lebih banyak dari percobaanmu, jadi kerjanya sekitar 10.000 kali lipat, dan sepersepuluh detik berubah jadi seperempat jam. Laptop yang lebih cepat cuma menunda masalahnya sedikit. Mending simpan yang sudah dilihat di sebuah Set, jadi pelanggannya cukup ditelusuri satu kali.",
+            "Percobaanmu cuma menunjukkan kalau 3.000 pelanggan itu aman. Halamannya membandingkan setiap pelanggan dengan semua pelanggan, jadi ini O(n²): kalau pelanggannya 10 kali lipat, langkahnya 100 kali lipat. Pelanggan toko ini 100 kali lebih banyak dari percobaanmu, jadi kerjanya sekitar 10.000 kali lipat, dan sepersepuluh detik jadi lebih dari seperempat jam. Laptop yang lebih cepat cuma membantu sedikit. Kalau pelanggan yang sudah dilihat kita simpan di Set, daftarnya cukup ditelusuri satu kali.",
         },
       ],
     },
     "fast-enough": {
-      title: "Sudah cukup cepat",
-      summary: "Tahu kapan cara yang sederhana justru yang paling pas",
+      title: "Kapan kode sederhana sudah cukup",
+      summary: "Memutuskan kapan kode perlu dipercepat",
       blocks: [
         {
-          title: "Tiga kendi tidak butuh rencana",
-          body: "Kalau kendinya cuma tiga, semut langsung membukanya. Cara yang pintar ada harganya: kodenya lebih panjang, lebih gampang salah, butuh memori tambahan atau daftar yang harus terus diurutkan. Jadi tanya tiga hal dulu. Daftarnya bisa sepanjang apa? Kodenya jalan seberapa sering? Ada yang menunggu? Sering kali loop sederhana jawaban yang lebih bagus.",
+          title: "Tiga pertanyaan sebelum mempercepat kode",
+          body: "Nested loop tidak selalu jadi masalah. Kalau daftarnya pendek, kode yang sederhana selesai begitu cepat sampai tidak ada yang sadar. Kode yang lebih cepat juga ada biayanya: sering lebih panjang, lebih gampang salah, dan kadang butuh memori tambahan atau daftar yang harus selalu diurutkan.\n\nJadi sebelum mengubah kode yang sederhana, jawab tiga pertanyaan. Daftarnya bisa jadi sepanjang apa? Seberapa sering kodenya jalan? Apa ada orang yang menunggu? Misalnya, nested loop untuk 10 pengaturan yang jalan sekali sehari cuma 100 langkah per hari, jadi biarkan saja.",
         },
         {
-          title: "Perlu dikejar atau tidak",
+          title: "Kode mana yang perlu dipercepat",
           question:
-            "Semuanya jalan, dan semuanya ditulis dengan cara sederhana.",
+            "Semua kode ini jalan, dan semuanya ditulis dengan cara yang sederhana. Mana yang perlu kamu percepat?",
           groups: ["Biarkan saja", "Percepat"],
           items: [
             {
               text: "Tiap makanan di menu berisi 12 dibandingkan dengan semua makanan di menu, waktu kafenya buka",
-              why: "144 langkah, sekali sehari. Menu tidak akan cukup panjang sampai terasa lambat",
+              why: "Itu 144 langkah, sekali sehari. Menu tidak akan sepanjang itu sampai ada yang merasa lambat",
             },
             {
               text: "Tiap kali orang mengetik satu huruf, masing-masing dari 20.000 produk dibandingkan dengan semua yang lain",
-              why: "Itu 400 juta langkah sementara orangnya menunggu, dan diulang lagi di huruf berikutnya",
+              why: "Itu 400 juta langkah selagi orangnya menunggu, dan terulang lagi di huruf berikutnya",
             },
             {
               text: "Skrip yang kamu jalankan sekali malam ini butuh empat menit, lalu kamu hapus",
-              why: "Empat menit waktu komputer lebih murah daripada satu jam waktumu",
+              why: "Mengubahnya butuh lebih dari empat menit waktumu sendiri, padahal cuma dipakai sekali",
             },
             {
-              text: "Waktu halaman dibuka, tiap pesanan dibandingkan dengan semua pesanan, dan tiap hari pesanannya nambah",
-              why: "Minggu ini masih aman. Tapi daftarnya terus memanjang, dan orang menunggu halamannya",
+              text: "Waktu halaman dibuka, tiap pesanan dibandingkan dengan semua pesanan, dan tiap hari pesanannya bertambah",
+              why: "Minggu ini mungkin masih aman, tapi daftarnya makin panjang, dan orang menunggu halamannya terbuka",
             },
             {
               text: "Kalender punya loop 7 hari di dalam loop 24 jam",
-              why: "Loop di dalam loop, tapi ujung keduanya tidak pernah bergeser: 168 putaran",
+              why: "Ini nested loop, tapi hari dan minggu tidak pernah jadi lebih panjang. Jadi selalu 168 putaran",
             },
           ],
-          hint: "Daftarnya bisa sepanjang apa, jalannya seberapa sering, dan siapa yang menunggu?",
+          hint: "Daftarnya bisa sepanjang apa, seberapa sering jalannya, dan apa ada yang menunggu?",
         },
         {
-          title: "Mulai dari mana",
+          title: "Bagian mana yang diperbaiki dulu",
           question:
-            "Sebuah halaman melakukan tiga hal ini dan terasa lambat. Mana yang kamu perbaiki duluan?",
+            "Sebuah halaman terasa lambat. Di dalamnya ada tiga pekerjaan ini. Mana yang kamu perbaiki duluan?",
           options: [
-            "Loop di dalam loop untuk 40 menu",
-            "Satu putaran melewati 200.000 pesanan",
-            "Masing-masing dari 5.000 pelanggan dibandingkan dengan 5.000 pesanan",
+            "Nested loop untuk 40 menu",
+            "Satu loop untuk 200.000 pesanan",
+            "Loop yang membandingkan 5.000 pelanggan dengan 5.000 pesanan",
           ],
-          why: "Masukkan angkanya: 1.600 langkah, 200.000 langkah, dan 25.000.000 langkah. Namanya bilang cara kerjanya bertumbuh, tapi kamu tetap harus tahu daftarnya sepanjang apa",
+          why: "Masukkan angkanya: 40 × 40 = 1.600 langkah, 200.000 langkah, dan 5.000 × 5.000 = 25.000.000 langkah. Big O memberi tahu bagaimana langkahnya bertambah, tapi untuk tahu bagian mana yang lambat sekarang, kamu juga perlu tahu panjang daftarnya",
         },
         {
-          title: "Siapa yang belum pernah pesan",
+          title: "Cari pelanggan yang belum pernah pesan",
           prompt:
-            "Yang ini perlu dipercepat. `customers` itu semua nama, `ordered` itu nama-nama di pesanan. Tulis isi `quiet`: pelanggan yang belum pernah pesan. Harus tetap cepat walau kedua daftarnya berisi 1.000 nama",
+            "Ini bagian halaman yang lambat, dan sekarang kamu memperbaikinya. `customers` berisi semua nama, dan `ordered` berisi nama-nama di pesanan. Tulis isi `quiet`: kembalikan pelanggan yang belum pernah pesan. Harus cepat walau kedua daftarnya berisi 1.000 nama",
           cases: ["belum ada yang pesan"],
           work: "1.000 nama di kedua daftar",
           hints: [
-            "Untuk tiap pelanggan pertanyaannya sama. Bagaimana caranya supaya menjawabnya cepat?",
-            "Mirip dengan teman yang sama, cuma sekarang yang kamu ambil justru yang tidak ada di daftar satunya",
-            "Buat Set dari ordered sebelum loop. Lalu push tiap pelanggan yang tidak ada di Set itu",
+            "Untuk setiap pelanggan yang dicek selalu sama: apa dia pernah pesan? Bagaimana supaya pengecekan itu cepat?",
+            "Mirip dengan mencari teman yang sama, tapi sekarang yang kamu ambil nama yang tidak ada di daftar satunya",
+            "Buat Set dari ordered sebelum loop. Lalu push setiap pelanggan yang tidak ada di Set itu",
           ],
         },
         {
-          title: "Tulis ulang supaya canggih",
+          title: "Perlukah binary search untuk 20 pengaturan",
           question:
-            'Sebuah aplikasi punya 20 pengaturan dan mencari salah satunya menurut nama, dengan menelusuri semuanya. Rekan setimmu mau menyimpan pengaturannya terurut dan mencarinya dengan bagi dua, "karena O(log n) lebih bagus daripada O(n)". Kamu bilang apa?',
+            'Sebuah aplikasi punya 20 pengaturan. Untuk mencari satu pengaturan menurut namanya, dia menelusuri semuanya dengan loop. Rekan setimmu mau menyimpan pengaturannya terurut dan memakai binary search, "karena O(log n) lebih bagus daripada O(n)". Apa yang kamu bilang?',
           sample:
-            "Betul, O(log n) bertumbuh lebih pelan, tapi di sini tidak ada yang bertumbuh. Pengaturannya 20, tahun depan mungkin 25. Jadi 20 kali lihat dibanding sekitar 5, dan tidak ada orang yang bisa merasakan bedanya. Sebagai gantinya kita harus menjaga daftarnya tetap terurut dan merawat kode yang gampang salah. Di sini aku tetap pakai loop sederhana, dan idemu kita pakai di tempat yang daftarnya panjang, misalnya mencari satu dari semua pesanan kita.",
+            "Betul, langkah O(log n) bertambah lebih pelan, tapi daftar ini hampir tidak bertambah. Sekarang pengaturannya 20, tahun depan mungkin 25. Loop-nya paling banyak 20 langkah dan binary search sekitar 5, dan bedanya tidak akan terasa. Sebagai gantinya kita harus menjaga daftarnya tetap terurut dan merawat kode yang lebih gampang salah. Di sini aku tetap pakai loop sederhana, dan binary search kita pakai di daftar yang panjang, misalnya untuk mencari satu dari semua pesanan kita.",
         },
       ],
     },
     "checkpoint-basic": {
       title: "Daftar tamu",
-      summary: "Buat pintu masuk festival lancar lagi",
+      summary: "Buat pemindai tiket yang lambat jadi cepat lagi",
       blocks: [
         {
-          title: "Antrean di gerbang",
-          body: "Budi membuat aplikasi pintu masuk untuk sebuah festival. Tiap kali tiket dipindai, aplikasinya mencari kursi tamu itu dan menghitung ulang kursi mana yang masih kosong. Tahun lalu tamunya 500, dan semuanya lancar. Tahun ini 20.000, dan waktu gladi bersih antreannya tidak bergerak. Semuanya ditulis dengan cara sederhana. Kamu memperbaikinya satu per satu.",
+          title: "Pemindai tiketnya jadi terlalu lambat",
+          body: "Budi membuat aplikasi yang memindai tiket di gerbang festival. Di setiap pindaian, aplikasinya melakukan dua hal: mencari kursi tamu itu, dan membuat ulang daftar semua kursi yang masih kosong.\n\nTahun lalu tamunya 500, dan aplikasinya cukup cepat. Tahun ini tamunya 20.000, dan waktu gladi bersih satu pindaian lama sekali sampai tidak ada yang bisa masuk. Semua kodenya ditulis dengan cara sederhana. Di checkpoint ini kamu mencari tahu kenapa lambat, membuat kedua bagian itu cepat, dan menjelaskan ke panitia apa yang kamu ubah.",
         },
         {
-          title: "Kerja satu kali pindai",
+          title: "Hitung langkah satu kali pindai",
           question:
-            "Ini jalan tiap kali satu tiket dipindai. Hari sudah malam, dan hampir semua dari 20.000 tamu sudah masuk. Satu kali pindai butuh sekitar berapa langkah?",
+            "Kode ini jalan di setiap pindaian, untuk mendaftar kursi yang kosong. Hari sudah malam, dan hampir semua dari 20.000 tamu sudah masuk. Kira-kira berapa langkah untuk satu kali pindai?",
           options: [
-            "20.000, satu untuk tiap tamu",
-            "40.000, semua tamu ditambah yang sudah datang",
-            "200.000.000, tiap tamu dicari di antara yang sudah datang",
+            "20.000, satu untuk setiap tamu",
+            "40.000, semua tamu dulu, lalu yang sudah datang",
+            "200.000.000, karena setiap tamu dicari di antara yang sudah datang",
           ],
-          why: "includes juga berjalan, jadi ini loop di dalam loop. Tamu yang sudah masuk rata-rata ketemu di tengah: 20.000 kali 10.000. Tahun lalu cuma 500 kali 250, jadi tamu 40 kali lipat berarti kerja 1.600 kali lipat",
+          why: "`includes` juga sebuah loop, jadi ini nested loop. Tamu yang sudah masuk rata-rata ketemu di tengah daftar: 20.000 × 10.000 = 200.000.000 langkah. Tahun lalu 500 × 250 = 125.000. Jadi tamu 40 kali lebih banyak berarti kerjanya 1.600 kali lipat",
         },
         {
-          title: "Kursi yang kosong",
+          title: "Daftar kursi yang kosong",
           prompt:
-            "Tulis isi `emptySeats`: `seat` dari tiap tamu yang namanya belum ada di `arrived`, dengan urutan seperti di `guests`. Harus tetap cepat walau daftarnya panjang",
-          cases: ["semua sudah masuk", "gerbangnya baru dibuka"],
+            "Tulis isi `emptySeats`: kembalikan `seat` dari setiap tamu yang namanya belum ada di `arrived`, sesuai urutan di `guests`. Harus tetap cepat walau daftarnya panjang",
+          cases: ["semua tamu sudah masuk", "belum ada tamu yang datang"],
           work: "1.000 tamu dan 900 sudah masuk",
           hints: [
-            "Untuk tiap tamu cuma ada satu pertanyaan: kamu sudah masuk?",
-            "Buat pengecekannya cepat sebelum kamu mulai bertanya. Lalu apa yang masuk ke hasilnya, tamunya atau kursinya?",
-            "Buat Set dari arrived. Telusuri guests, push guest.seat kalau Set tidak punya guest.name, dan kembalikan hasilnya",
+            "Untuk setiap tamu, yang kamu cek cuma satu: apa dia sudah datang?",
+            "Buat pengecekan itu cepat sebelum loop-nya mulai. Lalu apa yang harus dikembalikan, tamunya atau kursinya?",
+            "Buat Set dari arrived. Telusuri guests, push guest.seat kalau guest.name tidak ada di Set, lalu kembalikan hasilnya",
           ],
         },
         {
-          title: "Cari kursinya",
+          title: "Cari kursi seorang tamu",
           prompt:
-            "Di gerbang, tamunya diurutkan menurut nama. Lengkapi `seatOf`: kembalikan `seat` milik tamu itu, atau geser `low` atau `high` lalu lihat lagi. Kami menghitung berapa kali kamu melihat di 1.000 tamu",
-          cases: ["yang datang tamu paling depan di daftar"],
+            "Tamunya diurutkan menurut nama. Lengkapi `seatOf`: kalau `guest` adalah tamu yang dicari, kembalikan `seat`-nya. Kalau bukan, geser `low` atau `high`, supaya putaran berikutnya mencari di setengah yang benar. Kodemu dijalankan dengan 1.000 tamu, dan kami menghitung berapa tamu yang kamu lihat",
+          cases: ["yang dicari tamu pertama di daftar"],
           work: "1.000 tamu",
           hints: [
-            "Ada tiga kemungkinan: ini tamunya, tamunya ada setelah ini, atau tamunya ada sebelum ini",
-            "Daftarnya diurutkan menurut nama, jadi bandingkan guest.name dengan name. Sekali lihat, setengah daftar gugur",
+            "Ada tiga kemungkinan: ini tamunya, tamunya ada setelah ini di daftar, atau tamunya ada sebelum ini",
+            "Daftarnya diurutkan menurut nama, jadi bandingkan guest.name dengan name. Dari situ kamu tahu setengah mana yang bisa diabaikan",
             "Return guest.seat kalau namanya sama. Kalau guest.name < name, low jadi mid + 1. Kalau tidak, high jadi mid - 1",
           ],
         },
         {
-          title: "Berapa kali lihat",
+          title: "Paling banyak berapa tamu yang dilihat",
           prompt:
-            "Panitia bertanya, gerbangmu yang baru paling banyak butuh berapa kali lihat? Tiap kali lihat menyisakan setengah tamunya, dibulatkan ke bawah, dan selesai kalau sudah tidak ada yang tersisa. Tulis isi `looksFor`, untuk `n` tamu",
+            "Panitia bertanya, di kasus terburuk pencarianmu yang baru harus melihat berapa tamu? Setiap kali satu tamu dilihat, yang tersisa tinggal setengahnya, dibulatkan ke bawah, dan pencariannya selesai kalau sudah tidak ada yang tersisa. Tulis isi `looksFor`: kembalikan berapa tamu yang harus dilihat kalau semuanya ada `n`",
           cases: ["tamunya cuma satu", "tamunya 40.000"],
           hints: [
-            "Dari awal kamu tidak tahu butuh berapa putaran. Loop mana yang cocok untuk itu?",
-            "Tiap putaran, n jadi setengahnya, dan Math.floor membulatkannya ke bawah. Kapan sudah tidak ada yang tersisa?",
-            "Mulai penghitungnya dari 0. Selama n lebih dari 0: ubah n jadi Math.floor(n / 2), dan tambah satu hitungan. Kembalikan hitungannya",
+            "Kamu belum tahu dari awal butuh berapa putaran. Loop mana yang dibuat untuk itu?",
+            "Di setiap putaran, n jadi setengahnya, dan Math.floor membulatkannya ke bawah. Di nilai n berapa sudah tidak ada yang tersisa?",
+            "Mulai penghitungnya dari 0. Selama n lebih dari 0: ubah n jadi Math.floor(n / 2), dan tambah penghitungnya dengan 1. Kembalikan penghitungnya",
           ],
         },
         {
           title: "Jelaskan ke panitia",
           question:
-            "Tahun depan tamunya 40.000, dua kali lipat. Panitia mau tetap memakai aplikasi lama dan menyewa komputer yang dua kali lebih cepat. Untuk mencari kursi kosong, aplikasi lama mencari tiap tamu pakai `includes`, dan itu sudah kamu ubah. Apakah menyewa itu rencana yang bagus? Jelaskan bagaimana cara lama dan cara baru bertumbuh. Daftar 15 penjual makanan juga masih dicari dengan cara sederhana. Perlu kamu ubah?",
+            "Tahun depan tamunya 40.000, dua kali lipat. Panitia mau tetap memakai aplikasi lama dan menyewa komputer yang dua kali lebih cepat. Untuk mencari kursi kosong, aplikasi lama mencari setiap tamu dengan `includes`, dan itu sudah kamu ubah. Apa menyewa itu rencana yang bagus? Jelaskan bagaimana langkahnya bertambah di cara lama dan di cara baru. Aplikasinya juga mencari di daftar 15 penjual makanan dengan cara sederhana. Apa itu perlu kamu ubah juga?",
           sample:
-            "Menurutku jangan menyewa. Aplikasi lama menelusuri lagi tamu yang sudah datang untuk tiap tamu, jadi itu O(n²). Tamu dua kali lipat berarti kerja empat kali lipat, dan komputer yang dua kali lebih cepat tetap butuh waktu dua kali lebih lama. Yang baru memasukkan semua yang sudah datang ke Set dan bertanya satu kali untuk tiap tamu. Itu O(n), jadi tamu dua kali lipat berarti kerja dua kali lipat, dan mulainya dari angka yang kecil sekali. Daftar penjual makanan biarkan saja. Lima belas kali lihat itu bukan apa-apa, dan kode yang sederhana lebih gampang diubah di hari acaranya.",
+            "Menurutku jangan menyewa. Untuk setiap tamu, aplikasi lama menelusuri tamu yang sudah datang, jadi itu O(n²). Tamu dua kali lipat berarti kerjanya empat kali lipat, dan komputer yang dua kali lebih cepat tetap butuh waktu dua kali lebih lama. Aplikasi yang baru menyimpan semua yang sudah datang di Set, lalu mengecek setiap tamu dalam kira-kira satu langkah. Itu O(n), jadi tamu dua kali lipat berarti kerjanya cuma dua kali lipat, dan itu masih cepat sekali. Daftar penjual makanan biarkan saja. Mencari di antara 15 penjual paling banyak 15 langkah, dan kode yang sederhana lebih gampang diubah.",
         },
       ],
     },

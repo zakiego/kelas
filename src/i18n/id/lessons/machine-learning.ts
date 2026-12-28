@@ -483,7 +483,7 @@ export const machineLearning: LessonTexts["paths"]["machine-learning"] = {
         },
         {
           title: "{{Hal yang sama dengan library|Hal yang sama di Python}}",
-          body: "{{Di pekerjaan, loop ini jarang ditulis sendiri. Dengan scikit-learn,|Kebanyakan orang mengerjakan ini di Python.}} `fit` mencari kedua kenop: `intercept_` itu start, dan `coef_` berisi perSize. Dia tidak berjalan, karena untuk garis lurus kenop terbaiknya bisa dihitung langsung. Model yang lebih besar, seperti di balik chatbot, tidak bisa begitu. Dia juga menuruni bukit, dengan kenop jauh lebih banyak yang disebut weight, dan cara lebih cepat menghitung kemiringannya.",
+          body: "{{Di pekerjaan, loop ini jarang ditulis sendiri. Dengan scikit-learn,|Kebanyakan orang mengerjakan ini di Python.}} `fit` mencari kedua kenop: `intercept_` itu start, dan `coef_` berisi perSize. Dia tidak berjalan, karena untuk garis lurus kenop terbaiknya bisa dihitung langsung.\n\nModel yang lebih besar, seperti di balik chatbot, tidak bisa begitu. Dia juga menuruni bukit, dengan kenop jauh lebih banyak yang disebut weight, dan cara lebih cepat menghitung kemiringannya.",
           code: "from sklearn.linear_model import LinearRegression\n\n# satu list kecil berisi fitur untuk tiap rumah\nsizes = [[0.25], [0.5], [0.75], [1]]\nprices = [310, 490, 690, 910]\n\nmodel = LinearRegression()\nmodel.fit(sizes, prices)\n\nprint(round(model.intercept_)) # 100\nprint(round(model.coef_[0])) # 800",
         },
         {

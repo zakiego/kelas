@@ -512,7 +512,7 @@ export const intermediate = defineLevel({
             {
               line: 3,
               value: "backup.length",
-              why: "Line 2 didn't copy the array. `cart` and `backup` are two names for the same array, so an item added through one is there through the other",
+              why: "`const backup = cart` doesn't copy the array. `cart` and `backup` are two names for the same array, so an item added through one is there through the other",
             },
             {
               line: 4,
