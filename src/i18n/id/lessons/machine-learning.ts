@@ -1,4 +1,5 @@
 import type { LessonTexts } from "@/lessons/all"
+import { intermediate } from "./machine-learning-intermediate"
 
 const ROOMS: [string, string] = ["kamar", "harga"]
 const SIZE: [string, string] = ["meter persegi", "harga"]
@@ -12,6 +13,10 @@ export const machineLearning: LessonTexts["paths"]["machine-learning"] = {
     basic: {
       goal: "melatih model kecil dan bilang seberapa jauh dia meleset",
       needs: "Python Dasar atau JavaScript Dasar",
+    },
+    intermediate: {
+      goal: "membedakan model yang bagus dari yang cuma kelihatan bagus",
+      needs: "Machine learning Dasar, Python Menengah",
     },
   },
   lessons: {
@@ -607,5 +612,6 @@ export const machineLearning: LessonTexts["paths"]["machine-learning"] = {
         },
       ],
     },
+    ...intermediate,
   },
 }
