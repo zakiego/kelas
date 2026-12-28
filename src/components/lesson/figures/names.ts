@@ -33,6 +33,7 @@ export const FIGURES = {
     "by-heart",
     "tomorrow",
   ],
+  network: ["fold", "cogs", "blame", "cake", "carts", "books"],
   llms: [
     "blocks",
     "next-block",
@@ -62,6 +63,7 @@ export const FIGURES = {
   market: ["kitchen-box", "cake-layers", "two-stalls"],
   shelves: ["two-shelves", "undo", "redo-on-top", "diary"],
   harbor: ["two-hands"],
+  "harbor-crates": ["frames", "new-quay", "rope", "ring"],
   shop: [
     "photos",
     "price-stamp",

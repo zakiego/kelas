@@ -56,12 +56,15 @@ Written as path and level. A path without a level means all of it. Parts that do
 
 **Backend.** Build the part users never see.
 
-1. Write code: JavaScript Basic, JavaScript Intermediate, Go Basic
+1. Write code: JavaScript Basic, JavaScript Intermediate
 2. Answer requests: How the web works, Build an API
 3. Keep data: SQL Basic, SQL Intermediate
 4. Log people in: Hashing Basic, Hash tables Basic, Passwords, JWTs, Auth
 5. Ship it: Git, Testing, Docker and deploys
-6. Grow: SQL Advanced, System design, Go Intermediate
+6. Learn a language for servers: Go
+7. Grow: SQL Advanced, System design
+
+Go comes late on purpose. By then a learner knows what a request, a test and a database are, and Go Advanced builds on all three.
 
 **AI and machine learning.** From fitting a line to knowing what a chatbot really does.
 
@@ -73,7 +76,7 @@ Written as path and level. A path without a level means all of it. Parts that do
 6. Add JavaScript: JavaScript Basic
 7. Write real programs: JavaScript Intermediate
 8. Build with LLMs: How LLMs work Intermediate
-9. Look inside: Machine learning Advanced, How LLMs work Advanced
+9. Look inside: Machine learning Advanced. How LLMs work Advanced comes next
 
 This is the one track that starts with Python, because that's the language of machine learning. LLMs Basic comes right after it: everyone has used a chatbot, it needs no math, and its steps can be done in Python. JavaScript waits until the one level that needs it, because half of LLMs Intermediate waits for a model with `await`.
 
@@ -97,6 +100,7 @@ A level's `needs` line in the app says this to the learner. It never locks anyth
 | Algorithms Intermediate | Algorithms Basic |
 | Algorithms Advanced | Algorithms Intermediate |
 | Hash tables Intermediate | Hashing Intermediate |
+| Go Intermediate | Go Basic |
 | JWTs | JavaScript Basic, Hashing Basic |
 | Auth Basic | JavaScript Basic, JWTs, Hash tables Basic |
 | How the web works Intermediate | JavaScript Intermediate, How the web works Basic |
@@ -942,17 +946,22 @@ Sources: Docker's docs on [what a container is](https://docs.docker.com/get-star
 | Two answers at once | A result, and whether it worked | Turn what someone typed into a number |
 | Checkpoint: the step counter | | Turn a week of numbers into a report |
 
-**Intermediate, next.** After this you can model real data the way Go likes it.
+**Intermediate, live.** After this you can model real data in Go, and say clearly what went wrong when it doesn't fit.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| Slices | A slice is a window on an array | Say when two slices share |
-| Maps | Ask with two results to know if it's there | Count words |
-| Structs | Facts that belong together | Model a book |
-| Methods and pointers | A pointer lets a method change its struct | Pick value or pointer |
-| Errors are values | Check it, add to it, hand it back | Wrap an error |
-| Interfaces | What it can do, not what it is | Take anything that can be read |
-| Checkpoint: the bank account | | Refuse a bad transfer with a clear error |
+| A window on a row | A slice is a frame on a row of values | Say when two slices share |
+| When the quay is full | `append` gives a new frame back | Take a name off a list without a trace |
+| Look it up by name | Ask with two results to know if it's there | Count votes |
+| Letters and bytes | `len` counts bytes, a rune is a letter | Cut a title without breaking an é |
+| Things that belong together | A struct is a value, so `=` copies it | Model a song, and change one in a map |
+| Where it lives | A pointer leads to the real one | Let a function change your struct |
+| What a thing can do | The thing in front of the dot goes in as a copy too | Give a type its own methods, or those of another |
+| Anything that fits | A type fits by what it can do, and nobody declares it | Write one function for many types |
+| Errors are values | Check it, and hand it back | Stop at the first bad price, and still close the door |
+| Say where it went wrong | `%w` adds words and keeps the error | Tell which item had the bad price |
+| What others may see | A capital letter opens a name to others | Hide a lock's code in a package |
+| Checkpoint: the village bank | | Move money, or say exactly why not |
 
 **Advanced, next.** It was parked until real Go could run in the browser, and now it does.
 
@@ -1181,19 +1190,43 @@ Advanced can use: `sigmoid`, log loss and its two slopes, `&` between checks, `c
 - Training inside the 2 seconds a run gets. Measured on 2026-12-28: a network of 64, 16 and 10 on 300 digits, 20 epochs in batches of 20, takes 20 ms in the app's Python in Node on an M4, 60 ms on its slow cores, and reads 92% of 200 new digits. With all rows in every step it's 100 ms for the same. A phone that's 20 times slower still needs under half a second.
 - Data that changes over time, for The world moves, and two groups with other base rates, for Who it fails. Both made up with fixed dice, like here.
 
-**Advanced.** After this you can build a small neural network and say what each part does.
+**Advanced, live, in Python only.** After this you can build a small neural network and say what each part does.
 
 | Lesson | The one idea | After it you can |
 | --- | --- | --- |
-| A neuron | A weighted sum and a bend. In NumPy the sum is one `@`, the match score from How LLMs work | Build AND, and see why XOR fails |
-| Layers | Bends stacked make harder shapes | Solve XOR with two |
+| A neuron | A weighted sum and a bend, with one `@` | Build AND, and see why 2,000 random neurons all fail at XOR |
+| Layers | Fold the problem first, then one cut is enough | Solve XOR, and say what a layer without a bend is worth |
 | Slopes multiply | A change passes through each step (chain rule) | Work out how a first step moves the last number |
-| Whose fault | Backpropagation hands the error back with those slopes | Follow one weight |
+| Whose fault | Walk back from the mistake (backpropagation) | Follow one weight |
+| A whole layer at once | The same walk back, with tables and `.T` | Train a network that draws a closed border |
 | Many choices | Softmax turns scores into chances, and cross-entropy scores them | Pick between three. Lib |
 | A few at a time | Batches are noisy and quick | Read a loss curve |
 | The world moves | A model gets old (drift) | Pick two numbers to track, and when to act |
-| Who it fails | Old data keeps old unfairness (bias) | Compare the mistakes for two groups |
+| Who it fails | Old data keeps old unfairness (bias) | Compare the mistakes for two groups, and choose what's fair |
 | Checkpoint: read a digit | | Fix a small network that doesn't learn |
+
+What writing it showed, all the agent's picks:
+
+- Whose fault was too much for one lesson. It's single numbers now, and A whole layer at once does the same with tables.
+- Every walk back is checked by nudging the knobs, the way Basic taught the slope. Two reviewers called that the best idea in the level, so keep it in every step where the learner writes a slope.
+- "Start" is the word for a bias of a neuron, because bias means something else in Who it fails.
+- `@` has one rule, that the two numbers in the middle are the same, and it's in the text and not in a hint. The whole level rests on it.
+- Numbers from one training run can be luck. Network sizes in A whole layer at once are the middle of 20 random starts, and the text says that 4 neurons get stuck in about 1 of 8. In the checkpoint 9 of 13 eights are right, and the essay says that 13 is too few to be sure. The Machine learning Intermediate rule still holds: check every curve on more data.
+- The checkpoint's best step is a scanner that puts every digit one square to the right: from 92% to 44% right, and still 75% sure.
+- Training runs in batches of 20, and every run stays under 60 ms on a Mac, see Step types in the README.
+- The town, the loaves and the mushrooms are made up with fixed dice, and the text says so. The digits are real.
+- Who it fails uses two sides of a river, and the people in the drawing look the same. The group that pays back less had a flood, so nobody reads it as something about the people. The three numbers there (who gets a yes, what a yes is worth, how many good payers get a no) can't all be equal when one side pays back less often, because the first is the share that pays back, times what's found, divided by the second. A cut for each side uses the side in the decision, and the text says that this isn't allowed everywhere.
+
+Sources, checked on 2026-12-28:
+
+- A neuron: McCulloch and Pitts 1943. It fired or didn't, and its weights didn't learn. XOR and one line: Minsky and Papert 1969.
+- Layers as folds: Montufar and others 2014, "On the Number of Linear Regions of Deep Neural Networks".
+- Backpropagation: Rumelhart, Hinton and Williams 1986. All slopes for a few times the price of one run: Griewank and Walther, "Evaluating Derivatives". Slopes that fade: Bengio, Simard and Frasconi 1994, Glorot, Bordes and Bengio 2011.
+- Softmax and cross-entropy in one: the documentation of PyTorch's `CrossEntropyLoss`. We trained it with softmax twice, five times: 64% to 94% right instead of 97% to 100%.
+- What fair can mean: Kleinberg, Mullainathan and Raghavan 2016 (arXiv 1609.05807), Chouldechova 2016 (arXiv 1610.07524).
+- The digits: Alpaydin and Kaynak 1998, CC BY 4.0. The 1,797 in scikit-learn were written by 13 people.
+
+How LLMs work Advanced can use: `@`, `.T`, `softmax` over rows, cross-entropy, a network with ReLU, slopes that fade over many steps, `np.where`, and "sure isn't right".
 
 ### How LLMs work (new)
 
@@ -1285,7 +1318,7 @@ Each wave makes at least one track better on its own. One thread per path. Two t
 6. **React in the worker.** Live, and React in all three levels. The `html` steps and HTML and CSS Basic and Intermediate are live.
 7. **The `sql` steps** and SQL Basic, Intermediate and Advanced are live. **The `git` steps** and Git Basic and Intermediate are live. **The `docker` steps** and Docker and deploys Basic are live.
 8. **More `http` headers.** Live, and How the web works Intermediate too. Log in with another site and Passkeys are live. Web attacks Intermediate is live.
-9. **Real Go.** Live, and Go Basic too. Next: Go Intermediate and Advanced.
-10. **Going deep.** JavaScript Advanced is live. Machine learning Advanced, How LLMs work Advanced, Algorithms Intermediate and Advanced. System design is live in all three levels.
+9. **Real Go.** Live, and Go Basic and Intermediate too. Next: Go Advanced.
+10. **Going deep.** JavaScript Advanced and Machine learning Advanced are live. How LLMs work Advanced, Algorithms Intermediate and Advanced. System design is live in all three levels.
 
 That's 25 paths and about 365 lessons with their checkpoints.
