@@ -423,7 +423,7 @@ export const javascript: LessonTexts["paths"]["javascript"] = {
           body: "`for...of` memberimu item-item di array. Kadang yang kamu butuhkan justru angka yang berubah tiap putaran, misalnya 0, 1, 2. Untuk itu ada loop `for` biasa. Di sini kita sebut loop penghitung, supaya tidak tertukar dengan `for...of`.\n\nDi dalam kurungnya ada tiga bagian, dipisahkan `;`. Bagian awal, `let i = 0`, jalan satu kali dan membuat variabel penghitungnya. Syaratnya, `i < 3`, dicek sebelum tiap putaran. Langkahnya, `i++`, jalan setelah tiap putaran dan menambahkan 1. Itu singkatan dari `i = i + 1`.\n\nTabel ini mengikuti nilai `i`. Setelah putaran dengan angka 2, `i` jadi 3. Syaratnya sekarang `false`, jadi loop-nya berhenti dan 3 tidak dicetak.",
           table: {
             caption: "Yang terjadi setiap kali loop mengecek syaratnya",
-            head: ["Pengecekan", "`i`", "`i < 3`", "Lalu"],
+            head: ["Cek", "`i`", "`i < 3`", "Lalu"],
             rows: [
               ["Pertama", "0", "true", "mencetak 0"],
               ["Kedua", "1", "true", "mencetak 1"],
