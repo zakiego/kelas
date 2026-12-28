@@ -123,6 +123,9 @@ export type WriteBlock = WriteStep &
     ordered?: true
     // Everything the learner changes has to happen in one transaction. Only for sql.
     together?: true
+    // How many rows the learner's SQL changes. An app looks at that number to know if it
+    // worked, so changing a row into itself isn't the same as changing none.
+    changes?: number
     // The comments in `sim` in another language, in the same order. Learners read them
     // next to what happened. Only a translation has them.
     outcomes?: readonly string[]
@@ -141,6 +144,7 @@ export type WriteBlock = WriteStep &
       app?: string
       // SQL that changes the rows, after the step's own `db` and `add`.
       add?: string
+      changes?: number
       values?: readonly (string | number)[]
       expected: string
     }[]

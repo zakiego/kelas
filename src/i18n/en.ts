@@ -270,7 +270,7 @@ export const en = {
       both: "Starting Python and NumPy",
     },
     power: "^ isn't a power in Python. That's **, like 3 ** 2",
-    sqlLoading: "Getting the database. It's 0.4 MB, and only the first time",
+    sqlLoading: "Getting the database. It's 0.5 MB, and only the first time",
     // In front of what a ? in the query stands for.
     boundOne: "What the ? is",
     boundMany: "What each ? is, in order",
@@ -292,6 +292,9 @@ export const en = {
       "BEGIN never got a COMMIT, so the database threw the changes away",
     apart:
       "The rows are right, but the power can still fail between the changes. Put them in one transaction",
+    // `when` comes from the lesson, like "it's sold out".
+    changesOff: (when: string | undefined, got: number, want: number) =>
+      `${when ? `When ${when}, the` : "The"} rows are right, but the database says ${got === 1 ? "1 row" : `${got} rows`} changed, and it should be ${want}. That number is how the app knows if it worked`,
     // What an sql step tried afterwards, and how it went.
     tried: "What",
     triedYours: "Yours",
