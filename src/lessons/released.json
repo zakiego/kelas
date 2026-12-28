@@ -369,5 +369,11 @@
   "system-design/the-slowest-part": 5,
   "system-design/what-breaks-first": 4,
   "system-design/when-the-line-grows": 5,
-  "system-design/who-keeps-what": 5
+  "system-design/who-keeps-what": 5,
+  "web-attacks/a-button-is-no-lock": 5,
+  "web-attacks/checkpoint-basic": 5,
+  "web-attacks/follow-the-text": 5,
+  "web-attacks/into-the-database": 6,
+  "web-attacks/into-the-page": 6,
+  "web-attacks/text-that-orders": 5
 }

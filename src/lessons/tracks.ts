@@ -117,7 +117,10 @@ export const tracks = [
       },
       {
         title: "Break it, then fix it",
-        parts: [{ path: "auth", levels: ["intermediate"] }],
+        parts: [
+          { path: "auth", levels: ["intermediate"] },
+          { path: "web-attacks" },
+        ],
       },
       {
         title: "Log in with less risk",
