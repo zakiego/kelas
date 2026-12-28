@@ -120,16 +120,16 @@ const en = {
     ],
     captions: [
       "Seven parcels to deliver, starting at the red dot. In which order?",
-      "Always to the nearest stop. That's quick, but at the end she has to go all the way across",
-      "Turn a piece of the route around, and keep it when that's shorter. Go on until nothing helps",
-      "For seven stops a computer can try all 5,040 orders. For twenty it can't",
+      "Always to the nearest stop. That's quick to plan, but one far away stop is left for the end",
+      "Turn a piece of the route around, and keep it when that's shorter. Go on until no turn helps anymore",
+      "The best of all 5,040 orders is a bit shorter still. For twenty stops nobody can check them all",
     ],
     actions: ["Nearest next", "Turn pieces around", "Try every order"],
     alt: [
       "A map with seven stops around a red dot with an ant",
       "A white line goes from stop to stop, and ends with a long way across the map",
       "The line takes the stops in another order and is shorter",
-      "The line of the shortest route of all",
+      "The line takes yet another order, and this is the shortest route of all",
     ],
   },
 }
@@ -270,16 +270,16 @@ const id: typeof en = {
     ],
     captions: [
       "Ada tujuh paket yang harus diantar, mulai dari titik merah. Urutannya bagaimana?",
-      "Selalu ke tujuan terdekat. Cepat jadinya, tapi di akhir dia harus menyeberang jauh sekali",
+      "Selalu ke tujuan terdekat. Cepat direncanakan, tapi satu tujuan yang jauh tersisa di akhir",
       "Balik satu potongan rutenya, dan simpan kalau jadi lebih pendek. Terus sampai tidak ada yang membantu lagi",
-      "Untuk tujuh tujuan, komputer sanggup mencoba ke-5.040 urutannya. Untuk dua puluh tidak",
+      "Yang terbaik dari 5.040 urutan masih sedikit lebih pendek. Untuk dua puluh tujuan tidak ada yang sanggup mengecek semuanya",
     ],
     actions: ["Yang terdekat dulu", "Balik potongannya", "Coba semua urutan"],
     alt: [
       "Peta dengan tujuh tujuan di sekeliling titik merah berisi semut",
       "Garis putih berjalan dari tujuan ke tujuan, dan berakhir dengan jalan panjang menyeberangi peta",
       "Garisnya melewati tujuan dengan urutan lain dan jadi lebih pendek",
-      "Garis rute yang paling pendek dari semuanya",
+      "Garisnya memakai urutan lain lagi, dan ini rute terpendek dari semuanya",
     ],
   },
 }

@@ -212,7 +212,7 @@ function ClimbScene({ at, wide }: SceneProps) {
   const [w, h] = wide ? [640, 300] : [320, 300]
   const heap = CLIMB[at]
   const middle = wide ? 330 : 164
-  const spread = wide ? 150 : 76
+  const spread = wide ? 236 : 145
   const place = (i: number): Point => {
     const level = i === 0 ? 0 : i < 3 ? 1 : 2
     const nth = i - (2 ** level - 1)
@@ -309,7 +309,7 @@ const TOWN: Record<
   park: { x: 344, y: 98, roads: [["school", 3]] },
   bridge: {
     x: 226,
-    y: 226,
+    y: 212,
     roads: [
       ["park", 2],
       ["school", 8],
@@ -347,7 +347,7 @@ const TRIP = (() => {
 // Roads: always go on from the nearest place that isn't done.
 function RoadsScene({ at, wide }: SceneProps) {
   const t = useWords(words).roads
-  const [w, h] = wide ? [640, 290] : [320, 290]
+  const [w, h] = wide ? [640, 296] : [320, 296]
   const place = (name: string): Point => [
     wide ? TOWN[name].x : TOWN[name].x / 2 + 2,
     TOWN[name].y + 14,
@@ -417,9 +417,17 @@ function RoadsScene({ at, wide }: SceneProps) {
               strokeWidth={final ? 4 : 3}
               style={{ transition: "fill 250ms ease, stroke 250ms ease" }}
             />
-            <Label at={[0, r + 17]} size={wide ? 15 : 13} fill={ink.pale}>
-              {t.places[name as keyof typeof t.places]}
-            </Label>
+            {/* An edge in the color of the soil, for where it crosses a road. */}
+            <g
+              stroke={ink.soil}
+              strokeWidth={5}
+              strokeLinejoin="round"
+              style={{ paintOrder: "stroke" }}
+            >
+              <Label at={[0, r + 17]} size={wide ? 15 : 13} fill={ink.pale}>
+                {t.places[name as keyof typeof t.places]}
+              </Label>
+            </g>
             <Move to={[0, 0]} show={known} delay={changed ? 500 : 0}>
               {changed && <circle r={r - 6} fill={ink.amber} />}
               <Label
@@ -432,7 +440,15 @@ function RoadsScene({ at, wide }: SceneProps) {
             </Move>
             {/* The old number, when a shorter way turned up. */}
             {changed && was !== undefined && (
-              <Move to={[r + (wide ? 12 : 9), -r + 4]} show delay={500}>
+              <Move
+                to={
+                  name === "school"
+                    ? [0, r + 33]
+                    : [r + (wide ? 12 : 9), -r + 4]
+                }
+                show
+                delay={500}
+              >
                 <Label at={[0, 5]} size={wide ? 17 : 15} fill={ink.pale}>
                   {was}
                 </Label>
@@ -592,16 +608,18 @@ function CoinsScene({ at, wide }: SceneProps) {
   )
 }
 
+// Picked so that the three routes below differ, or it looks like small changes always
+// end at the best one.
 const STOPS: Point[] = [
-  [150, 92],
-  [212, 206],
-  [286, 118],
-  [360, 226],
-  [418, 96],
-  [506, 172],
-  [96, 214],
+  [143, 220],
+  [189, 132],
+  [359, 89],
+  [184, 178],
+  [290, 165],
+  [212, 93],
+  [252, 199],
 ]
-const DEPOT: Point = [262, 168]
+const DEPOT: Point = [349, 155]
 const gapOf = (a: Point, b: Point) => Math.hypot(a[0] - b[0], a[1] - b[1])
 const lengthOf = (route: number[]) =>
   route.reduce(
@@ -655,8 +673,7 @@ export const KM = ROUTES.map((route) => (lengthOf(route) / 50).toFixed(1))
 function RouteScene({ at, wide }: SceneProps) {
   const t = useWords(words).route
   const [w, h] = wide ? [640, 290] : [320, 290]
-  // The same map on a phone, only narrower. Lengths are of the real one.
-  const place = ([x, y]: Point): Point => [wide ? x + 20 : x * 0.56 - 6, y + 22]
+  const place = ([x, y]: Point): Point => [wide ? x + 70 : x - 91, y + 18]
   const route = at ? ROUTES[at - 1] : []
   const line = (stops: number[]) =>
     `M${place(DEPOT).join(" ")}${stops.map((s) => `L${place(STOPS[s]).join(" ")}`).join("")}`
@@ -752,6 +769,6 @@ const figure =
 export const Window = figure(WindowScene, [320, 270], [640, 270], "window")
 export const Moving = figure(MovingScene, [320, 290], [640, 290], "moving")
 export const Climb = figure(ClimbScene, [320, 300], [640, 300], "climb")
-export const Roads = figure(RoadsScene, [320, 290], [640, 290], "roads")
+export const Roads = figure(RoadsScene, [320, 296], [640, 296], "roads")
 export const Coins = figure(CoinsScene, [320, 316], [640, 290], "coins")
 export const Route = figure(RouteScene, [320, 290], [640, 290], "route")
