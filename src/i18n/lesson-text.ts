@@ -63,7 +63,7 @@ type BlockText<TBlock> = TBlock extends { kind: "write" }
           : TBlock extends { kind: "essay" }
             ? // The key points stay in English. Only the grader reads them, so an
               // answer is checked the same way in every language.
-              { title: string; question: string; sample: string }
+              { title: string; question: string; sample: string; code?: string }
             : { title: string }
 
 type LessonText<TLesson> = TLesson extends { blocks: infer B }

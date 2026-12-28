@@ -9,6 +9,7 @@ import {
   dropConnection,
   load,
   loadGo,
+  loadDocker,
   loadGit,
   loadPython,
   loadReact,
@@ -32,6 +33,7 @@ await loadPython()
 await loadReact()
 await loadSql()
 await loadGo()
+await loadDocker()
 await loadGit()
 const { lessons } = await load("/src/i18n/id/lessons/index.ts")
 const indonesian = buildLessons(lessons)
@@ -533,7 +535,7 @@ for (const [p, path] of english.paths.entries()) {
         !tries &&
         (block.work ||
           block.tests ||
-          ["py", "sql", "git", "go"].includes(block.lang) ||
+          ["py", "sql", "git", "go", "docker"].includes(block.lang) ||
           code)
       )
         bad(where, "has no other answers in scripts/tries")
@@ -816,6 +818,7 @@ await loadPython()
 await loadReact()
 await loadSql()
 await loadGo()
+await loadDocker()
 await loadGit()
 for (const path of english.paths) {
   if (only && path.slug !== only) continue

@@ -3,6 +3,7 @@ import { createHighlighterCoreSync } from "shiki/core"
 import { createJavaScriptRegexEngine } from "shiki/engine/javascript"
 import bash from "shiki/dist/langs/bash.mjs"
 import css from "shiki/dist/langs/css.mjs"
+import docker from "shiki/dist/langs/docker.mjs"
 import go from "shiki/dist/langs/go.mjs"
 import html from "shiki/dist/langs/html.mjs"
 import javascript from "shiki/dist/langs/javascript.mjs"
@@ -31,7 +32,7 @@ import { writeTable } from "@/lib/sql-table"
 
 const highlighter = createHighlighterCoreSync({
   themes: [vitesseLight],
-  langs: [bash, css, go, html, javascript, python, rust, sql, tsx],
+  langs: [bash, css, docker, go, html, javascript, python, rust, sql, tsx],
   engine: createJavaScriptRegexEngine(),
 })
 
@@ -47,6 +48,7 @@ const LANGS = new Set([
   "jsx",
   "sql",
   "tsx",
+  "docker",
 ])
 
 // The whole sample as [length, color] pairs, spaces and line breaks included.
@@ -252,6 +254,11 @@ function levelFile({ lessons }: Level) {
       : []),
     ...(Object.values(steps).some((blocks) => blocks.some(usesGit))
       ? [`export { gitKit } from "/src/lib/git-kit.ts"`]
+      : []),
+    ...(lessons.some((l) =>
+      l.blocks.some((b) => b.kind === "write" && b.lang === "docker")
+    )
+      ? [`export { dockerKit } from "/src/lib/docker-kit.ts"`]
       : []),
     `export const figures = { ${groups.map((_, i) => `...f${i}`).join(", ")} }`,
     ...[...names].map(

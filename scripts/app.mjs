@@ -230,6 +230,11 @@ export async function loadGit() {
   const { setGit } = await load("/src/lib/git-steps.ts")
   setGit({ grade: gradeGit })
 }
+export async function loadDocker() {
+  const { dockerKit } = await load("/src/lib/docker-kit.ts")
+  const { setDocker } = await load("/src/lib/docker.ts")
+  setDocker(dockerKit)
+}
 export const dropConnection = () => {
   offline = true
   vite.environments.ssr.moduleGraph.invalidateAll()
