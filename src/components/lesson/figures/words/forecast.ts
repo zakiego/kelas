@@ -2,12 +2,12 @@
 const en = {
   windows: {
     captions: [
-      "A hundred people live here, and one of them is ill",
-      "The robot doesn't look. It says healthy to everyone",
-      "And it's right about 99 of the 100. What a great score",
-      "But the only one who needed it was told to stay home",
+      "A hundred people live here. One of them is ill, behind the red window",
+      "The robot says healthy to everyone, without looking at anybody",
+      "It's right about 99 of the 100 people, so its accuracy is 99%",
+      "But it also said healthy to the one person who's ill. Of the sick people, it found 0 of 1",
     ],
-    actions: ["Let it judge", "See its score", "See who's ill"],
+    actions: ["Let the robot guess", "Show its accuracy", "Show who's ill"],
     alt: [
       "A block of flats at night with a hundred windows and somebody in each. One window is red. The robot stands next to it",
       "Every window has a green check mark now, the red one too",
@@ -17,10 +17,10 @@ const en = {
   },
   mushrooms: {
     captions: [
-      "Brown ones are good, red ones with dots are bad. There are six good ones in this forest",
-      "It picks four. Three of them are good, so its precision is 3 of 4",
-      "Three good ones are still out there. So its recall is only 3 of 6",
-      "Told not to miss any, it picks everything. All six came home, with four bad ones on top",
+      "You can eat the brown mushrooms, and the red ones with dots are poisonous. There are 6 good ones in this forest",
+      "The robot picks 4 mushrooms, and 3 of them are good. So its precision is 3 / 4",
+      "The other 3 good ones are still in the forest. It found 3 of the 6, so its recall is 3 / 6",
+      "Now the robot picks all 10. It has every good one, so recall is 6 / 6. But 4 are poisonous, so precision is 6 / 10",
     ],
     actions: ["Pick some", "Look at the forest", "Pick everything"],
     alt: [
@@ -32,14 +32,14 @@ const en = {
   },
   envelope: {
     captions: [
-      "Ten people, all shuffled",
-      "Six to learn from, two to choose with, and two go straight into an envelope",
-      "It made three models. Now it tries them on the second pile",
-      "This one does best there. That's how it gets chosen",
-      "Nothing is left to choose. Only now the envelope opens, once",
+      "The data has ten people, and they've been shuffled",
+      "Six people go in the training set and two in the validation set. The last two are the test set, in the envelope",
+      "The robot trained three models on the first six people. Now it tries each of them on the validation set",
+      "The middle model does best on the validation set, so that's the one it chooses",
+      "There's nothing left to choose, so the envelope is opened, once. The test set shows how good the chosen model is for new people",
     ],
     actions: [
-      "Deal them",
+      "Split them",
       "Try three models",
       "Choose one",
       "Open the envelope",
@@ -54,12 +54,12 @@ const en = {
   },
   neighbors: {
     captions: [
-      "People in blue bought an electric bike, people in orange didn't",
-      "Here's somebody new. Will they buy one?",
-      "The robot lets a ring grow until three people are in it. The others don't count",
-      "Two of the three have a bike. So the chance is 2 of 3",
+      "People in blue bought an electric bike, and people in orange didn't. The closer two people stand, the more similar they are",
+      "This person is new, and nobody knows yet if they'll buy one",
+      "The robot uses k = 3, so the ring grows until three people are in it. The others don't count",
+      "2 of those 3 bought a bike. So the chance that the new person buys one is 2 / 3",
     ],
-    actions: ["Somebody new", "Find the nearest", "Ask them"],
+    actions: ["Add a new person", "Find the 3 nearest", "Work out the chance"],
     alt: [
       "Nine people stand on a hill, some in blue with a bike next to them and some in orange without one",
       "A bigger person with a question mark stands between them",
@@ -69,17 +69,17 @@ const en = {
   },
   byHeart: {
     captions: [
-      "White sheep belong on the left and dark ones on the right. Two of them stand on the wrong side",
-      "This fence goes around every single sheep. It's right about all twelve",
-      "New sheep come. Where an odd one stood, the fence now gets normal ones wrong",
-      "A simple fence lets the two odd ones be",
-      "And with the new sheep, it's right about all six",
+      "Each sheep is an example. White ones belong on the left and dark ones on the right, but two stand on the wrong side",
+      "This fence makes a loop around each of those two sheep. So it's right about all 12",
+      "Six new sheep come in. Around the loops the fence gets normal sheep wrong, so it's right about only 2 of 6",
+      "This fence is simpler. It gets the two unusual sheep wrong, so it's right about 10 of 12",
+      "With the new sheep, the simple fence is right about all 6. So it's the better model",
     ],
     actions: [
-      "Learn them by heart",
-      "Let new ones in",
+      "Fit every sheep",
+      "Let new sheep in",
       "Try a simple fence",
-      "Let new ones in",
+      "Let new sheep in",
     ],
     alt: [
       "A meadow with white sheep on the left and dark sheep on the right. One dark sheep is among the white ones and one white sheep among the dark ones",
@@ -91,12 +91,16 @@ const en = {
   },
   tomorrow: {
     captions: [
-      "Tonight a patient comes in with a fever and a cough. The box for pills is empty",
-      "The next day the doctor finds pneumonia, and only then ticks the pills. That tick is from tomorrow",
-      "The robot learns from old forms, with that tick already on them. Of course it's always right",
-      "A new patient, tonight. The box is empty, and that's what the robot was looking at",
+      "A patient comes in tonight with a fever and a cough. The box for antibiotics is still empty",
+      "The next day, the doctor finds pneumonia. Only then the box for antibiotics gets its tick",
+      "The robot learns from old forms, and the tick is on them already. So it's right every time",
+      "Now a new patient comes in. The box is empty again, so the robot doesn't have the one thing it learned to look at",
     ],
-    actions: ["Go to tomorrow", "Learn from it", "A new patient"],
+    actions: [
+      "Go to the next day",
+      "Learn from old forms",
+      "Bring a new patient",
+    ],
     alt: [
       "Two halves, tonight with a moon and tomorrow with a sun. In tonight's half the robot looks at a form with a thermometer, a cough and a pill. The first two boxes are ticked and the pill's box is empty. A doctor stands in tomorrow's half",
       "The form is with the doctor in tomorrow's half, and the pill's box has a red tick with a sun behind it",
@@ -109,12 +113,16 @@ const en = {
 const id: typeof en = {
   windows: {
     captions: [
-      "Di sini tinggal seratus orang, dan satu di antaranya sakit",
-      "Robotnya tidak melihat-lihat. Dia bilang sehat ke semua orang",
-      "Dan dia benar soal 99 dari 100. Skor yang hebat",
-      "Tapi satu-satunya orang yang butuh justru disuruh di rumah saja",
+      "Seratus orang tinggal di sini. Satu di antaranya sakit, di jendela yang merah",
+      "Robotnya bilang sehat ke semua orang, tanpa memeriksa siapa pun",
+      "Robotnya benar soal 99 dari 100 orang, jadi akurasinya 99%",
+      "Tapi satu-satunya orang yang sakit juga dibilang sehat. Dari orang yang sakit, yang ditemukan 0 dari 1",
     ],
-    actions: ["Biarkan dia menilai", "Lihat skornya", "Lihat siapa yang sakit"],
+    actions: [
+      "Biarkan robot menebak",
+      "Tunjukkan akurasinya",
+      "Tunjukkan siapa yang sakit",
+    ],
     alt: [
       "Gedung apartemen di malam hari dengan seratus jendela dan satu orang di tiap jendela. Satu jendela merah. Robotnya berdiri di sebelahnya",
       "Semua jendela sekarang punya tanda centang hijau, yang merah juga",
@@ -124,10 +132,10 @@ const id: typeof en = {
   },
   mushrooms: {
     captions: [
-      "Yang cokelat bagus, yang merah berbintik beracun. Di hutan ini ada enam yang bagus",
-      "Dia mengambil empat. Tiga di antaranya bagus, jadi precision-nya 3 dari 4",
-      "Masih ada tiga yang bagus di hutan. Jadi recall-nya cuma 3 dari 6",
-      "Disuruh jangan melewatkan apa pun, dia ambil semuanya. Enam-enamnya pulang, plus empat yang beracun",
+      "Jamur cokelat bisa dimakan, dan yang merah berbintik beracun. Di hutan ini ada 6 jamur yang bagus",
+      "Robot mengambil 4 jamur, dan 3 di antaranya bagus. Jadi precision-nya 3 / 4",
+      "Tiga jamur bagus lainnya masih di hutan. Yang ditemukan 3 dari 6, jadi recall-nya 3 / 6",
+      "Sekarang robot mengambil semua 10 jamur. Semua yang bagus terambil, jadi recall-nya 6 / 6. Tapi 4 beracun, jadi precision-nya 6 / 10",
     ],
     actions: ["Ambil beberapa", "Lihat hutannya", "Ambil semuanya"],
     alt: [
@@ -139,13 +147,18 @@ const id: typeof en = {
   },
   envelope: {
     captions: [
-      "Sepuluh orang, semuanya sudah dikocok",
-      "Enam untuk belajar, dua untuk memilih, dan dua langsung masuk amplop",
-      "Dia membuat tiga model. Sekarang semuanya dicoba di tumpukan kedua",
-      "Yang ini paling bagus di sana. Begitulah cara memilihnya",
-      "Tidak ada lagi yang harus dipilih. Baru sekarang amplopnya dibuka, sekali",
+      "Datanya berisi sepuluh orang, dan sudah diacak",
+      "Enam orang masuk training set dan dua masuk validation set. Dua yang terakhir adalah test set, di dalam amplop",
+      "Robot melatih tiga model dengan enam orang pertama. Sekarang masing-masing dicoba di validation set",
+      "Model yang di tengah paling bagus di validation set, jadi itu yang dipilih",
+      "Tidak ada lagi yang harus dipilih, jadi amplopnya dibuka, satu kali. Test set menunjukkan sebagus apa model itu untuk orang baru",
     ],
-    actions: ["Bagikan", "Coba tiga model", "Pilih satu", "Buka amplopnya"],
+    actions: [
+      "Bagi datanya",
+      "Coba tiga model",
+      "Pilih satu",
+      "Buka amplopnya",
+    ],
     alt: [
       "Meja dengan setumpuk sepuluh kartu, masing-masing bergambar orang. Robotnya berdiri di belakangnya",
       "Enam kartu ada di tumpukan pertama dan dua di tumpukan kedua. Sebuah amplop bersegel merah ada di sebelahnya",
@@ -156,12 +169,12 @@ const id: typeof en = {
   },
   neighbors: {
     captions: [
-      "Orang berbaju biru membeli sepeda listrik, yang oranye tidak",
-      "Ini orang baru. Apa dia bakal beli?",
-      "Robotnya membesarkan lingkaran sampai ada tiga orang di dalamnya. Yang lain tidak dihitung",
-      "Dua dari tiga punya sepeda. Jadi peluangnya 2 dari 3",
+      "Orang berbaju biru membeli sepeda listrik, dan yang oranye tidak. Makin dekat dua orang berdiri, makin mirip mereka",
+      "Orang ini baru, dan belum ada yang tahu apakah dia bakal membeli",
+      "Robot memakai k = 3, jadi lingkarannya membesar sampai ada tiga orang di dalamnya. Yang lain tidak dihitung",
+      "2 dari 3 orang itu membeli sepeda. Jadi peluang orang baru ini membeli adalah 2 / 3",
     ],
-    actions: ["Orang baru", "Cari yang terdekat", "Tanya mereka"],
+    actions: ["Tambah orang baru", "Cari 3 yang terdekat", "Hitung peluangnya"],
     alt: [
       "Sembilan orang berdiri di bukit, ada yang biru dengan sepeda di sebelahnya dan ada yang oranye tanpa sepeda",
       "Seorang yang lebih besar dengan tanda tanya berdiri di antara mereka",
@@ -171,17 +184,17 @@ const id: typeof en = {
   },
   byHeart: {
     captions: [
-      "Domba putih tempatnya di kiri dan yang gelap di kanan. Dua di antaranya berdiri di sisi yang salah",
-      "Pagar ini mengitari tiap domba satu per satu. Dia benar soal kedua belasnya",
-      "Domba baru datang. Di tempat domba yang aneh tadi, sekarang pagarnya salah soal domba biasa",
-      "Pagar yang sederhana membiarkan dua domba aneh itu",
-      "Dan untuk domba baru, dia benar soal keenamnya",
+      "Setiap domba adalah satu contoh. Yang putih tempatnya di kiri dan yang gelap di kanan, tapi ada dua yang berdiri di sisi yang salah",
+      "Pagar ini melingkari masing-masing dari dua domba itu. Jadi pagarnya benar soal kedua belas domba",
+      "Enam domba baru datang. Di sekitar lingkaran itu, pagarnya salah soal domba biasa, jadi yang benar cuma 2 dari 6",
+      "Pagar ini lebih sederhana. Dua domba yang tidak biasa itu salah, jadi yang benar 10 dari 12",
+      "Untuk domba baru, pagar sederhana ini benar soal keenamnya. Jadi inilah model yang lebih bagus",
     ],
     actions: [
-      "Hafalkan semuanya",
-      "Masukkan yang baru",
+      "Ikuti setiap domba",
+      "Masukkan domba baru",
       "Coba pagar sederhana",
-      "Masukkan yang baru",
+      "Masukkan domba baru",
     ],
     alt: [
       "Padang rumput dengan domba putih di kiri dan domba gelap di kanan. Satu domba gelap ada di antara yang putih dan satu domba putih di antara yang gelap",
@@ -193,12 +206,16 @@ const id: typeof en = {
   },
   tomorrow: {
     captions: [
-      "Malam ini pasien datang dengan demam dan batuk. Kotak untuk obatnya kosong",
-      "Besoknya dokter menemukan pneumonia, dan baru saat itu mencentang obatnya. Centang itu dari besok",
-      "Robotnya belajar dari formulir lama, yang sudah ada centangnya. Tentu saja dia selalu benar",
-      "Pasien baru, malam ini. Kotaknya kosong, padahal itu yang dilihat robotnya",
+      "Malam ini seorang pasien datang dengan demam dan batuk. Kotak untuk antibiotik masih kosong",
+      "Besoknya, dokter menemukan pneumonia. Baru saat itu kotak antibiotiknya dicentang",
+      "Robot belajar dari formulir lama, dan di sana centangnya sudah ada. Jadi tebakannya selalu benar",
+      "Sekarang datang pasien baru. Kotaknya kosong lagi, jadi hal yang dipelajari robot untuk dilihat justru tidak ada",
     ],
-    actions: ["Pergi ke besok", "Belajar dari situ", "Pasien baru"],
+    actions: [
+      "Ke hari berikutnya",
+      "Belajar dari formulir lama",
+      "Datangkan pasien baru",
+    ],
     alt: [
       "Dua bagian, malam ini dengan bulan dan besok dengan matahari. Di bagian malam ini, robotnya melihat formulir bergambar termometer, batuk, dan pil. Dua kotak pertama dicentang dan kotak pil kosong. Seorang dokter berdiri di bagian besok",
       "Formulirnya ada di dokter di bagian besok, dan kotak pil punya centang merah dengan matahari di belakangnya",

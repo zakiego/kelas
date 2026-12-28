@@ -159,29 +159,31 @@ const HILL = {
 const path = definePath({
   slug: "machine-learning",
   title: "Machine learning",
-  summary: "Build a model that learns house prices from examples",
+  summary:
+    "Train a model that learns house prices from examples, and find out how good it is",
   levels: [
     {
       id: "basic",
-      goal: "train a small model and say how wrong it is",
+      goal: "train a small model and measure how wrong it is on new examples",
       needs: "Python Basic or JavaScript Basic",
       lessons: [
         {
           slug: "rules-or-examples",
           title: "Rules or examples",
-          summary: "When to write the rule, and when to let it be found",
+          summary:
+            "When you write the rule yourself, and when a computer learns it from examples",
           blocks: [
             {
               kind: "read",
-              title: "Nobody writes this rule",
-              body: "Some jobs have a rule you can write down, like a discount above 50. Others don't. Ask an agent why a house costs $620,000 and they'll say they've seen a lot of houses. The machine learning you'll build works like that: give it examples with the answers, and it looks for the rule by itself. What it ends up with is called a model.",
+              title: "Machine learning finds a rule from examples",
+              body: "For some jobs you can write down the rule. A discount on every order above 50 is one `if`. The price of a house is harder. An agent guesses it from all the houses they've seen, and can't give you the exact steps.\n\nMachine learning is for jobs like that. In the most common kind, supervised learning, you give the computer examples with the right answers, and it looks for a rule that fits them. That's called training, and the result is a model. A model can also guess the price of a house that wasn't in the examples.\n\nIn the drawing, the robot is the computer and the three houses are the examples. A lit window is a room, and the price tag is the answer.",
               figure: "examples",
             },
             {
               kind: "write",
-              title: "You be the machine",
+              title: "Find the rule in three examples",
               prompt:
-                "A house with 1 room sold for 150 thousand dollars, one with 2 rooms for 300 and one with 3 rooms for 450. Find the rule yourself this time, and write the inside of `guess` so it works for any number of rooms",
+                "Three houses were sold: one with 1 room for 150 thousand dollars, one with 2 rooms for 300 thousand and one with 3 rooms for 450 thousand. This time you find the rule yourself. Write the inside of `guess`: it gets a number of rooms and returns the price in thousands, for any number of rooms",
               lang: "js",
               before: "function guess(rooms) {",
               after: "}\n\nconsole.log(guess(5))",
@@ -194,27 +196,28 @@ const path = definePath({
                   expected: "1050",
                 },
                 {
-                  when: "it's one of the houses you saw",
+                  when: "it's one of the three houses you know",
                   after: "}\n\nconsole.log(guess(2))",
                   expected: "300",
                 },
               ],
               hints: [
-                "Look at how the price changes when there's one more room",
-                "Every room adds the same amount. You can get from 1, 2 and 3 to the prices with one calculation",
-                "Give back rooms times what one room is worth",
+                "Look at how much the price changes when a house has one more room",
+                "Every extra room adds the same amount. One calculation takes you from 1, 2 and 3 to the three prices",
+                "Return rooms times the price of one room",
               ],
             },
             {
               kind: "sort",
-              title: "Which one needs examples",
-              question: "How would you get a computer to do each of these?",
+              title: "Which jobs need examples",
+              question:
+                "How would you get a computer to do each of these jobs?",
               groups: ["Write the rule", "Show examples"],
               items: [
                 {
                   text: "A till adds 11% tax to everything except rice and vegetables",
                   group: 0,
-                  why: "The exceptions make it longer, but every step is written down and always gives the same price",
+                  why: "The exceptions make it longer, but you can write down every step, and the same order always gives the same tax",
                 },
                 {
                   text: "The post office reads house numbers that people wrote on envelopes by hand",
@@ -224,45 +227,45 @@ const path = definePath({
                 {
                   text: "A mail app spots messages that try to trick people",
                   group: 1,
-                  why: "Tricks keep changing, so a list of bad words is always behind. Messages people marked before show what tricks look like",
+                  why: "Tricks keep changing, so a fixed list of bad words is soon out of date. Messages people marked before show what tricks look like",
                 },
                 {
                   text: "A calendar has to know if February 2100 gets 29 days",
                   group: 0,
-                  why: "It sounds like a guess about the future, but the same few steps work for any year",
+                  why: "It sounds like a prediction, but there are a few fixed steps that give the right answer for any year",
                 },
                 {
                   text: "A shop works out how many umbrellas it will sell next week",
                   group: 1,
-                  why: "It ends in one number, like the tax, but nobody knows the exact steps. Past weeks and what they sold show the way",
+                  why: "The result is one number, like the tax, but nobody knows the exact steps. The sales of past weeks are what you can learn from",
                 },
               ],
-              hint: "Ask this about each one: could you write down every step, so a stranger gets it right each time?",
+              hint: "Ask this about each job: could you write down every step, so that someone who's never done it gets it right every time?",
             },
             {
               kind: "quiz",
-              title: "Fake reviews",
+              title: "What a shop needs to spot fake reviews",
               question:
-                "A shop wants a computer to learn which reviews are fake. It has 5,000 reviews, and nobody ever checked which ones were fake. What does it need first?",
+                "A shop wants to train a model that recognizes fake reviews. It has 5,000 reviews, but nobody ever checked which ones are fake. What does it need first?",
               options: [
-                "Someone who marks which ones are fake",
+                "Someone who marks which reviews are fake",
                 "A faster computer",
                 "A lot more reviews like these",
               ],
               answer: 0,
-              why: "Without the answers they're not examples yet. More reviews without answers have the same problem",
+              why: "Every example needs the right answer with it, and here that's fake or real. Without those answers, the computer can't find out what the fake ones have in common. More reviews without answers have the same problem, and a faster computer doesn't add any answers either",
             },
           ],
         },
         {
           slug: "features-and-labels",
           title: "Features and labels",
-          summary: "Turn a house into numbers",
+          summary: "Turn a house into numbers that a model can learn from",
           blocks: [
             {
               kind: "read",
-              title: "A house as a row",
-              body: "A model can't look at a house. It only gets numbers. What you know about it, like the rooms, is a feature. What you want to find out, the price, is the label. One house is one row: a small {{list|array}} with the features first and the label last. Prices here are in thousands of dollars, so 620 is $620,000.",
+              title: "Write a house as features and a label",
+              body: "A model only works with numbers, so a house first has to become a row of numbers. What you already know about the house is called a feature. Here that's the number of rooms. What the model has to guess is called the label, and here that's the price.\n\nEach house is a small {{list|array}}, with the features first and the label last. Prices in this path are in thousands of dollars, so 620 means $620,000.\n\nIn the code below, `house[0]` is the feature, 3 rooms, and `house[1]` is the label, a price of 620. `houses` has a row for each of two houses, and `houses[1]` is the second one, because counting starts at 0.",
               code: {
                 lang: "js",
                 src: "const house = [3, 620]\nconsole.log(house[0]) // 3 rooms\nconsole.log(house[1]) // price 620\n\nconst houses = [[1, 220], [2, 380]]\nconsole.log(houses[1]) // [2,380]",
@@ -270,49 +273,49 @@ const path = definePath({
             },
             {
               kind: "sort",
-              title: "Same number, another job",
+              title: "The same number can be a feature or a label",
               question:
-                "Every app here has to guess something. What is each of these to its app?",
+                "Every app here has to guess something. Which role does this number have for the app?",
               groups: ["Feature", "Label"],
               items: [
                 {
                   text: "The price of a house, for a site that suggests a price to sellers",
                   group: 1,
-                  why: "The site doesn't know the price yet. Finding it is the whole job",
+                  why: "The site doesn't know the price yet. That's exactly the number it has to guess",
                 },
                 {
                   text: "The price of a house, for a bank that guesses if you'll pay back the loan",
                   group: 0,
-                  why: "The bank already knows the price. It wants to find out if the money comes back",
+                  why: "The bank already knows the price. What it has to guess is if the loan gets paid back",
                 },
                 {
                   text: "How warm it is today, for a shop that guesses tomorrow's ice cream sales",
                   group: 0,
-                  why: "The shop can read it off a thermometer before it guesses. The sales are what's missing",
+                  why: "The shop can read this from a thermometer before it guesses. It doesn't know tomorrow's sales yet",
                 },
                 {
                   text: "How warm it gets tomorrow, for a weather app",
                   group: 1,
-                  why: "Nobody can measure tomorrow yet, so that's what the app has to find",
+                  why: "Nobody can measure tomorrow's temperature today, so that's what the app has to guess",
                 },
                 {
                   text: "How many rooms a house has, for an app that works it out from the size",
                   group: 1,
-                  why: "You often know the rooms, but this app only gets the size. The rooms are what it has to find",
+                  why: "Often you know the rooms, but this app only gets the size. It has to guess the rooms from that",
                 },
                 {
                   text: "How many words an essay has, for an app that grades essays",
                   group: 0,
-                  why: "The app can count them as soon as an essay comes in",
+                  why: "The app can count the words as soon as the essay comes in. It doesn't know the grade yet",
                 },
               ],
-              hint: "Ask this about each one: does the app already know it when it has to guess?",
+              hint: "Ask this about each number: does the app already know it at the moment it has to guess?",
             },
             {
               kind: "write",
-              title: "Only the labels",
+              title: "Print only the labels",
               prompt:
-                "Print the label of every house, each on its own line, however many houses there are",
+                "Each row in `houses` has the rooms first and the price last. Print the label of every house, each on its own line. It has to work for any number of houses",
               lang: "js",
               before: "const houses = [[2, 380], [4, 790]]",
               solution:
@@ -326,16 +329,16 @@ const path = definePath({
                 },
               ],
               hints: [
-                "Which of the two numbers is what you want to find out?",
-                "Go over the houses with a loop. The one you're holding is a small {{list|array}} of its own",
+                "Which of the two numbers does a model have to guess?",
+                "Go over the houses with a loop. In each round, you have one house, and that's a small {{list|array}} of its own",
                 "Inside the loop, print slot 1 of the house",
               ],
             },
             {
               kind: "write",
-              title: "A word isn't a number",
+              title: "Turn a word into a number",
               prompt:
-                "The agent writes yes or no for a garden, but a model needs numbers. Print the row for this house: the rooms, then 1 with a garden or 0 without, then the price",
+                "The agent wrote yes or no for whether a house has a garden, but a model needs numbers. Print the row for this house, with three values: the number of rooms, then 1 if there's a garden or 0 if there isn't, then the price",
               lang: "js",
               before:
                 'const rooms = 3\nconst garden = "yes"\nconst price = 650',
@@ -351,42 +354,42 @@ const path = definePath({
                 },
               ],
               hints: [
-                "The number in the middle depends on the word, so something has to decide",
-                "Start with 0, and change it to 1 only when the word is yes. A house without a garden keeps the 0",
+                "The number in the middle depends on the word in garden, so your code has to check that word",
+                "Start with 0, and change it to 1 only when the word is yes. For a house without a garden it then stays 0",
                 '{{Start a variable at 0, and use an if with garden == "yes"|Use let for the number and an if with garden === "yes"}}. Then print {{a list|an array}} with the three values',
               ],
             },
             {
               kind: "quiz",
-              title: "Late food",
+              title: "What a delivery app has to guess",
               question:
-                "A food app wants to tell people how many minutes their order will take. It learns from old orders. Which of these is the label?",
+                "A food app wants to tell people how many minutes their order will take. Its model learns from old orders. Which of these is the label?",
               options: [
                 "How far away the kitchen is",
-                "How many orders came in before it",
+                "How many orders came in just before",
                 "How many minutes each old order took",
               ],
               answer: 2,
-              why: "The label is what you want to find out. The other two you already know when the order comes in, so they're features",
+              why: "The app has to guess the minutes, so that's the label. For old orders the minutes are known, and that's why they can be examples. The distance and the number of orders before it are known as soon as a new order comes in, so those two are features",
             },
           ],
         },
         {
           slug: "draw-a-line",
-          title: "Draw a line",
-          summary: "A model is a guess with a knob",
+          title: "A straight line as a model",
+          summary: "Build a model with one number that can change",
           blocks: [
             {
               kind: "read",
-              title: "One knob",
-              body: "The simplest model has one knob: what a room is worth. To guess a price, it multiplies the rooms by the knob. Put all its guesses on a chart and they make a straight line, and turning the knob tilts that line. Learning is finding the place where the line fits the houses best.",
+              title: "The simplest model multiplies by one number",
+              body: "A simple model for house prices has one number that can change: the price of one room, `perRoom`. To guess a price, it multiplies the rooms by that number. With `perRoom` at 200, a house with 3 rooms gets 3 × 200 = 600.\n\nOn a chart of rooms and prices, all these guesses lie on one straight line. A higher `perRoom` makes the line steeper. Training looks for the value where the line comes closest to the real prices.\n\nA number that training can change is called a parameter. In this path it's also called a knob, because you can turn it up and down. In the drawing, a roof is as high as the price, and the rope is the line.",
               figure: "one-knob",
             },
             {
               kind: "write",
-              title: "Make a guess",
+              title: "Write the model as a function",
               prompt:
-                "The knob is `perRoom`. Write the inside of `guess`, so it gives back the price for a number of rooms. The chart shows the houses, and your line once you press Run",
+                "The knob `perRoom` is the price of one room. Write the inside of `guess`: it gets a number of rooms and returns the price that the model guesses. The chart shows four houses that were sold, and your line appears after you press Run",
               lang: "js",
               before: "let perRoom = 150\n\nfunction guess(rooms) {",
               after: "}\n\nconsole.log(guess(3))",
@@ -406,16 +409,16 @@ const path = definePath({
               ],
               visual: { ...ROOMS_CHART, line: "guess(x)", score: "off" },
               hints: [
-                "The guess depends on two things: the rooms, and where the knob is",
-                "Use the name of the knob, not the number in it, so the guess changes when someone turns it",
-                "Give back rooms times perRoom",
+                "The guess depends on two things: the number of rooms, and the value of the knob",
+                "Use the name of the knob and not the number in it, so that the guess changes when the knob does",
+                "Return rooms times perRoom",
               ],
             },
             {
               kind: "write",
-              title: "Turn the knob",
+              title: "Find a good value for the knob",
               prompt:
-                "Your line was too low. Make `perRoom` yourself, with {{|const and }}a value that puts all four guesses within 30 of the real price. Try a few and watch the line",
+                "With 150, the line was too low. Make `perRoom` yourself, with {{|const and }}a value that puts all four guesses at most 30 away from the real price. Try a few values, and look at the line each time",
               lang: "js",
               before: list("houses", HOUSES),
               solution: "const perRoom = 200",
@@ -423,42 +426,42 @@ const path = definePath({
               sim: 'let close = 0\nfor (const house of houses) {\n  const miss = house[0] * perRoom - house[1]\n  if (miss <= 30 && miss >= -30) close++\n}\nconsole.log(close + " of 4 guesses are within 30")',
               visual: { ...ROOMS_CHART, line: "x * perRoom", score: "off" },
               hints: [
-                "150 was too low. Try something higher and see if the dotted lines get shorter",
-                "Divide a price by its rooms to see what a room is worth in that house. The four houses don't agree, so look for something in the middle",
-                "It's between 197 and 205",
+                "150 was too low, so try something higher. The dotted lines show how far off each guess is, so they should get shorter",
+                "Divide the price of a house by its rooms to get the price of one room there. The four houses give different answers, so look for a value in between",
+                "The four houses cost 220, 190, about 207 and about 198 per room. Try a value in the middle of those",
               ],
             },
             {
               kind: "quiz",
-              title: "Twice as much",
+              title: "Turn the knob from 150 to 300",
               question:
-                "You turn this knob from 150 to 300. What happens to the line?",
+                "You turn the knob of this model from 150 to 300. What happens to the line?",
               options: [
                 "The whole line moves up by 150",
                 "Only the guess for 1 room changes",
                 "It gets twice as steep, and still starts at 0",
               ],
               answer: 2,
-              why: "Every guess doubles, and twice 0 is still 0. This model can only tilt its line, not lift it",
+              why: "A guess is the rooms times the knob, so every guess doubles. For 2 rooms it goes from 300 to 600, and for 4 rooms from 600 to 1,200. For 0 rooms it stays 0, because 0 × 300 is 0 too. So this knob can only tilt the line, and it can't move the whole line up",
             },
           ],
         },
         {
           slug: "how-wrong",
-          title: "How wrong",
-          summary: "One number for all the mistakes",
+          title: "Measure how wrong a model is",
+          summary: "Turn all the misses into one number, the loss",
           blocks: [
             {
               kind: "read",
-              title: "A square for every miss",
-              body: "To find the best knob, a computer needs one number for how wrong a line is. Take every miss, the guess minus the real price, and multiply it by itself. Minus times minus is plus, so too low counts like too high, and one miss of 40 counts more than four of 10. The average of them all is our loss. Lower is better.",
+              title: "The loss is one number for all the misses",
+              body: "To find out which value of the knob is better, a computer needs one number that says how wrong the model is. That number is the loss. Lower is better.\n\nFirst take the miss of each house: the guess minus the real price. Then square it, so multiply it by itself. A guess of 400 for a house of 380 misses by 20, and 20 × 20 = 400. The average of all the squares is the loss. This kind is called mean squared error.\n\nA miss of -20 also gives 400, so too low counts the same as too high. And big misses count extra: one miss of 30 gives 900, but three misses of 10 only 300. In the drawing, each miss becomes a square of tiles.",
               figure: "squares",
             },
             {
               kind: "write",
-              title: "One miss",
+              title: "Square the miss of one house",
               prompt:
-                "Work out the miss for this house, guess minus real price, and print it multiplied by itself",
+                "`house` has the rooms and the real price, and `perRoom` is the knob. Work out the miss of this house, the guess minus the real price, and print the miss multiplied by itself",
               lang: "js",
               before: "const house = [2, 380]\nconst perRoom = 200",
               solution:
@@ -477,16 +480,16 @@ const path = definePath({
                 },
               ],
               hints: [
-                "You need the guess first. How does the model make one?",
-                "The guess is the rooms times the knob, and the rooms are in slot 0. Take slot 1 away from it",
+                "You need the guess first. How does the model get from the rooms to a price?",
+                "The guess is the rooms, in slot 0, times the knob. Then subtract the real price, which is in slot 1",
                 "Keep the miss in a {{variable|const}}, then print miss times miss",
               ],
             },
             {
               kind: "write",
-              title: "All of them",
+              title: "Work out the loss of all the houses",
               prompt:
-                "This loss is called mean squared error. Write the inside of the loop, so `{{total|sum}}` grows by each house's miss times itself. The chart then draws your function for every knob from 100 to 300",
+                "`loss` gets a value for the knob and returns the loss over all the houses. The loop goes over the houses, and the line after it takes the average. Write the inside of the loop: add the squared miss of this house to `{{total|sum}}`. After you press Run, the chart shows your loss for every value of the knob from 100 to 300",
               lang: "js",
               before: `${list("houses", HOUSES)}\n\n${LOSS_TOP}`,
               after: `${LOSS_END}\n\nconsole.log(loss(200))`,
@@ -510,16 +513,16 @@ const path = definePath({
                 y: [0, 80_000],
               },
               hints: [
-                "It's the step you just did, once per house, and added up instead of printed",
-                "Make the miss for the house you're holding, then put {{total|sum}} plus something back into {{total|sum}}",
+                "It's the calculation from the last exercise, once for every house. This time you add the result to a total and don't print it",
+                "Work out the miss of the house in this round. Then {{total|sum}} becomes its old value plus the squared miss",
                 "First a {{variable|const}} miss with house[0], perRoom and house[1]. Then {{total becomes total|sum becomes sum}} plus miss times miss",
               ],
             },
             {
               kind: "write",
-              title: "Pick the better knob",
+              title: "Choose the knob with the lower loss",
               prompt:
-                "Two people each have a favorite knob. Print the one with the lower loss",
+                "Ana and Budi each have their own value for the knob, `ana` and `budi`. Print the value that has the lower loss",
               lang: "js",
               fold: LOSS,
               before: `${LOSS}\n\nconst ana = 180\nconst budi = 215`,
@@ -539,42 +542,42 @@ const path = definePath({
                 },
               ],
               hints: [
-                "You already have a function that says how wrong a knob is",
-                "Call loss for both and compare what comes back. Print the knob, not the loss",
+                "You already have a function that says how wrong the model is with a value of the knob",
+                "Call loss once for each of the two values and compare the results. What you print is the value of the knob, not its loss",
                 "An if that checks loss(ana) < loss(budi) prints ana, and else prints budi",
               ],
             },
             {
               kind: "quiz",
-              title: "The same total",
+              title: "Four small misses or one big one",
               question:
-                "Model A misses four houses by 10 each. Model B gets three exactly right and misses one by 40. Which one has the lower loss?",
+                "Model A misses four houses by 10 each. Model B guesses three houses exactly right and misses the fourth by 40. Which model has the lower loss?",
               options: [
-                "A, because one big miss costs more",
-                "B, because three are perfect",
-                "Neither, both are off by 40 in total",
+                "A, because one big miss counts more",
+                "B, because three guesses are exactly right",
+                "Neither, because both miss by 40 in total",
               ],
               answer: 0,
-              why: "A has 100 four times, so 100 on average. B has one 1,600 and three zeros, so 400 on average",
+              why: "For A, each house gives 10 × 10 = 100, so the average is 100. For B, one house gives 40 × 40 = 1,600 and the other three give 0, so the average is 1,600 / 4 = 400. The misses add up to 40 for both, but the loss squares each miss first, and that makes the one big miss count much more",
             },
           ],
         },
         {
           slug: "which-way-is-down",
-          title: "Which way is down",
-          summary: "Find a better knob without seeing the best one",
+          title: "The slope of the loss",
+          summary: "Find out which way to turn the knob for a lower loss",
           blocks: [
             {
               kind: "read",
-              title: "A hill in the fog",
-              body: "One knob you could just try everywhere. With thousands of knobs, you can't. So think of the loss as a hill in thick fog. Where you stand is the knob, how high you are is the loss, and you want the valley. You can't see it, but your feet feel which way goes down. Step that way, and feel again.",
+              title: "Move toward a lower loss in small steps",
+              body: "With one knob you could try every value and keep the best. Real models have thousands of knobs or more, so there are too many combinations to try.\n\nSo training starts at some value and checks what happens to the loss when the knob turns a little. If the loss goes down, it moves the knob that way, and checks again. It stops when the loss goes up on both sides.\n\nIn the drawing, the place of the robot is the value of the knob, and the height of the ground is the loss. The valley is the lowest loss. The fog is there because you don't know a loss before you work it out. So the robot checks the ground next to it, and steps to the lower side.",
               figure: "fog",
             },
             {
               kind: "write",
-              title: "Feel the ground",
+              title: "Decide which way to turn the knob",
               prompt:
-                "You stand at `perRoom`. Print `turn up` if the loss is lower 1 turn up from there. If not, print `turn down`",
+                "The knob is at `perRoom` now. Print `turn up` if the loss is lower when the knob is 1 higher. If it isn't lower there, print `turn down`",
               lang: "js",
               fold: LOSS,
               before: `${LOSS}\n\nconst perRoom = 150`,
@@ -583,27 +586,27 @@ const path = definePath({
               expected: "turn up",
               cases: [
                 {
-                  when: "you stand at 250",
+                  when: "the knob is at 250",
                   before: `${LOSS}\n\nconst perRoom = 250`,
                   expected: "turn down",
                 },
                 {
-                  when: "you stand at 199",
+                  when: "the knob is at 199",
                   before: `${LOSS}\n\nconst perRoom = 199`,
                   expected: "turn up",
                 },
               ],
               visual: { ...HILL, walk: "[[perRoom, loss(perRoom)]]" },
               hints: [
-                "Feel means: work out the loss in two places and compare",
-                "One place is where you stand, the other is a knob 1 higher. You don't need to know where the valley is",
-                "Compare loss(perRoom + 1) with loss(perRoom) in an if, and print a word in each half",
+                "Work out the loss for two values of the knob, and compare them",
+                "One is the value the knob has now, the other is 1 higher. You don't need to know which value is the best",
+                "Compare loss(perRoom + 1) with loss(perRoom) in an if. Print one of the two texts there, and the other in the else",
               ],
             },
             {
               kind: "read",
-              title: "How steep is it",
-              body: "Now measure it. Stand at 190 and look at the loss 1 higher and 1 lower. Those spots are 2 apart, so half the difference between the two losses is the slope: how steep the hill is right where you stand. Below zero, the loss falls when you turn the knob up. Above zero, it rises. Near the valley it gets close to 0.",
+              title: "The slope says how fast the loss changes",
+              body: "The slope is one number that says which way the loss goes, and how fast. You measure it right around the value the knob has now.\n\nSay the knob is at 190. At 191 the loss is 932.5, and at 189 it's 1,232.5. That's a difference of 932.5 - 1,232.5 = -300. The two values are 2 apart, so the loss changes by -300 / 2 = -150 for each 1 that the knob goes up. That's the slope at 190, and the code below works it out.\n\nBelow zero, the loss goes down when you turn the knob up. Above zero, it goes up. The closer you get to the best value, the closer the slope gets to 0.",
               code: {
                 lang: "js",
                 src: "console.log(loss(191)) // 932.5\nconsole.log(loss(189)) // 1232.5\nconsole.log((932.5 - 1232.5) / 2) // -150",
@@ -611,9 +614,9 @@ const path = definePath({
             },
             {
               kind: "write",
-              title: "The slope anywhere",
+              title: "Write a function for the slope",
               prompt:
-                "Write the inside of `slope`, so it gives back the slope at any knob",
+                "Write the inside of `slope`: it gets a value for the knob and returns the slope of the loss at that value. Measure it like in the text, from the loss 1 higher and the loss 1 lower. In the last line, `{{round|Math.round}}` rounds your result to a whole number before it's printed",
               lang: "js",
               fold: LOSS,
               before: `${LOSS}\n\nfunction slope(perRoom) {`,
@@ -623,27 +626,27 @@ const path = definePath({
               expected: "-150",
               cases: [
                 {
-                  when: "you stand at 220",
+                  when: "the knob is at 220",
                   after: "}\n\nconsole.log(Math.round(slope(220)))",
                   expected: "300",
                 },
                 {
-                  when: "you stand at 200",
+                  when: "the knob is at 200",
                   after: "}\n\nconsole.log(Math.round(slope(200)))",
                   expected: "0",
                 },
               ],
               hints: [
-                "It's the calculation from the reading step, but for whatever knob comes in",
-                "191 was the knob plus 1, and 189 was the knob minus 1",
-                "Take the loss at perRoom - 1 away from the loss at perRoom + 1, halve it, and return it. The parentheses matter",
+                "It's the calculation from the text, but for any value of the knob and not only for 190",
+                "In the text, 191 was the knob plus 1, and 189 was the knob minus 1",
+                "Subtract the loss at perRoom - 1 from the loss at perRoom + 1, divide that by 2, and return it. Put the subtraction in parentheses, because dividing goes first otherwise",
               ],
             },
             {
               kind: "write",
-              title: "Take a step",
+              title: "Move the knob one step",
               prompt:
-                "Move `perRoom` downhill, by a hundredth of the slope. At 100 the slope is -1500, and the knob should go up by 15. At 300 it's 1500, and the knob should go down by 15",
+                "Move `perRoom` one step, in the direction where the loss goes down. Make the step a hundredth (0.01) of the slope. At 100 the slope is -1500, so the knob has to go up by 15. At 300 the slope is 1500, so it has to go down by 15",
               lang: "js",
               fold: SEEN,
               before: `${SEEN}\n\nlet perRoom = 100`,
@@ -652,12 +655,12 @@ const path = definePath({
               expected: "115",
               cases: [
                 {
-                  when: "you start at 300",
+                  when: "the knob starts at 300",
                   before: `${SEEN}\n\nlet perRoom = 300`,
                   expected: "285",
                 },
                 {
-                  when: "you're in the valley already, at 200",
+                  when: "the knob is already at the best value, 200",
                   before: `${SEEN}\n\nlet perRoom = 200`,
                   expected: "200",
                 },
@@ -667,42 +670,42 @@ const path = definePath({
                 walk: "[[100, loss(100)], [perRoom, loss(perRoom)]]",
               },
               hints: [
-                "At 100 the slope is -1500, and the valley is at a higher number. So the sign of the slope and the way you go are opposites",
-                "Going against the slope means taking it away. Take away only a hundredth of it",
-                "Put perRoom minus slope(perRoom) times 0.01 back into perRoom",
+                "At 100 the slope is below zero, and the knob has to go up. At 300 the slope is above zero, and the knob has to go down. What does that say about the direction of the step?",
+                "The knob always goes against the slope, so you subtract. What you subtract is only a hundredth of the slope",
+                "perRoom gets its old value minus slope(perRoom) times 0.01",
               ],
             },
             {
               kind: "quiz",
-              title: "Flat ground",
+              title: "The slope is 0, but the loss isn't",
               question:
-                "You're walking down this hill. Now the slope is 0 and the loss is 325. What does that tell you?",
+                "You keep moving the knob to a lower loss. Now the slope is 0 and the loss is 325. What does that tell you?",
               options: [
-                "Something broke, the loss should be 0 too",
-                "This is the best this model can do",
+                "Something went wrong, because the loss should be 0 too",
+                "This is the lowest loss that this model can get",
                 "The next step will be a big one",
               ],
               answer: 1,
-              why: "This hill has only one valley, so flat means you're at the bottom. The houses aren't on one straight line, so the best line still misses each by 10 or 20, and squares make that look big",
+              why: "The loss of this model has only one lowest point, so when the slope is 0, you're there. The loss isn't 0, because the four houses don't lie on one straight line. Even the best line misses three of them by 20 and one by 10, and the average of those squares is 325. The next step is the slope times a number, so the knob doesn't move anymore",
             },
           ],
         },
         {
           slug: "step-size",
-          title: "The step size",
-          summary: "Too big jumps over, too small never arrives",
+          title: "The learning rate",
+          summary: "See what happens when the steps are too big or too small",
           blocks: [
             {
               kind: "read",
-              title: "How far to jump",
-              body: "The slope says which way. You pick how much of it to use: multiply it by a small number, the learning rate. A hundredth was one choice. Too small, and you shuffle along and barely get anywhere. Too big, and every jump over the valley lands higher than the last. This walk is called gradient descent. The gradient is every knob's slope together.",
+              title: "The learning rate sets how far each step goes",
+              body: "The slope says which way to turn the knob. How far is up to you: you multiply the slope by a small number, the learning rate. In the last lesson it was 0.01, so a slope of -1500 moved the knob by 15.\n\nWith a learning rate that's too small, you need a lot of steps. When it's too big, a step goes past the best value and ends further away on the other side, and the next one goes even further. When it fits, the steps get shorter by themselves, because the slope gets smaller near the best value.\n\nGoing to a lower loss like this is called gradient descent. The gradient is the slopes of all the knobs together. In the drawing, each walk has another learning rate.",
               figure: "strides",
             },
             {
               kind: "write",
-              title: "Keep walking",
+              title: "Repeat the step 10 times",
               prompt:
-                "The loop counts `step` from 0 to 9, so it runs 10 times. Write what happens each time: `perRoom` takes one step downhill, as big as `rate` says. `{{round|Math.round}}` makes a whole number for printing",
+                "Write the first line inside the loop: in every round, `perRoom` moves one step to a lower loss, with `rate` as the learning rate.{{ `range(10)` makes the loop run 10 times.| The `for` line has three parts. The start, `let step = 0`, runs once. The condition, `step < 10`, is checked before every round, and the loop stops when it's false. The last part, `step = step + 1`, runs after every round. So `step` goes from 0 to 9, and the loop runs 10 times.}} The line after yours adds the new value to `path`, rounded to a whole number with `{{round|Math.round}}`",
               lang: "js",
               fold: SEEN,
               before: walk(100, 0.04),
@@ -711,28 +714,28 @@ const path = definePath({
               expected: "[100,160,184,194,197,199,200,200,200,200,200]",
               cases: [
                 {
-                  when: "the rate is 0.02",
+                  when: "the learning rate is 0.02",
                   before: walk(100, 0.02),
                   expected: "[100,130,151,166,176,183,188,192,194,196,197]",
                 },
                 {
-                  when: "you start at 300",
+                  when: "the knob starts at 300",
                   before: walk(300, 0.04),
                   expected: "[300,240,216,206,203,201,200,200,200,200,200]",
                 },
               ],
               visual: { ...HILL, walk: "path.map((k) => [k, loss(k)])" },
               hints: [
-                "It's the step you took before, with another number in the place of the hundredth",
-                "Each time around, the slope has to be measured again, because you're standing somewhere else",
-                "Put perRoom minus rate times slope(perRoom) back into perRoom",
+                "It's the step you took in the last lesson, with rate in the place of 0.01",
+                "The knob has another value in every round, so the slope has to be worked out again in every round",
+                "perRoom gets its old value minus rate times slope(perRoom)",
               ],
             },
             {
               kind: "write",
-              title: "Pick the rate",
+              title: "Choose a learning rate that works",
               prompt:
-                "These houses are bigger, so the hill is steeper. The 0.04 from before flies off here, and 0.001 is still far away after 10 steps. Make `rate` yourself, so it ends within 1 of the valley at 200",
+                "These houses have more rooms, so the slope of the loss is steeper. With 0.04, like before, every step ends further away. With 0.001, the knob is still far away after 10 steps. Make `rate` yourself, so that after 10 steps the knob is less than 1 away from the best value, 200",
               lang: "js",
               fold: SEEN_ONLY,
               before: `${SEEN_ONLY}\n\n${list("houses", BIG)}\n\nlet perRoom = 100\nconst path = [perRoom]\n`,
@@ -746,35 +749,36 @@ const path = definePath({
                 walk: "path.map((k) => [k, loss(k)])",
               },
               hints: [
-                "Try something between the two and look at the dots. Are they creeping, or jumping from side to side?",
-                "Creeping means the rate can be bigger, jumping further away means smaller. Try 0.005, then a few times that",
-                "Anything from 0.01 to 0.025 gets there",
+                "Try a value between the two and look at the dots. Do they come closer very slowly, or do they jump from one side to the other?",
+                "If the dots come closer slowly, make the rate bigger. If they jump further and further away, make it smaller. Try 0.005 first",
+                "With 0.005 the knob ends about 3 away from 200, so that's almost enough. Try two or three times as much",
               ],
             },
             {
               kind: "quiz",
-              title: "Strange numbers",
+              title: "Fix the training of a teammate",
               question:
-                "A teammate prints the knob after every step: 100, 400, -200, 1000. What should they change?",
+                "A teammate trains a model and prints the knob after every step: 100, 400, -200, 1000. What should they change?",
               options: [
-                "Nothing, it needs more steps",
+                "Nothing, it only needs more steps",
                 "Make the learning rate smaller",
                 "Make the learning rate bigger",
               ],
               answer: 1,
-              why: "Every jump lands on the other side of the valley, and further away than before. More steps only make it worse",
+              why: "The knob goes up, then down, then up again, so every step goes past the best value. The steps also get longer: first 300, then 600, then 1,200. A smaller learning rate makes them shorter. With more steps, the knob would only get further away",
             },
           ],
         },
         {
           slug: "same-scale",
-          title: "Same scale",
-          summary: "Why big numbers throw the walk off",
+          title: "Scale the features",
+          summary:
+            "Make big numbers smaller, so that one learning rate works for all of them",
           blocks: [
             {
               kind: "read",
-              title: "A touchy tap",
-              body: "Swap rooms for square meters, and a walk that worked blows up. One turn of the knob now moves a guess by up to 200, not 4, like a shower tap that jumps from ice to boiling. A tiny rate would help here, but not with two knobs on different scales. A simple fix is scaling: divide every size by the biggest one.",
+              title: "Big numbers in a feature make the loss too steep",
+              body: "Until now the feature was the number of rooms, a small number like 4. Now take the size in square meters, like 200. When the knob goes up by 1, the guess for that house changes by 200 and not by 4. So the slope of the loss gets much bigger, and a learning rate that worked for rooms is far too big.\n\nWith one knob, a much smaller learning rate would help. But a model with more features has one learning rate for all of them, and what fits the rooms doesn't fit the size.\n\nScaling solves that: you bring all features to about the same size. A simple way is to divide by the biggest value. In the code, 50 square meters becomes 0.25, and 200 becomes 1.",
               code: {
                 lang: "js",
                 src: "// square meters, biggest is 200\nconsole.log(50 / 200) // 0.25\nconsole.log(200 / 200) // 1",
@@ -782,9 +786,9 @@ const path = definePath({
             },
             {
               kind: "write",
-              title: "Find the biggest",
+              title: "Find the biggest size",
               prompt:
-                "Go over the sizes, so `biggest` holds the biggest one when it prints",
+                "Go over the sizes with a loop, so that `biggest` holds the biggest one at the end. The line after your code prints it",
               lang: "js",
               before: "const sizes = [50, 200, 150, 100]\nlet biggest = 0",
               after: "\nconsole.log(biggest)",
@@ -804,16 +808,16 @@ const path = definePath({
                 },
               ],
               hints: [
-                "Go past the houses one by one and remember the biggest you've seen so far",
-                "Only change biggest when the size you're holding beats it",
-                "A loop over sizes, with an if inside: when size > biggest, put size into biggest",
+                "Look at the sizes one by one, and remember the biggest you've seen so far",
+                "Change biggest only when the size in this round is bigger",
+                "Make a loop over sizes with an if inside it: when size > biggest, put size in biggest",
               ],
             },
             {
               kind: "write",
-              title: "Shrink it and walk",
+              title: "Scale the houses before training",
               prompt:
-                "Fill `rows` with every house, its size divided by `biggest` and its price as it was. The rest of the code then takes 20 steps. With numbers this small it can use a much bigger rate, 0.5",
+                "Fill `rows` with one row for each house: its size divided by `biggest`, and its price unchanged. The code after yours trains the model in 20 steps. The numbers are small now, so the learning rate can be 0.5, much bigger than before",
               lang: "js",
               before: shrink(BY_SIZE, 200),
               after: LEARN_ONE,
@@ -840,16 +844,16 @@ const path = definePath({
                 score: "off",
               },
               hints: [
-                "Every house becomes a new row with the same shape: a size and a price",
+                "Every house becomes a new row of the same shape: a size, and then a price",
                 "Loop over houses and {{append one small list|push one small array}} each time. Only its first number changes",
                 "Inside the loop, {{append a list|push an array}} with house[0] / biggest and house[1]",
               ],
             },
             {
               kind: "write",
-              title: "A new house",
+              title: "Guess the price of a new house",
               prompt:
-                "The knob ended at 800: what it guesses for a house of the biggest size. It learned from sizes divided by 200. Write the inside of `guess`, so it works for a size in square meters",
+                "The knob `perSize` ended at 800. It was trained with sizes divided by `biggest`, so 800 is the guess for a house of the biggest size. Write the inside of `guess`: it gets a size in square meters and returns the price",
               lang: "js",
               before:
                 "const biggest = 200\nconst perSize = 800\n\nfunction guess(size) {",
@@ -876,35 +880,35 @@ const path = definePath({
                 score: "off",
               },
               hints: [
-                "120 times 800 is 96,000. That's a lot for a house, so something is missing",
-                "The knob was learned on sizes divided by 200. A new house needs the same change",
-                "Divide size by biggest first, then multiply by perSize",
+                "120 × 800 is 96,000, and that's far too much for this house. So something has to happen to the size first",
+                "The knob was trained with sizes divided by the biggest one. The size of a new house needs the same change",
+                "Divide size by biggest first, then multiply the result by perSize",
               ],
             },
             {
               kind: "quiz",
-              title: "Bigger than all of them",
+              title: "A house bigger than all the examples",
               question:
-                "The model learned with sizes divided by 200. Now someone asks about 250 square meters. What do you put in?",
+                "The model was trained with sizes divided by 200, the biggest one. Now someone asks about a house of 250 square meters. Which number does the model get?",
               options: [
-                "1, so divide by 250 this time",
-                "1.25, still divided by 200",
-                "1, because that's the highest it knows",
+                "1, because now you divide by 250",
+                "1.25, because you still divide by 200",
+                "1, because that's the highest number it learned from",
               ],
               answer: 1,
-              why: "The knob belongs to sizes divided by 200, so that never changes. But no house in the data was this big, so trust the guess less",
+              why: "The value of the knob only fits sizes divided by 200, so every new size is divided by 200 too: 250 / 200 = 1.25. If you divided by 250, this house would get the same guess as a house of 200 square meters. None of the examples was this big, though, so trust this guess less than the others",
             },
           ],
         },
         {
           slug: "two-knobs",
-          title: "Two knobs",
-          summary: "Lift the line, tilt it, and let it find both",
+          title: "A model with two knobs",
+          summary: "Let the line start above 0, and train both knobs",
           blocks: [
             {
               kind: "read",
-              title: "Land isn't free",
-              body: "One knob can only tilt a line that starts at 0. Across town the land alone costs money, so the line has to start higher. That takes a second knob: `start` lifts the whole line, and `perSize` tilts it. Both take their steps with one learning rate, so their slopes can't differ too much. That's why the sizes had to shrink.",
+              title: "A second knob moves the whole line up",
+              body: "A model with one knob always guesses 0 for a size of 0. In another part of town that's wrong, because there the land alone costs 100. So this model needs two knobs.\n\n`start` is added to every guess, so it moves the whole line up or down. A knob like that is called the bias, or the intercept. `perSize` is multiplied by the size, so it decides how steep the line is. A knob like that is called a weight.\n\nThe code below guesses the price for a size of 0.5, which is 100 square meters divided by 200: 100 + 0.5 × 800 = 500. Both knobs are trained with the same learning rate, so the size has to be scaled here.",
               code: {
                 lang: "js",
                 src: "const start = 100\nconst perSize = 800\n\n// a size of 0.5, already shrunk\nconsole.log(start + 0.5 * perSize) // 500",
@@ -912,9 +916,9 @@ const path = definePath({
             },
             {
               kind: "write",
-              title: "A guess with two knobs",
+              title: "Write the model with two knobs",
               prompt:
-                "Write the inside of `guess` for a size in square meters. The knobs were learned with sizes divided by 200",
+                "Write the inside of `guess`: it gets a size in square meters and returns the price that the model guesses. Both knobs were trained with sizes divided by 200",
               lang: "js",
               before:
                 "const start = 100\nconst perSize = 800\n\nfunction guess(size) {",
@@ -941,16 +945,16 @@ const path = definePath({
                 score: "loss",
               },
               hints: [
-                "The land costs the same for every house. Only the rest depends on the size",
-                "Shrink the size like in the lesson before, multiply it by one knob, and add the other",
-                "Give back start plus size / 200 times perSize",
+                "The land costs the same for every house. Only the other part of the price depends on the size",
+                "Divide the size by 200 like in the last lesson. One knob is multiplied by the result, and the other one is added",
+                "Return start plus size / 200 times perSize",
               ],
             },
             {
               kind: "write",
-              title: "One knob at a time",
+              title: "Work out the slope of one knob",
               prompt:
-                "Print the slope for `start`: how the loss changes when only `start` moves and `perSize` stays where it is",
+                "With two knobs, each knob has its own slope. `loss` now gets both of them, `start` first. Print the slope for `start`: how much the loss changes for each 1 that `start` goes up, while `perSize` stays the same",
               lang: "js",
               before: `${list("rows", shrunk(TOWN))}\n\n${LOSS_TWO}\n\nconst start = 0\nconst perSize = 800`,
               solution:
@@ -963,22 +967,22 @@ const path = definePath({
                   expected: "100",
                 },
                 {
-                  when: "start is right and perSize is at 700",
+                  when: "start is at its best value and perSize is at 700",
                   before: `${list("rows", shrunk(TOWN))}\n\n${LOSS_TWO}\n\nconst start = 100\nconst perSize = 700`,
                   expected: "-125",
                 },
               ],
               hints: [
-                "It's the same slope as before. Look at the loss 1 higher and 1 lower, but for which of the two knobs?",
-                "loss takes both knobs now. Change the first one and pass the second one along as it is",
-                "Half of loss(start + 1, perSize) minus loss(start - 1, perSize). The parentheses matter",
+                "You measure it like before, with the loss 1 higher and the loss 1 lower. Which of the two knobs goes up and down?",
+                "Give loss a changed start and the same perSize, once for 1 higher and once for 1 lower",
+                "Subtract loss(start - 1, perSize) from loss(start + 1, perSize), and divide the result by 2. The subtraction needs parentheses",
               ],
             },
             {
               kind: "write",
-              title: "Both at once",
+              title: "Move both knobs in every round",
               prompt:
-                "Each round, `a` is the slope for `start` and `b` is the slope for `perSize`. Both were measured before anything moves. Now move both knobs one step downhill, with the same `rate`",
+                "In every round, `a` is the slope for `start` and `b` is the slope for `perSize`. Both are worked out before a knob moves. Write the rest of the round: move both knobs one step to a lower loss, with `rate` as the learning rate",
               lang: "js",
               before: `${list("rows", shrunk(TOWN))}\n\n${LOSS_TWO}\n\n${START_SLOPE}\n\n${SIZE_SLOPE}\n\nconst rate = 0.5\nlet start = 0\nlet perSize = 0\n\n${WALK_TWO(200)}`,
               after: ROUND_TWO,
@@ -987,7 +991,7 @@ const path = definePath({
               expected: "100 800",
               cases: [
                 {
-                  when: "it only takes 1 step",
+                  when: "the loop runs only once",
                   before: `${list("rows", shrunk(TOWN))}\n\n${LOSS_TWO}\n\n${START_SLOPE}\n\n${SIZE_SLOPE}\n\nconst rate = 0.5\nlet start = 0\nlet perSize = 0\n\n${WALK_TWO(1)}`,
                   expected: "600 438",
                 },
@@ -1010,15 +1014,16 @@ const path = definePath({
                 score: "loss",
               },
               hints: [
-                "Two knobs, so two lines, and each looks like the step you already know",
-                "Every knob goes against its own slope. The slopes are worked out already, so use a and b",
-                "start becomes start minus rate times a. Do the same for perSize with b",
+                "There are two knobs, so you write two lines. Each one looks like the step you already know",
+                "Each knob moves against its own slope. Those slopes are already there, as a and b",
+                "start gets its old value minus rate times a. For perSize it's the same with b",
               ],
             },
             {
               kind: "read",
-              title: "{{The same with a library|The same in Python}}",
-              body: "{{You'd rarely write this loop yourself at work. With scikit-learn,|Most people do this in Python.}} `fit` finds both knobs: `intercept_` is start, and `coef_` holds perSize. It doesn't walk, because for a straight line the best knobs can be calculated directly. Bigger models, like the ones behind chatbots, can't do that. They walk downhill too, with far more knobs, called weights, and a faster way to get the slopes.",
+              title:
+                "{{Train the same model with a library|Train the same model in Python}}",
+              body: "{{At work you rarely write this loop yourself. You use a library, like scikit-learn.|At work, most people do this in Python with a library, like scikit-learn.}} The code below trains the same model on the same four houses.\n\n`sizes` has a small list of features for each house, and `prices` has the labels. `model.fit` trains the model. After that, `intercept_` is `start`, and `coef_` has a weight for each feature, so here only `perSize`.\n\n`fit` doesn't use gradient descent here, because for a straight line the best knobs can be calculated directly. For bigger models, like the ones behind chatbots, that's not possible. They are trained with gradient descent, with far more knobs and a faster way to get the slopes.",
               code: {
                 lang: "python",
                 src: "from sklearn.linear_model import LinearRegression\n\n# one small list of features per house\nsizes = [[0.25], [0.5], [0.75], [1]]\nprices = [310, 490, 690, 910]\n\nmodel = LinearRegression()\nmodel.fit(sizes, prices)\n\nprint(round(model.intercept_)) # 100\nprint(round(model.coef_[0])) # 800",
@@ -1026,31 +1031,31 @@ const path = definePath({
             },
             {
               kind: "quiz",
-              title: "A bigger house",
+              title: "The price of 50 extra square meters",
               question:
-                "This model has start 100 and perSize 800, with sizes divided by 200. How much does it add to the price for 50 extra square meters?",
+                "In this model `start` is 100 and `perSize` is 800, and it was trained with sizes divided by 200. How much higher is the guess for a house that's 50 square meters bigger?",
               options: ["200", "300", "800"],
               answer: 0,
-              why: "50 divided by 200 is 0.25, and 0.25 times 800 is 200. The start is already in the price, so it isn't added again",
+              why: "The extra size is divided by 200 too: 50 / 200 = 0.25. Then it's multiplied by `perSize`, and 0.25 × 800 = 200. `start` is already in the price of the smaller house, so it's not added again. That's the mistake behind 300",
             },
           ],
         },
         {
           slug: "keep-some-back",
-          title: "Keep some back",
-          summary: "Test on houses it never saw",
+          title: "Test a model on new houses",
+          summary: "Split the examples, so that some are only used for testing",
           blocks: [
             {
               kind: "read",
-              title: "Hide a few houses",
-              body: "A student who learned the practice answers by heart gets them all right, and then fails the exam. A model can do that too. So hide a few houses before it learns. The ones it learns from are the training set, the hidden ones are the test set. Shuffle first, or the hidden ones could all be big. Here, that's done.",
+              title: "Keep some examples apart as a test set",
+              body: "A model can be very good on the examples it learned from, and bad on new ones. That's called overfitting. It's like a student who learns the answers to the practice questions by heart, and then fails an exam with other questions.\n\nTo notice that, you split the examples before training. The model learns from one part, the training set. The other part, the test set, you only use afterwards, to measure how wrong the model is on houses it never saw.\n\nShuffle the houses before you split them. If they're sorted by size, the test set could have only big ones. In this lesson they're shuffled already. In the drawing, the houses under a sheet are the test set.",
               figure: "covers",
             },
             {
               kind: "write",
-              title: "Split them",
+              title: "Split the houses into two sets",
               prompt:
-                "Put the first 6 houses in `train` and all the others in `test`. While you go, `{{len(train)|train.length}}` tells you how full it is",
+                "Put the first 6 houses in `train` and all the others in `test`. `{{len(train)|train.length}}` tells you how many houses are in `train` so far",
               lang: "js",
               before: `${list("houses", SOLD)}\nconst train = []\nconst test = []\n`,
               after: "\nconsole.log(train.length)\nconsole.log(test)",
@@ -1070,16 +1075,16 @@ const path = definePath({
                 },
               ],
               hints: [
-                "Go over the houses once. For each one, decide where it goes",
-                "How many are in train already? That number tells you if there's still room",
+                "Go over the houses once with a loop. For each house, decide which of the two it goes into",
+                "How many houses are in train already? From that number you know if this house still belongs there",
                 "In the loop: if {{len(train)|train.length}} is under 6, {{append|push}} the house to train, else {{append|push}} it to test",
               ],
             },
             {
               kind: "write",
-              title: "The lazy guess",
+              title: "Work out the average price as a baseline",
               prompt:
-                "A model should at least beat a baseline: someone who says the same price for every house, the average. Write the inside of `averageOf`, so it gives back the average price of any set of houses",
+                "A loss only means something when you have another one to compare it with. That's why you use a baseline: a simple guess that needs no training. Here it's the average price, for every house. Write the inside of `averageOf`: it gets one or more houses, each with a size and a price, and returns the average price",
               lang: "js",
               before: "function averageOf(rows) {",
               after: `}\n\n${TRAIN}\nconsole.log(averageOf(train))`,
@@ -1099,16 +1104,16 @@ const path = definePath({
                 },
               ],
               hints: [
-                "An average is the total divided by how many there are",
+                "The average is the total of the prices, divided by the number of houses",
                 "Add up the prices with a loop, like the {{daily steps you added up in Python|cart in JavaScript}} Basic. The price is in slot 1 of each row",
                 "Start {{a total|a sum}} at 0, add row[1] in the loop, and after it return {{total / len(rows)|sum / rows.length}}",
               ],
             },
             {
               kind: "write",
-              title: "The real test",
+              title: "Compare the model with the baseline",
               prompt:
-                "Now compare both on the test houses. For each one, add the miss of `guess` times itself to `modelSum`, and the miss of `average` times itself to `lazySum`. Two houses is very few, a real test has more",
+                "Compare the model with the baseline on the test set. For each house, add the squared miss of `guess` to `modelSum`, and the squared miss of `average` to `lazySum`. The code after the loop works out both averages. There are only two houses here, to keep it short. A real test set has many more",
               lang: "js",
               before: score(SOLD.slice(6), 600),
               after:
@@ -1124,42 +1129,43 @@ const path = definePath({
                 },
               ],
               hints: [
-                "It's the loss again, twice. The only difference is where the guess comes from",
-                "The model's guess is guess(house[0]). The lazy guess is always average. The real price is house[1]",
-                "Make one miss for each, multiply it by itself, and add it to modelSum or to lazySum",
+                "It's the calculation of the loss, two times. The only difference is where the guess comes from",
+                "The model guesses guess(house[0]). The baseline guesses average for every house. The real price is house[1]",
+                "Work out one miss for the model and one for the baseline. Square each of them, and add it to modelSum or to lazySum",
               ],
             },
             {
               kind: "quiz",
-              title: "Too good to be true",
+              title: "A loss of 12 in training and 40,000 in the test",
               question:
-                "Another model has a loss of 12 on its training houses and 40,000 on the test houses. The lazy guess gets 32,500 on the test. What happened?",
+                "Another model has a loss of 12 on the training set and 40,000 on the test set. Always saying the average price gives 32,500 on that test set. What happened?",
               options: [
-                "It's a good model, 12 is almost perfect",
-                "The test houses are strange, so pick other ones",
-                "It only got good at the houses it had seen",
+                "It's a good model, because 12 is almost perfect",
+                "The test set has strange houses, so you should choose other ones",
+                "It's only good at the houses it learned from",
               ],
               answer: 2,
-              why: "On houses it never saw, it does worse than always saying the average. Picking an easier test only hides that",
+              why: "A loss of 12 only says that it fits the houses it learned from. On new houses it does worse than always saying the average, 40,000 against 32,500. That's overfitting. If you choose other test houses until the number looks good, the model is still bad for new houses, but you don't see it anymore",
             },
           ],
         },
         {
           slug: "checkpoint-basic",
-          title: "What's this house worth",
-          summary: "Train a model for a house agent and test it",
+          title: "A price tool for Sari",
+          summary:
+            "Train a model for a house agent, and find out if it's good enough to use",
           checkpoint: true,
           blocks: [
             {
               kind: "read",
-              title: "Sari sells houses",
-              body: "Sari gets the same question all day: what's my house worth? She sold eight houses this year and wrote down the size and the price of each. She wants a small tool on her website that guesses a price from a size. You'll get the houses ready, train a model on six of them, and find out if it's any good.",
+              title: "Sari wants to guess prices on her website",
+              body: "Sari sells houses. All day, people ask her what their house is worth, and she answers every one of them herself. She'd like a small tool on her website: you fill in the size, and it guesses the price.\n\nThis year she sold eight houses, and she wrote down the size and the price of each. You'll use them to train a model.\n\nFirst you prepare the houses, six for training and two for testing. Then you write the loss and train the model. After that you check if the model is better than simply saying the average price, and you explain the result to Sari.",
             },
             {
               kind: "write",
-              title: "Get the houses ready",
+              title: "Prepare the houses for training",
               prompt:
-                "Each house is a size and a price, in no special order. Put the first 6 in `train`, with the size divided by 200, the biggest of those six. Put the rest in `test` just as Sari wrote them",
+                "Each row in `houses` is a size in square meters and a price, in no special order. Put the first 6 in `train`, with the size divided by 200, the biggest size of those six. Put the others in `test`, exactly as Sari wrote them",
               lang: "js",
               before: `${list("houses", SARI)}\nconst train = []\nconst test = []\n`,
               after: "\nconsole.log(train.length, train[0])\nconsole.log(test)",
@@ -1174,16 +1180,16 @@ const path = definePath({
                 },
               ],
               hints: [
-                "Each house goes into one of two lists, and only in one of them its size gets smaller",
-                "Look at how full train is to know where a house goes. Only the ones for train need a new row",
+                "Each house goes into one of the two. Only the houses for train get a smaller size",
+                "The number of houses in train tells you where the next one goes. A house for train needs a new row, and a house for test can stay as it is",
                 "In a loop, while {{len(train)|train.length}} is under 6, {{append a list|push an array}} with house[0] / 200 and house[1] to train. Else {{append|push}} the house to test",
               ],
             },
             {
               kind: "write",
-              title: "Score a line",
+              title: "Write the loss of a line",
               prompt:
-                "Write the inside of `loss`, so it gives back how wrong a line is on the training houses: the average of every miss times itself",
+                "Write the inside of `loss`: it gets the two knobs of a line, and returns how wrong that line is for the houses in `train`. That's the average of all the squared misses",
               lang: "js",
               before: `${list("train", shrunk(SARI.slice(0, 6)))}\n\nfunction loss(start, perSize) {`,
               after:
@@ -1201,16 +1207,16 @@ const path = definePath({
                 },
               ],
               hints: [
-                "For one house: what does the line guess, and how far is that from the real price?",
-                "The guess is start plus the size times perSize. Add up every miss times itself, then divide by how many there are",
+                "Start with one house: which price does the line guess, and how far is that from the real price?",
+                "The guess is start plus the size times perSize. Add up all the squared misses, then divide by the number of houses",
                 "Start {{a total|a sum}} at 0, loop over train, add miss times miss, and return {{total / len(train)|sum / train.length}} after the loop",
               ],
             },
             {
               kind: "write",
-              title: "Let it learn",
+              title: "Train both knobs",
               prompt:
-                "Each round, `b` is the slope for `perSize`. Work out the one for `start` yourself, then move both knobs. You also pick the learning rate. It has 500 rounds to get there",
+                "The loop runs 500 rounds, and in each round `b` is already the slope for `perSize`. Write the rest of the round: work out the slope for `start`, and move both knobs one step to a lower loss. You choose the learning rate too, and after 500 rounds the line has to fit the houses as well as it can",
               lang: "js",
               fold: seenTwo(SARI_ROWS),
               before: learn(SARI_ROWS),
@@ -1235,16 +1241,16 @@ const path = definePath({
                 score: "loss",
               },
               hints: [
-                "The slope for start is half the difference between two losses: start 1 higher and start 1 lower, with perSize as it is. Then each knob goes against its own slope",
-                "Huge numbers{{, or an error about them,| or NaN}} mean your rate is too big. A line that's still off after 500 rounds means it's too small",
-                "Put (loss(start + 1, perSize) - loss(start - 1, perSize)) / 2 in a {{variable|const}}. Then start and perSize each lose a rate between 0.2 and 0.6 times their slope",
+                "The slope for start is half the difference between two losses: with start 1 higher and with start 1 lower, and the same perSize. After that, each knob moves against its own slope",
+                "If you see huge numbers{{, or an error about them,| or NaN}}, your learning rate is too big. If the line is still off after 500 rounds, it's too small",
+                "Put (loss(start + 1, perSize) - loss(start - 1, perSize)) / 2 in a {{variable|const}}. Then subtract from each knob its own slope times the learning rate. A rate between 0.2 and 0.6 works",
               ],
             },
             {
               kind: "write",
-              title: "Is it any good",
+              title: "Compare the model with the average price",
               prompt:
-                "Sari could also say 580 for every house, the average of the six it learned from. The test sizes are in square meters. Compare both on them, and print `model` or `average`, whichever has the lower loss",
+                "Sari could also say 580 for every house, the average price of the six houses for training. Compare that with the model on the houses in `test`, where the sizes are still in square meters. Print `model` or `average`, whichever has the lower loss",
               lang: "js",
               before: verdict(SARI.slice(6)),
               solution:
@@ -1270,23 +1276,23 @@ const path = definePath({
                 },
               ],
               hints: [
-                "Both make a guess for each test house. Whose misses are worse?",
-                "Loop over test. Add each miss times itself to the sum it belongs to. The model learned from sizes divided by 200, so what does it need first?",
-                "The model's guess is start + (row[0] / 200) * perSize, the other one is average. Take row[1] away from each. After the loop, an if compares the two sums",
+                "Both make a guess for every house in test. Which of the two misses by more, when you square the misses?",
+                "Loop over test, and add each squared miss to the sum it belongs to. The model was trained with sizes divided by 200, so what does a size need first?",
+                "The model guesses start + (row[0] / 200) * perSize, and the other guess is average. Subtract row[1] from each. After the loop, an if compares the two sums",
               ],
             },
             {
               kind: "essay",
-              title: "Explain it to Sari",
+              title: "Explain to Sari if the model is good enough",
               question:
-                'Sari writes: "It\'s almost exactly right on the six houses you trained it on. Put it on my website!" Tell her why those six say too little, what you look at instead, and how you know that number is good enough to bother with a model',
+                "Sari writes: \"It's almost exactly right on the six houses you trained it on. Put it on my website!\" Explain why those six houses don't prove much, what you look at instead, and how you know if that result is good enough to use the model.",
               points: [
-                "Doing well on the houses it learned from doesn't show how it does on new ones, because its knobs were picked to fit exactly those",
+                "Doing well on the houses it learned from doesn't show how it does on new ones, because the knobs were chosen to fit exactly those houses",
                 "Look at how wrong it is on houses that were kept apart and that it never learned from (the test houses)",
-                "Compare that with a simple guess, like always saying the average price. The model has to be less wrong than that",
+                "Compare that with a simple guess, like always saying the average price. The model has to be less wrong than that guess",
               ],
               sample:
-                "The model has already seen the prices of those six, so being right about them is like passing a test with the answers in front of you. I kept two houses apart that it never learned from, and I look at how far off it is on those. Then I compare that with saying the average price for every house. If the model isn't clearly less wrong than that, you don't need it. Two houses is still few, so I'd like to test it on more before it goes live.",
+                "The model learned from the prices of those six houses, so it's no surprise that it's right about them. It's like passing an exam when you already had the answers. I kept two houses apart that it never learned from, and I look at how far off it is on those. Then I compare that with saying the average price for every house. If the model isn't clearly less wrong than the average, you don't need it. Two houses is still very few, so I'd like to test it on more before it goes on your website.",
             },
           ],
         },
