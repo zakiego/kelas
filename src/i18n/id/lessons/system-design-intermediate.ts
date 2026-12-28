@@ -8,596 +8,617 @@ export const intermediate: Pick<
   Slug
 > = {
   "servers-that-forget": {
-    title: "Server yang pelupa",
-    summary: "Kenapa server mana pun harus sama saja dengan yang lain",
+    title: "Server yang stateless",
+    summary:
+      "Jangan simpan apa pun di satu server kalau yang lain juga membutuhkannya",
     blocks: [
       {
-        title: "Sudah login, keluar lagi",
-        body: "Loket sekarang punya server kedua, dan orang mengeluh: mereka login, menekan satu tombol, lalu harus login lagi. Tiap ketukan bisa sampai di server lain, dan cuma yang pertama yang ingat mereka. Ini seperti petugas yang mencatat namamu di buku catatannya sendiri. Lain kali kamu dilayani rekannya. Yang dibutuhkan semua orang ditulis di buku bersama, jadi petugas mana pun bisa.",
+        title: "Server mana pun harus bisa menjawab",
+        body: "Loket sekarang punya dua server, dan pengunjung mengeluh: sudah login, menekan satu tombol, lalu harus login lagi. Load balancer mengirim setiap request ke salah satu dari dua server itu, dan tidak selalu ke server yang sama. Server pertama menyimpan login-nya di memorinya sendiri, jadi server kedua tidak tahu siapa pengunjung itu.\n\nSolusinya: jangan simpan apa pun di satu server kalau server lain membutuhkannya. Login-nya disimpan di tempat yang dipakai bersama, misalnya database. Server seperti itu disebut stateless. Server mana pun bisa menjawab request apa pun, jadi kamu bisa menambah atau kehilangan satu server tanpa masalah.\n\nDi gambar ini, setiap petugas adalah server. Buku catatannya sendiri adalah memorinya, dan buku besar adalah database bersama.",
       },
       {
-        title: "Buku catatan siapa",
+        title: "Tentukan apa yang boleh ada di satu server",
         question:
-          "Ini cuma ada di memori satu server. Apakah orang kena masalah kalau request berikutnya sampai di server lain?",
+          "Semua ini cuma ada di memori atau disk satu server. Mana yang jadi masalah kalau request berikutnya masuk ke server lain?",
         groups: ["Pindahkan keluar", "Boleh tinggal"],
         items: [
           {
             text: "Pengunjung mana yang sedang login",
-            why: "Server lain tidak kenal dia, jadi dia dimintai password lagi",
+            why: "Server lain tidak kenal pengunjung ini, jadi password-nya diminta lagi",
           },
           {
-            text: "Salinan daftar pertunjukan, disimpan 30 detik",
-            why: "Tiap server membuatnya sendiri dari database. Kalau hilang, tinggal dibuat lagi",
+            text: "Salinan daftar pertunjukan, yang dibuang setelah 30 detik",
+            why: "Setiap server membuat salinannya sendiri dari database, dan kalau hilang tinggal dibuat yang baru",
           },
           {
-            text: "Keranjang orang yang masih memilih kursi",
-            why: "Di halaman berikutnya keranjangnya kosong, lalu penuh lagi",
+            text: "Keranjang pengunjung yang masih memilih kursi",
+            why: "Di server lain keranjangnya kosong, jadi kursinya seperti hilang lalu muncul lagi",
           },
           {
-            text: "Foto yang baru diunggah, di disk server itu sendiri",
-            why: "Semua server lain bilang fotonya tidak ada, dan server baru mulai dengan disk kosong",
+            text: "Foto yang baru diunggah, disimpan di disk server itu sendiri",
+            why: "Server lain tidak punya file itu, dan server baru mulai dengan disk kosong",
           },
           {
-            text: "Sambungan ke database, disiapkan sekali waktu server menyala",
-            why: "Tiap server menyiapkan miliknya sendiri, dan pengunjung tidak pernah tahu yang mana yang dipakai",
+            text: "Koneksi ke database, yang dibuka server waktu mulai jalan",
+            why: "Setiap server membuka koneksinya sendiri, dan pengunjung tidak pernah tahu mana yang dipakai",
           },
           {
-            text: "Berapa kali pengunjung ini mencoba password yang salah",
-            why: "Dengan empat server yang masing-masing menghitung sampai lima, penyerang dapat dua puluh kesempatan",
+            text: "Berapa kali pengunjung ini salah mengetik password",
+            why: "Kalau empat server masing-masing membolehkan lima percobaan, penyerang dapat dua puluh",
           },
         ],
-        hint: "Apa yang terjadi kalau server ini dimatikan sekarang juga?",
+        hint: "Bayangkan server ini dimatikan sekarang juga. Apakah ada yang hilang padahal dibutuhkan pengunjung?",
       },
       {
-        title: "Bergiliran",
+        title: "Beri setiap server giliran",
         prompt:
-          "Balancer yang paling sederhana memberikan tiap request ke server berikutnya, dan setelah yang terakhir mulai lagi dari awal. Tulis isi `pick`. `turn % servers.length` itu sisa pembagian, jadi hasilnya 0, 1, 2, 0, 1, 2",
+          "Load balancer yang paling sederhana memberikan setiap request ke server berikutnya, dan setelah yang terakhir mulai lagi dari yang pertama. Ini namanya round robin. Tulis isi `pick`: kembalikan server yang sedang dapat giliran, dan pastikan panggilan berikutnya mengembalikan server setelahnya. `turn` menghitung request sejauh ini. `%` memberikan sisa pembagian, jadi dengan 3 server `turn % servers.length` hasilnya 0, 1, 2, 0, 1, 2",
         cases: ["servernya dua", "servernya cuma satu"],
         hints: [
-          "Harus ada yang berbeda waktu pick dipanggil berikutnya",
-          "Ambil server di slot turn % servers.length, dan tambah turn dengan 1 sebelum selesai",
-          "Simpan servers[turn % servers.length] di variabel, tambahkan 1 ke turn, lalu return variabelnya",
+          "Waktu pick dipanggil lagi, yang dikembalikan harus server lain. Variabel mana yang membuatnya begitu?",
+          "turn % servers.length adalah slot servernya di array. Setelah dipakai, turn harus bertambah 1",
+          "Simpan servers[turn % servers.length] di variabel, tambah turn dengan 1, lalu return variabel itu",
         ],
       },
       {
-        title: "Selalu petugas yang sama",
+        title: "Selalu kirim pengunjung ke server yang sama",
         question:
-          "Seorang rekan setim punya ide lain: biar balancer selalu mengirim tiap pengunjung ke server yang sama. Jadi session boleh tetap di memorinya. Itu jalan. Apa harganya?",
+          "Seorang rekan setim punya ide lain: load balancer selalu mengirim pengunjung ke server yang sama. Jadi server itu bisa menyimpan login-nya di memori. Cara ini jalan. Apa ruginya?",
         options: [
-          "Tidak ada, karena semua balancer bisa melakukannya untukmu",
-          "Tiap request jadi lebih lambat, karena balancer harus mencari orangnya dulu",
+          "Tidak ada, karena semua load balancer bisa melakukannya",
+          "Setiap request jadi lebih lambat, karena balancer harus mencari pengunjungnya dulu",
           "Kalau server itu berhenti atau diperbarui, pengunjungnya harus login lagi",
         ],
-        why: "Namanya sticky session. Itu jalan sampai sebuah server pergi, dan tiap ada versi baru semuanya pergi, satu per satu. Satu server juga bisa kebagian semua pengunjung yang sibuk. Tempat bersama, misalnya database, tidak punya masalah itu, tapi tiap request jadi punya satu perjalanan tambahan",
+        why: "Ini namanya sticky session. Login-nya tetap cuma ada di satu server, jadi hilang kalau server itu mati. Dan setiap ada versi baru aplikasinya, semua server mulai ulang satu per satu. Bisa juga satu server kebagian sebagian besar pengunjung yang sibuk. Tempat bersama tidak punya masalah ini, tapi setiap request jadi butuh satu pertanyaan tambahan",
       },
       {
-        title: "Dari dua ke sepuluh",
+        title: "Dari dua server ke sepuluh",
         question:
-          "Server Loket sekarang tidak mengingat apa-apa sendiri. Sebelum penjualan besar, kamu menambah dari dua jadi sepuluh. Apa yang pertama kamu periksa?",
+          "Server Loket sekarang stateless. Sebelum penjualan besar, kamu menambah dari dua server jadi sepuluh. Apa yang harus dicek duluan?",
         options: [
           "Apakah semua server punya memori yang sama besar",
-          "Apakah databasenya sanggup menerima kiriman dari sepuluh server",
-          "Apakah balancer mengirim tiap pengunjung ke server yang sama",
+          "Apakah databasenya sanggup menerima pertanyaan dari sepuluh server",
+          "Apakah balancer mengirim setiap pengunjung ke server yang sama",
         ],
-        why: "Server yang pelupa gampang ditambah. Tapi kesepuluhnya mengirim pertanyaan ke database yang sama, dan masing-masing juga membuka koneksi ke sana. Jadi bottleneck-nya pindah ke satu tempat yang memang mengingat",
+        why: "Server yang stateless gampang ditambah, tapi semuanya memakai database yang sama. Sepuluh server bisa mengirim pertanyaan lima kali lebih banyak dari dua, dan setiap server membuka koneksinya sendiri. Jadi databasenya yang jadi bottleneck, dan saat itu menambah server tidak membantu",
       },
     ],
   },
   "when-one-goes-quiet": {
-    title: "Waktu satu server diam",
+    title: "Health check",
     summary:
-      "Bagaimana balancer mengetahuinya, dan berapa ruang yang dibutuhkan",
+      "Cari tahu bagaimana load balancer menyadari ada server yang rusak",
     blocks: [
       {
-        title: "Kamu masih di sana",
-        body: "Server yang rusak tidak pamit. Jadi balancer bertanya tiap beberapa detik: kamu masih di sana? Itu namanya health check. Kalau beberapa kali berturut-turut tidak dijawab, balancer tidak mengirim siapa pun ke sana. Sampai saat itu, pengunjung yang kebagian server itu tidak dapat apa-apa. Dan semua yang tadinya dia kerjakan jatuh ke yang lain, jadi mereka butuh ruang untuk itu.",
+        title: "Health check menanyakan apakah server masih menjawab",
+        body: "Server yang rusak tidak memberi tahu siapa-siapa. Server itu cuma berhenti menjawab. Jadi load balancer harus mencari tahu sendiri. Setiap beberapa detik, setiap server dikirimi request kecil, dan itu namanya health check. Kalau sebuah server beberapa kali berturut-turut tidak menjawab, balancer berhenti mengirim pengunjung ke sana.\n\nAda dua akibatnya. Sampai balancer menyadarinya, sebagian pengunjung masih dikirim ke server yang rusak, dan mereka tidak dapat jawaban. Kalau servernya tiga, itu satu dari tiga orang.\n\nDan setelah itu, server yang lain dapat semua kerjanya. Kalau tiga server 80% sibuk lalu satu rusak, dua yang tersisa harus mengerjakan 120%, dan itu tidak sanggup. Jadi kamu butuh ruang yang cukup untuk kehilangan satu server.",
       },
       {
-        title: "Siapa yang masih ikut",
+        title: "Sisakan server yang masih menjawab",
         prompt:
-          "Tiap server punya `seen`, yaitu kapan terakhir terlihat, dalam detik. Tulis isi `healthy`: kembalikan cuma server yang terlihat 6 detik lalu atau kurang",
-        cases: ["ada yang telat sedikit saja"],
+          "Setiap server punya `name`, dan `seen`, yaitu detik terakhir server itu menjawab health check. `now` adalah detik sekarang. Tulis isi `healthy`: kembalikan array berisi server yang terakhir menjawab 6 detik lalu atau kurang",
+        cases: ["satu server terlambat satu detik"],
         hints: [
-          "Berapa lama yang lalu sebuah server terlihat? now itu waktu saat ini",
-          "Itu now - server.seen. Dan filter menyimpan yang kamu jawab iya",
-          "Return servers.filter dengan function yang bilang apakah now - server.seen itu 6 atau kurang",
+          "Berapa detik yang lalu sebuah server terakhir menjawab? Untuk itu kamu butuh now dan seen",
+          "Itu now - server.seen. Array punya method yang cuma menyimpan isi yang membuat function-mu mengembalikan true",
+          "Return servers.filter dengan function yang menerima server dan mengembalikan apakah now - server.seen itu 6 atau kurang",
         ],
       },
       {
-        title: "Tadinya tiga cukup",
+        title: "Kehilangan satu server waktu datang 230 orang per detik",
         prompt:
-          "230 orang per detik, dan tiga server mengerjakannya dengan mudah. Di detik 20 salah satunya mati, dan tidak ada yang mengecek. Pilih secepat apa balancer harus menyadarinya, dan berapa server yang kamu butuhkan, supaya hampir tidak ada pengunjung yang merasakannya",
+          "230 orang datang per detik, dan tiga server yang masing-masing sanggup 100 request per detik cukup untuk itu. Di detik 20 satu server rusak, dan awalnya balancer tidak pernah mengecek. Pilih secepat apa balancer menyadarinya, dan berapa servernya, sampai semua target tercapai",
         hints: [
-          "Biarkan balancer menyadarinya dulu, lalu lihat server yang tersisa",
-          "Kalau tidak pernah disadari, satu dari tiga orang terus dikirim ke server yang sudah tidak ada. Kalau disadari, dua server harus mengerjakan 230 per detik",
-          "Empat server, jadi masih ada tiga, dan balancer yang menyadarinya setelah 2 detik",
+          "Pastikan dulu balancer menyadari server yang rusak. Lalu lihat seberapa sibuk server yang lain",
+          "Selama tidak ada yang menyadarinya, satu dari tiga orang dikirim ke server yang tidak menjawab. Setelah itu, dua server harus mengerjakan 230 request per detik",
+          "Setelah satu rusak, server yang tersisa bersama-sama harus sanggup minimal 230 per detik. Dan makin cepat balancer menyadarinya, makin sedikit orang yang tidak dapat jawaban",
         ],
       },
       {
-        title: "Terlalu cepat menghakimi",
+        title: "Health check yang terlalu ketat",
         question:
-          "Supaya cepat, seorang rekan setim mengatur pengecekannya begini: satu jawaban yang lebih lambat dari sedetik sudah cukup untuk mengeluarkan server. Di malam yang paling ramai semua server jadi lambat. Apa yang terjadi?",
+          "Seorang rekan setim mau server yang rusak cepat ketahuan. Jadi satu jawaban yang butuh lebih dari sedetik sudah cukup untuk berhenti memakai sebuah server. Di malam yang paling ramai, semua server jadi lambat. Apa yang terjadi?",
         options: [
-          "Yang paling lambat keluar, sisanya dapat kerjaannya, lalu ikut keluar",
-          "Yang lambat istirahat, lalu kembali dan lebih cepat dari sebelumnya",
+          "Server paling lambat dikeluarkan, yang lain dapat kerjanya, lalu ikut dikeluarkan",
+          "Server yang lambat istirahat, lalu kembali dan lebih cepat dari sebelumnya",
           "Balancer menyalakan server baru untuk menggantikan yang lambat",
         ],
-        why: "Server yang sibuk bukan server yang mati. Kalau dikeluarkan, sisanya dapat kerjaan lebih banyak, jadi yang berikutnya juga terlalu lambat, sampai tidak ada yang tersisa. Jadi cek beberapa kali sebelum memutuskan, dan kalau hampir semuanya kelihatan mati, curigai dulu pengecekannya",
+        why: "Server yang lambat itu sibuk, bukan rusak. Kalau dikeluarkan, kerja server yang lain bertambah, jadi yang berikutnya juga jadi terlalu lambat. Itu berlanjut sampai tidak ada server yang tersisa. Jadi health check sebaiknya gagal beberapa kali berturut-turut dulu sebelum sebuah server dikeluarkan. Dan kalau hampir semua server kelihatan rusak, mungkin pengecekannya yang salah",
       },
       {
-        title: "Versi baru",
+        title: "Perbarui server di tengah penjualan",
         question:
-          "Kamu punya empat server, dan malam hari butuh tiga. Bagaimana caramu merilis versi baru sementara orang sedang membeli?",
+          "Kamu punya empat server, dan malam hari kamu butuh tiga. Kamu mau memasang versi baru aplikasinya sementara orang sedang membeli tiket. Bagaimana caranya?",
         options: [
           "Keempatnya sekaligus, supaya selesai dalam sepuluh detik",
-          "Dua yang paling sibuk dulu, karena itu yang paling penting",
+          "Dua server yang paling sibuk dulu, karena itu yang paling penting",
           "Satu per satu, dan masing-masing dicek sebelum dapat pengunjung lagi",
         ],
-        why: "Keluarkan satu, biarkan request terakhirnya selesai, perbarui, cek, lalu masukkan lagi. Cadangan yang kamu punya untuk server yang rusak juga yang bisa kamu lepas untuk ini. Tapi artinya versi lama dan baru jalan bersebelahan untuk sementara, jadi dua-duanya harus cocok dengan database yang sama",
+        why: "Ini namanya rolling update. Kamu mengeluarkan satu server, menunggu request terakhirnya selesai, memperbaruinya, mengeceknya, lalu memasukkannya lagi. Sementara itu, tiga yang lain sanggup mengerjakan semuanya. Untuk sesaat, versi lama dan versi baru jalan bersamaan, jadi keduanya harus cocok dengan database yang sama",
       },
     ],
   },
   "do-it-later": {
-    title: "Kerjakan nanti",
-    summary: "Queue menghilangkan tunggunya, bukan kerjanya",
+    title: "Queue dan worker",
+    summary: "Jawab pengunjungnya dulu, dan kerjakan yang lambat setelah itu",
     blocks: [
       {
-        title: "Kertas di tali",
-        body: "Setelah Bayar, Loket menggambar tiketnya jadi PDF, mengirim email, dan memberi tahu band-nya. Budi menunggu semuanya. Di lapak makanan caranya lain: petugas mencatat pesananmu, menggantung kertasnya di tali, lalu melayani orang berikutnya. Juru masak mengambil kertasnya kalau sempat. Tali itu namanya queue, dan juru masaknya worker.",
+        title: "Queue menyimpan tugas sampai dikerjakan worker",
+        body: 'Waktu Budi menekan Bayar, Loket membuat PDF tiketnya dan mengirim email. Itu butuh beberapa detik, dan Budi harus menunggu semuanya, padahal dia cuma perlu tahu tiketnya sudah jadi miliknya.\n\nJadi server menaruh kerja yang lambat di queue, sebagai pesan kecil seperti "buat PDF tiket 7". Itu disebut tugas (job). Lalu server langsung menjawab Budi. Worker adalah program terpisah yang mengambil tugas dari queue dan mengerjakannya satu per satu. Kamu bisa menjalankan beberapa worker sekaligus.\n\nDi gambar ini, petugas adalah server, tali dengan kertas-kertas adalah queue, dan juru masak adalah worker. Kerjanya tidak hilang, cuma dikerjakan belakangan. Kalau tugas masuk lebih cepat dari yang selesai, queue-nya terus memanjang.',
       },
       {
-        title: "Apa yang bisa menunggu",
+        title: "Tentukan apa yang masuk queue",
         question:
-          'Budi menekan Bayar. Apa yang harus selesai sebelum dia membaca "Kursinya milikmu"?',
+          'Budi menekan Bayar. Apa yang harus selesai sebelum halamannya bilang "Kursi 14 milikmu", dan apa yang bisa masuk queue?',
         groups: ["Sebelum menjawab", "Di queue"],
         items: [
           {
-            text: "Menulis namanya di kursi 14",
-            why: "Selama belum ditulis, orang lain bisa mengambil kursinya, dan kalimat itu jadi tidak benar",
+            text: "Menyimpan namanya untuk kursi 14 di database",
+            why: "Selama belum disimpan, orang lain masih bisa dapat kursinya, dan yang tertulis di halaman jadi tidak benar",
           },
           {
             text: "Mengirim email berisi tiketnya",
-            why: "Dia sudah tahu tiketnya ada. Kalau emailnya datang sepuluh detik kemudian, tidak ada yang keberatan",
+            why: "Dia sudah tahu tiketnya ada, jadi tidak masalah kalau emailnya datang sepuluh detik kemudian",
           },
           {
-            text: "Mendengar dari bank bahwa uangnya ada",
-            why: "Kalau bank bilang tidak, kamu sudah menjanjikan sesuatu yang tidak bisa ditepati",
+            text: "Menanyakan ke bank apakah pembayarannya berhasil",
+            why: "Kalau bank bilang tidak, kursinya bukan miliknya, dan halamannya sudah menjanjikan hal yang salah",
           },
           {
             text: "Membuat versi kecil dari foto profilnya",
-            why: "Tampilkan saja yang besar sampai yang kecil siap",
+            why: "Aplikasinya bisa menampilkan foto yang besar sampai yang kecil siap",
           },
           {
             text: "Menambahkan penjualan ini ke laporan untuk panitia",
-            why: "Mereka membacanya besok pagi",
+            why: "Panitia baru membaca laporan itu besok pagi",
           },
         ],
-        hint: "Kalau ini gagal semenit kemudian, apakah kalimat yang dia baca jadi bohong?",
+        hint: "Kalau ini gagal semenit kemudian, apakah kalimat di halamannya masih benar?",
       },
       {
-        title: "Singkirkan PDF-nya",
+        title: "Pindahkan PDF-nya ke worker",
         prompt:
-          "Separuh pengunjung membeli sesuatu, dan menggambar tiket itu sepuluh kali lebih berat dari satu halaman. Sekarang server menggambarnya sebelum menjawab. Berikan tugas itu ke worker di queue, dan lihat berapa lama sampai tiket terakhir selesai",
+          "Waktu paling ramai datang 70 orang per detik, dan separuhnya membeli tiket. Membuat PDF tiket itu kerjanya sepuluh kali lipat dari satu halaman. Sekarang server membuat PDF-nya sebelum menjawab. Berikan kerja itu ke worker lewat queue, dan ubah desainnya sampai semua target tercapai. Salah satu targetnya menunjukkan berapa lama PDF terakhir boleh selesai",
         hints: [
-          "Dengan queue, server cuma menjawab. Berapa yang masih kamu butuhkan untuk 70 orang per detik?",
-          "Satu worker mengerjakan 10 tugas per detik, dan waktu paling ramai masuk 35. Ketinggalan beberapa detik tidak apa-apa",
-          "Satu server dengan dua worker. Kerjanya tetap ada, cuma selesainya sedikit belakangan. Untuk server yang rusak kamu perlu satu lagi, tapi itu pelajaran sebelumnya",
+          "Dengan queue, server cuma membuat halaman. Berapa server yang dibutuhkan untuk 70 halaman per detik?",
+          "Satu worker mengerjakan 10 tugas per detik, dan waktu paling ramai masuk 35. Worker tidak harus selalu sanggup mengejar, karena tugasnya boleh sedikit telat",
+          "Buang server yang tidak dibutuhkan lagi. Lalu tambah worker satu per satu, sampai PDF terakhir selesai tepat waktu",
         ],
       },
       {
-        title: "Kapan kosong",
+        title: "Hitung kapan queue-nya kosong",
         prompt:
-          'Tulis isi `emptyAfter`: ada `waiting` tugas di queue, paling sedikit satu, tiap detik masuk `come` yang baru dan worker menyelesaikan `done`. Berapa detik sampai queue-nya kosong? Kalau tidak pernah kosong, kembalikan `"never"`',
+          'Ada `waiting` tugas di queue, paling sedikit satu. Setiap detik masuk `come` tugas baru, dan worker menyelesaikan `done` tugas. Tulis isi `emptyAfter`: kembalikan berapa detik sampai queue-nya kosong. Kalau tidak pernah kosong, kembalikan `"never"`',
         cases: ["yang masuk lebih banyak dari yang selesai"],
         hints: [
-          "Ini antrean di loket lagi. Setelah satu detik berkurang berapa?",
-          "Yang benar-benar hilang dari queue tiap detik itu done - come. Kalau hasilnya 0 atau kurang bagaimana?",
-          'Kalau done tidak lebih dari come, return "never". Kalau lebih, return waiting dibagi selisih done dan come',
+          "Lihat satu detik. Setelah itu, tugas di queue berkurang berapa?",
+          "Setiap detik, queue-nya berkurang done - come tugas. Apa artinya kalau angka itu 0 atau kurang?",
+          'Kalau done kurang dari atau sama dengan come, return "never". Kalau tidak, return waiting dibagi (done - come)',
         ],
       },
       {
-        title: "Grafik yang tenang",
+        title: "Queue yang terus memanjang",
         question:
-          "Sepanjang malam masuk 50 tugas per detik, dan worker mengerjakan 40. Situsnya cepat dan tidak ada yang mengeluh. Apa yang terjadi setelah satu jam?",
+          "Sepanjang malam masuk 50 tugas per detik, dan worker mengerjakan 40 per detik. Situsnya cepat, dan tidak ada yang mengeluh. Apa yang terjadi setelah satu jam?",
         options: [
-          "Tidak ada yang istimewa, queue mengurus sisanya sendiri",
-          "36.000 tugas menunggu, dan tugas baru butuh 15 menit",
-          "Situsnya makin lama makin lambat, jadi kamu pasti sudah menyadarinya",
+          "Tidak ada yang istimewa, karena queue mengurus sisanya",
+          "36.000 tugas menunggu, dan tugas baru selesai setelah 15 menit",
+          "Situsnya makin lama makin lambat, jadi pasti sudah ketahuan",
         ],
-        why: "Kelebihan sepuluh per detik itu 36.000 dalam sejam, dan dengan 40 per detik butuh 900 detik. Queue-nya menyembunyikan masalahnya, bukan menyelesaikannya. Jadi pantau umur tugas yang paling tua, dan tentukan apa yang terjadi kalau sudah terlalu tua",
+        why: "Setiap detik tersisa 10 tugas. Dalam satu jam jadi 10 × 3.600 = 36.000. Worker mengerjakan 40 per detik, jadi tugas baru menunggu 36.000 / 40 = 900 detik, atau 15 menit. Situsnya tetap cepat karena tidak menunggu tugas-tugas itu. Itu sebabnya tidak ada yang sadar, jadi ukur seberapa tua tugas paling lama di queue",
       },
       {
-        title: "Semuanya di queue",
+        title: "Jelaskan apa yang tidak cocok masuk queue",
         question:
-          'Queue-nya sukses, jadi seorang rekan setim mau menaruh pembayaran dan kursinya di sana juga. "Jadi semua halaman cepat." Apa yang kamu bilang? Sebutkan apa yang akan dilihat pengunjung, dan apa yang akan dan tidak akan kamu taruh di queue.',
+          'Queue-nya berhasil sekali, jadi seorang rekan setim mau memasukkan pembayaran dan kursinya ke sana juga. "Jadi semua halaman cepat." Apa yang kamu jelaskan ke dia? Sebutkan apa yang akan dilihat pengunjung, serta apa yang akan dan tidak akan kamu masukkan ke queue.',
         sample:
-          'Kalau kursinya di queue, kita bilang "kursinya milikmu" sebelum kita tahu itu benar. Semenit kemudian ternyata orang lain yang dapat, dan kita harus menariknya kembali. Bisa saja kita bilang "sedang diproses" dan memberi tahu nanti, tapi untuk satu kursi halaman itu lebih jelek. Queue juga tidak menghilangkan pekerjaan, di malam yang ramai malah makin panjang. Jadi kursi dan pembayaran tetap di depan, karena jawabannya tergantung itu. Email, PDF, dan laporan masuk queue.',
+          'Kalau kursinya masuk queue, halamannya bilang "kursinya milikmu" sebelum kita tahu itu benar. Semenit kemudian bisa saja ternyata orang lain yang dapat, dan kita harus menariknya kembali. Kita bisa menulis "sedang diproses" dan memberi tahu nanti, tapi untuk satu kursi, halaman seperti itu lebih buruk. Queue juga tidak menghilangkan kerjanya. Di malam yang ramai, queue-nya cuma makin panjang. Jadi menyimpan kursi dan pembayaran harus selesai sebelum kita menjawab, karena jawabannya tergantung pada itu. Email, PDF, dan laporan boleh masuk queue, karena tidak masalah kalau sedikit telat.',
       },
     ],
   },
   "twice-is-normal": {
-    title: "Dua kali itu biasa",
-    summary: "Pesan bisa datang lagi, jadi buat tugasnya aman diulang",
+    title: "Tugas yang bisa jalan dua kali",
+    summary: "Pastikan pesan yang datang lagi tidak merusak apa-apa",
     blocks: [
       {
-        title: "Sudah selesai atau belum",
-        body: "Seorang worker mengambil kertas, jadi satu tugas, menagih kartu Budi, lalu listrik mati. Apakah kertasnya sudah dicoret? Queue tidak bisa tahu apa yang sudah dia lakukan, jadi pesan yang sama diberikan ke worker lain. Itu cara yang aman, karena pilihan lainnya adalah tugas yang hilang. Tapi sekarang Budi membayar dua kali, kecuali worker kedua bisa melihat bahwa ini sudah dikerjakan.",
+        title: "Queue bisa mengirim pesan yang sama dua kali",
+        body: 'Seorang worker mengambil tugas "tagih Budi 20 untuk pesanan 7", lalu menagih kartunya. Setelah itu listriknya mati, sebelum worker sempat memberi tahu queue kalau tugasnya selesai. Yang dilihat queue cuma tugas yang belum selesai, jadi tugas itu diberikan ke worker lain. Itu lebih baik daripada tugasnya hilang. Tapi sekarang Budi membayar dua kali.\n\nJadi sebuah tugas harus idempotent: dikerjakan dua kali hasilnya sama dengan dikerjakan satu kali. Salah satu caranya, beri setiap pesanan id sendiri. Worker menyimpan id yang sudah selesai, dan mengabaikan pesan yang id-nya sudah ada di situ.\n\nDi gambar ini, kertasnya adalah pesan, dan daftar di dinding berisi id yang sudah selesai.',
       },
       {
-        title: "Kalau jalan dua kali",
+        title: "Tentukan tugas mana yang aman diulang",
         question:
-          "Pesan yang sama datang dua kali berturut-turut, dan worker melakukan persis ini setiap kali. Apakah hasilnya masih benar?",
+          "Pesan yang sama datang dua kali, dan worker mengerjakan seluruh tugasnya dua kali. Apakah hasilnya masih benar?",
         groups: ["Masih benar", "Jadi salah"],
         items: [
           {
             text: "Ubah status pesanan 7 jadi lunas",
-            why: "Setelah yang kedua, isinya sama dengan setelah yang pertama",
+            why: "Setelah yang kedua kali, statusnya tetap lunas, sama seperti setelah yang pertama",
           },
           {
             text: "Kurangi jumlah kursi kosong dengan 1",
-            why: "Tiap kali jalan berkurang lagi, jadi ada kursi yang hilang tanpa dibeli siapa pun",
+            why: "Setiap kali jalan berkurang satu kursi lagi, jadi ada satu kursi yang hilang padahal tidak ada yang membeli",
           },
           {
             text: "Kirim email berisi tiket ke Budi",
-            why: "Dia dapat dua. Bukan bencana, tapi dia akan bertanya apakah dia juga membayar dua kali",
+            why: "Dia dapat email yang sama dua kali, dan akan bertanya-tanya apakah dia juga membayar dua kali",
           },
           {
-            text: "Gambar PDF tiket 7 dan simpan sebagai ticket-7.pdf",
-            why: "File yang sama ditimpa dengan gambar yang sama. Yang terbuang cuma sedikit kerja",
+            text: "Buat PDF tiket 7 dan simpan sebagai ticket-7.pdf",
+            why: "Yang kedua mengganti file itu dengan yang isinya sama, jadi yang terbuang cuma sedikit kerja",
           },
           {
-            text: "Kembalikan 50 ribu ke kartu pasar malam Ana",
-            why: "Uang yang ditambahkan akan ditambahkan lagi, jadi dia dapat 100 ribu",
+            text: "Tambahkan 50 ribu ke saldo kartu pasar malam Ana",
+            why: "Yang kedua menambahkan 50 ribu lagi, jadi dia dapat 100 ribu",
           },
           {
-            text: "Tulis nama Siti di kursi 15",
-            why: "Namanya sudah ada di sana, dan tetap di sana",
+            text: "Simpan Siti sebagai pemilik kursi 15",
+            why: "Setelah yang pertama namanya sudah ada, dan yang kedua menyimpan nama yang sama",
           },
         ],
-        hint: "Bandingkan keadaannya setelah satu kali dan setelah dua kali. Ada bedanya?",
+        hint: "Bandingkan datanya setelah satu kali jalan dan setelah dua kali. Ada bedanya?",
       },
       {
-        title: "Lihat apakah sudah dikerjakan",
+        title: "Tagih setiap pesanan satu kali saja",
         prompt:
-          "Aplikasinya membuat `id` sekali untuk tiap pesanan, jadi id-nya sama kalau pesannya datang lagi. Tulis isi `handle`: tagih `amount` cuma untuk yang pertama. `done` itu sebuah `Set`: `done.has(id)` bilang apakah ada di dalamnya, dan `done.add(id)` memasukkannya. Di dunia nyata daftar itu ada di database, tempat semua worker bisa melihatnya",
+          "Aplikasinya memberi setiap pesanan `id` sendiri, jadi pesan yang datang lagi punya `id` yang sama dengan yang pertama. Tulis isi `handle`: tambahkan `amount` dari pesan itu ke `charged`, tapi cuma waktu `id`-nya pertama kali masuk. `done` adalah `Set` untuk id yang sudah dikerjakan. Di aplikasi sungguhan daftar itu ada di database, supaya semua worker bisa melihatnya",
         cases: [
           "satu pesan datang empat kali",
-          "orang memang sengaja membeli yang sama dua kali",
+          "orangnya sengaja membeli barang yang sama dua kali",
         ],
         hints: [
-          "Bagian mana dari pesannya yang memberitahumu bahwa ini yang sama lagi? Dua orang bisa membayar jumlah yang sama",
-          "Lihat dulu apakah message.id ada di done. Kalau ada, tidak ada lagi yang harus dikerjakan",
-          "Kalau done.has(message.id), return. Kalau tidak, tambahkan message.amount ke charged dan message.id ke done",
+          "Dua orang bisa membayar jumlah yang sama. Bagian mana dari pesannya yang memberi tahu kalau ini pesan yang datang lagi?",
+          "Cek dulu apakah message.id ada di done. Kalau ada, sudah tidak ada yang harus dikerjakan",
+          "Kalau done.has(message.id), return. Setelah itu tambahkan message.amount ke charged, dan message.id ke done",
         ],
       },
       {
-        title: "Di antara dua baris",
+        title: "Mati di antara tagihan dan daftar",
         question:
-          "Di dunia nyata `done` dan tagihannya ada di database, sebagai dua langkah terpisah: tagih dulu, lalu catat bahwa sudah selesai. Listrik mati tepat di antaranya. Apa yang terjadi?",
+          "Sekarang `done` dan tagihannya ada di database, dan worker menyimpannya dalam dua langkah terpisah. Pertama Budi ditagih, lalu disimpan bahwa tugasnya selesai. Listriknya mati tepat di antara kedua langkah itu. Apa yang terjadi?",
         options: [
           "Pesannya datang lagi, dan Budi membayar dua kali",
-          "Tidak ada, karena daftarnya mencegah yang kedua kali",
-          "Tagihannya hilang, jadi Budi tidak membayar sama sekali",
+          "Tidak ada, karena daftarnya menghentikan pesan yang kedua",
+          "Tagihannya hilang, jadi Budi tidak membayar apa-apa",
         ],
-        why: "Celahnya cuma jadi lebih kecil. Kalau urutannya dibalik, yang hilang tagihannya. Di database sendiri, dua perubahan itu bisa jadi satu transaction, jadi dua-duanya terjadi atau tidak sama sekali, dan id-nya cuma boleh ada sekali di daftar, supaya dua worker di saat yang sama tidak bisa sama-sama melakukannya. Kalau tagihannya di bank, kirim id yang sama setiap kali, supaya bank bisa melihat bahwa ini ulangan",
+        why: "Id-nya belum tersimpan, jadi worker kedua mengira tugasnya baru. Kalau urutannya dibalik, yang hilang malah tagihannya. Di database sendiri, masukkan kedua perubahan ke satu transaction, jadi keduanya terjadi bersama atau tidak sama sekali. Buat juga id-nya unik di daftar itu, supaya dua worker tidak bisa mengerjakannya di saat yang sama. Kalau tagihannya di bank, kirim id yang sama setiap kali, supaya bank tahu kalau itu pesan yang datang lagi",
       },
       {
-        title: "Tepat satu kali",
+        title: 'Queue yang menjanjikan "exactly once"',
         question:
-          'Sebuah queue yang bisa dibeli bertuliskan "exactly once" di kotaknya. Worker-mu mengambil pesan, mengirim email lewat perusahaan lain, lalu mati. Boleh berhenti memikirkan pengulangan?',
+          'Sebuah perusahaan menjual queue yang menjanjikan "exactly once", artinya tepat satu kali. Worker-mu mengambil pesan, mengirim email lewat perusahaan lain, lalu mati. Bolehkah kamu berhenti memikirkan pesan yang datang lagi?',
         options: [
-          "Boleh, karena persis untuk itulah kamu membayar",
-          "Boleh, kalau pengaturan itu menyala di queue dan di worker",
-          "Tidak, dia tidak tahu apakah emailnya sudah keluar",
+          "Boleh, karena memang untuk itu kamu membayar",
+          "Boleh, kalau pengaturannya menyala di queue dan di worker",
+          "Tidak, karena queue tidak bisa tahu apakah emailnya sudah terkirim sebelum worker mati",
         ],
-        why: "Janji seperti itu berlaku untuk yang terjadi di dalam queue itu sendiri. Begitu sebuah tugas melakukan sesuatu di luar, misalnya email atau pembayaran, selalu ada saat di mana tidak ada yang tahu apakah itu sudah terjadi. Yang jalan itu mengirim paling sedikit sekali, dan memastikan dua kali hasilnya sama dengan sekali",
+        why: "Janji seperti itu cuma berlaku untuk yang terjadi di dalam queue. Kalau sebuah tugas melakukan sesuatu di luar itu, misalnya mengirim email atau menagih kartu, selalu ada saat di mana tidak ada yang tahu apakah itu sudah terjadi. Jadi anggap setiap pesan datang paling sedikit satu kali, dan buat tugasnya idempotent",
       },
     ],
   },
   "the-last-seat": {
-    title: "Kursi terakhir",
-    summary:
-      "Dua server melihat di saat yang sama, dan dua-duanya melihat kosong",
+    title: "Race condition",
+    summary: "Cegah dua orang membeli kursi yang sama di saat yang sama",
     blocks: [
       {
-        title: "Tadi masih kosong",
-        body: "Ana dan Budi sama-sama mau kursi 14. Dua server melihat ke database di saat yang sama, dan dua-duanya melihat kursinya kosong. Dua-duanya menulis nama, dan yang terakhir yang menang.\n\nSekarang Ana sudah membayar kursi yang tertulis nama Budi. Melihat dulu lalu menulis itu menyisakan celah, dan di hari yang ramai selalu ada yang masuk ke situ. Satu server pun bisa begini, kalau mengerjakan dua request sekaligus.",
+        title: "Dua server bisa menjual kursi yang sama",
+        body: "Ana dan Budi sama-sama mau kursi 14, dan menekan Beli di saat yang sama. Request Ana masuk ke satu server, dan request Budi ke server lain. Kedua server bertanya ke database apakah kursinya kosong, dan keduanya dapat jawaban ya. Lalu keduanya menyimpan nama. Yang terakhir mengganti yang pertama, jadi kursinya sekarang milik Budi, padahal Ana juga sudah membayar.\n\nIni namanya race condition: hasilnya tergantung siapa yang kebetulan lebih dulu. Ini terjadi karena mengecek dan menyimpan itu dua langkah terpisah, dan di antaranya bisa terjadi hal lain. Servernya bahkan tidak harus banyak. Satu server yang mengerjakan dua request bersamaan juga bisa begini.",
       },
       {
-        title: "Urutannya bagaimana",
+        title: "Cari saat mulai salahnya",
         question:
-          "Ini yang dilakukan kedua server. Setelah baris mana dua-duanya mengira kursi itu boleh mereka berikan?",
-        code: "1  red:  apakah kursi 14 kosong?   ya\n2  blue: apakah kursi 14 kosong?   ya\n3  red:  kursi 14 milik Ana\n4  blue: kursi 14 milik Budi",
+          "Tabel ini menunjukkan apa yang dilakukan dua server, red dan blue, secara berurutan. Setelah baris mana keduanya mengira kursi itu boleh mereka berikan?",
+        table: {
+          caption: "Yang dilakukan kedua server, dengan urutan ini",
+          head: ["Baris", "Server", "Yang dilakukan"],
+          rows: [
+            [
+              "1",
+              "red",
+              "bertanya apakah kursi 14 kosong, dan dapat jawaban ya",
+            ],
+            [
+              "2",
+              "blue",
+              "bertanya apakah kursi 14 kosong, dan dapat jawaban ya",
+            ],
+            ["3", "red", "menyimpan kursi 14 untuk Ana"],
+            ["4", "blue", "menyimpan kursi 14 untuk Budi"],
+          ],
+        },
         options: [
-          "Setelah baris 1, karena red sudah melihat",
-          "Setelah baris 2, karena dua-duanya dapat ya",
-          "Setelah baris 3, karena red sudah menulis nama",
+          "Setelah baris 1, karena red sudah mengecek kursinya",
+          "Setelah baris 2, karena keduanya dapat jawaban ya",
+          "Setelah baris 3, karena red sudah menyimpan nama",
         ],
-        why: "Blue tidak pernah melihat lagi setelah jawaban ya, jadi baris 3 tidak mengubah apa-apa untuknya. Jawaban tentang sesuatu yang bisa berubah sudah basi begitu kamu menerimanya. Pemeriksaannya harus jadi bagian dari penulisannya",
+        why: "Setelah baris 2 kedua server sudah punya jawaban ya, dan tidak ada yang mengecek lagi. Blue tidak tahu kalau red sudah menyimpan nama di baris 3, jadi di baris 4 nama Budi disimpan begitu saja. Jawaban tentang sesuatu yang bisa berubah mungkin sudah basi tepat setelah kamu menerimanya. Jadi pengecekannya harus jadi bagian dari langkah yang menyimpan",
       },
       {
-        title: "Periksa dan tulis sekaligus",
+        title: "Cek dan simpan dalam satu langkah",
         prompt:
-          "Tulis satu `UPDATE` yang memberikan kursi 14 ke Ana, tapi cuma kalau belum ada yang punya. Kursi yang kosong punya `NULL` di kolom `buyer`. Database mengerjakan satu perubahan pada satu waktu untuk sebuah baris, jadi tidak ada yang bisa menyela",
-        cases: ["Budi lebih cepat sedikit"],
+          "Tulis satu `UPDATE` yang menyimpan 'Ana' sebagai pembeli kursi 14, tapi cuma kalau kursinya belum ada yang punya. Kursi yang kosong punya `NULL` di kolom `buyer`. Kalau ada dua `UPDATE` seperti ini di saat yang sama, database mengubah barisnya untuk salah satu dulu, lalu mengecek baris itu lagi untuk yang lain",
+        cases: ["Budi lebih dulu sedikit"],
         hints: [
-          "Baris yang kamu ubah harus memenuhi dua hal: itu kursi 14, dan masih kosong",
-          "Dua-duanya masuk di WHERE. Dan NULL ditanyakan dengan IS",
+          "Baris yang diubah harus memenuhi dua syarat: itu kursi 14, dan masih kosong",
+          "Kedua syaratnya ditulis di WHERE. Untuk mencari NULL kamu pakai IS, bukan tanda sama dengan",
           "UPDATE seats, SET buyer jadi 'Ana', WHERE id = 14 AND buyer IS NULL",
         ],
       },
       {
-        title: "Apa yang kamu bilang ke Budi",
+        title: "Cari tahu siapa yang dapat kursinya",
         question:
-          "Dua server mengirim `UPDATE` seperti itu. Bagaimana server Budi tahu apa yang harus ditampilkan di layarnya?",
+          "Kedua server mengirim `UPDATE` seperti itu. Bagaimana server Budi tahu apa yang harus ditampilkan di layarnya?",
         options: [
-          "Dari berapa baris yang berubah, dan 0 berarti sudah diambil",
-          "Dari melihat dulu apakah masih kosong, baru mengirim UPDATE",
-          "Dari error-nya, karena tanpa error kursinya pasti miliknya",
+          "Melihat berapa baris yang berubah, dan 0 berarti kursinya sudah diambil",
+          "Bertanya dulu apakah kursinya kosong, baru mengirim UPDATE",
+          "Menunggu error, karena tanpa error kursinya pasti miliknya",
         ],
-        why: "Database bilang berapa baris yang dia ubah. Kalau 1, kursinya miliknya. Kalau 0, sudah diambil, lalu kamu lihat nama siapa yang ada di sana, karena bisa saja namanya sendiri dari sesaat tadi. Itu bukan error, jadi tanpa angka itu kamu akan bilang ke dua-duanya bahwa mereka dapat",
+        why: "Setelah `UPDATE`, database memberi tahu berapa baris yang diubah. 1 berarti kursinya jadi miliknya. 0 berarti sudah ada yang punya, dan itu bukan error. Jadi server yang cuma melihat error akan bilang ke kedua pembeli kalau mereka dapat kursinya. Kalau hasilnya 0, lihat nama siapa yang ada di situ, karena bisa saja namanya sendiri dari request sesaat sebelumnya",
       },
       {
-        title: "Sepuluh menit untuk membayar",
+        title: "Tahan kursi selama orang membayar",
         prompt:
-          "Selama orang membayar, kursinya ditahan untuk dia sampai `heldUntil`. Kalau dia pergi, mulai saat itu kursinya kosong lagi. Tulis isi `isFree`, untuk warna di denah kursi: tidak ada `buyer` (isinya `null`), dan pada `now` sudah tidak ada yang menahannya. Mengambil kursinya sungguhan tetap satu `UPDATE`, dengan pemeriksaan yang sama di dalamnya",
-        cases: ["belum pernah ada yang menahannya"],
+          "Selama seseorang membayar, kursinya ditahan untuk dia sampai detik `heldUntil`. Mulai detik itu, orang lain bisa mengambilnya lagi. Tulis isi `isFree`, yang menentukan warna kursi di denah: kembalikan `true` kalau kursinya tidak punya `buyer` (isinya `null`), dan pada detik `now` tidak ada yang menahannya. Selain itu kembalikan `false`. Untuk benar-benar membeli kursinya, tetap pakai satu `UPDATE`, dengan dua pengecekan yang sama",
+        cases: ["kursinya belum pernah ditahan"],
         hints: [
-          "Dua hal harus benar di saat yang sama",
-          "Yang satu soal seat.buyer. Yang lain membandingkan seat.heldUntil dengan now",
+          'Dua hal harus benar di saat yang sama, jadi pikirkan operator untuk "dan"',
+          "Satu pengecekan soal seat.buyer. Yang lain membandingkan seat.heldUntil dengan now",
           "Kembalikan seat.buyer === null && seat.heldUntil <= now",
         ],
       },
     ],
   },
   "slow-them-down": {
-    title: "Perlambat mereka",
-    summary: "Menolak beberapa orang membuatnya tetap jalan untuk yang lain",
+    title: "Rate limit",
+    summary:
+      "Tolak sebagian request, supaya aplikasinya tetap jalan untuk yang lain",
     blocks: [
       {
-        title: "Semangkuk koin",
-        body: "Di bom-bom car ada semangkuk koin. Tanpa koin tidak bisa naik. Tiap beberapa detik jatuh satu koin baru, dan mangkuk yang penuh tetap penuh. Jadi serombongan teman bisa masuk bareng, tapi tidak ada yang naik semalaman. Itulah rate limiter, dan jenis yang ini namanya token bucket. Yang ditolak langsung tahu saat itu juga, dan bisa kembali lagi.",
+        title: "Rate limiter menolak request di atas batas",
+        body: "Rate limiter menentukan berapa request yang boleh masuk. Kalau terlalu banyak, sisanya langsung ditolak, jadi server punya waktu untuk yang sudah masuk.\n\nSalah satu caranya token bucket. Bayangkan mangkuk berisi koin (token). Setiap request mengambil satu koin, dan tanpa koin request-nya ditolak. Koin baru masuk dengan kecepatan tetap, dan isi mangkuknya ada batasnya. Besar mangkuk menentukan berapa request yang boleh datang sekaligus. Kecepatannya menentukan berapa yang boleh datang dalam jangka panjang.\n\nDi gambar ini, mangkuknya muat 3 koin, dan setiap 5 detik jatuh satu koin baru. Jadi 3 kelinci boleh masuk bersamaan, dan setelah itu satu setiap 5 detik.",
       },
       {
-        title: "Isi dulu",
+        title: "Tulis token bucket",
         prompt:
-          "Tidak perlu ada yang memasukkan koinnya satu per satu. Waktu ada yang datang, hitung berapa yang masuk sejak `last`: `RATE` untuk tiap detik, tapi isi mangkuknya tidak pernah lebih dari `SIZE`. Lalu ambil satu dan kembalikan `true`, atau kembalikan `false` kalau isinya kurang dari satu. `Math.min(a, b)` itu yang lebih kecil dari keduanya",
-        cases: ["ada yang terus mencoba tiap detik"],
+          "`allow` menerima detik sekarang, `now`, dan menentukan apakah sebuah request boleh masuk. Kamu tidak butuh timer yang menambah koin. Hitung di setiap request berapa koin yang masuk sejak panggilan terakhir, yaitu di detik `last`: `RATE` koin untuk setiap detik. Isi mangkuknya tidak pernah lebih dari `SIZE`. Setelah itu ambil satu koin dan kembalikan `true`. Kalau koinnya kurang dari satu, jangan ambil apa-apa dan kembalikan `false`. `Math.min(a, b)` memberikan angka yang lebih kecil dari keduanya",
+        cases: ["ada yang mencoba lagi setiap detik"],
         hints: [
-          "Tiga hal berurutan: isi mangkuknya untuk waktu yang sudah lewat, ingat now, lalu lihat apakah ada koin",
-          "Koin barunya (now - last) * RATE. Isi mangkuknya yang lebih kecil antara SIZE dan jumlah barunya. Lakukan juga waktu menolak, kalau tidak waktunya terhitung dua kali",
-          "tokens = Math.min(SIZE, tokens + (now - last) * RATE), lalu last = now. Kalau kurang dari 1, return false. Kalau tidak, kurangi 1 dan return true",
+          "Kerjakan tiga hal dengan urutan ini: tambahkan koin untuk waktu yang sudah lewat, simpan now sebagai panggilan terakhir, lalu cek apakah ada koin",
+          "Koin barunya (now - last) * RATE. Simpan now juga waktu jawabannya tidak, supaya detik yang sama tidak dihitung dua kali",
+          "Isi tokens dengan Math.min(SIZE, tokens + (now - last) * RATE), dan last dengan now. Kalau tokens kurang dari 1, return false. Kalau tidak, kurangi 1 dan return true",
         ],
       },
       {
-        title: "Semua atau sebagian besar",
+        title: "Pilih berapa orang yang boleh masuk",
         prompt:
-          "Band-nya membagikan link dan datang 400 orang per detik. Database menjawab 180. Biarkan semua masuk dan lihat siapa yang dapat jawaban. Lalu cari berapa yang bisa kamu izinkan masuk, supaya semua yang masuk juga dapat jawaban. Di sini, yang diminta kembali nanti tidak datang lagi. Orang sungguhan mencoba lagi, jadi beri tahu kapan",
+          "Sebuah band membagikan link, dan datang 400 orang per detik. Database sanggup menjawab 180 pertanyaan per detik, dan setiap halaman mengajukan satu. Coba dulu tanpa batas, dan lihat berapa orang yang dapat jawaban. Lalu pilih batas supaya semua yang masuk juga dapat jawaban. Di soal ini, orang yang ditolak tidak datang lagi. Orang sungguhan akan mencoba lagi, jadi beri tahu kapan",
         hints: [
-          "Tanpa batas, semua orang menunggu database yang sama, dan hampir semuanya pergi dengan tangan kosong",
-          "Izinkan sedikit di bawah kemampuan bagian yang paling penuh. Menambah server tidak membuat databasenya lebih cepat",
-          "Izinkan 170 per detik. Dua server cukup untuk itu",
+          "Tanpa batas, semua request menunggu database yang sama. Waktu jawabannya datang, kebanyakan orang sudah pergi",
+          "Izinkan masuk sedikit di bawah kemampuan bottleneck-nya. Menambah server tidak membuat databasenya lebih cepat",
+          "Pilih batas tertinggi yang masih di bawah kemampuan database. Lalu buang server yang tidak dibutuhkan untuk itu",
         ],
       },
       {
-        title: "Mangkuknya untuk siapa",
+        title: "Pilih siapa yang berbagi satu batas",
         question:
-          "Script seseorang meminta seribu halaman per detik. Kamu mau satu mangkuk untuk tiap pengunjung, bukan satu untuk semua. Dihitung menurut apa?",
+          "Script milik seseorang meminta seribu halaman per detik. Kamu mau memberi setiap pengunjung batasnya sendiri, bukan satu batas untuk semua. Bagaimana kamu mengenali seorang pengunjung?",
         options: [
-          "Menurut alamat IP, karena tiap pengunjung punya miliknya sendiri",
-          "Menurut akun, ditambah batas yang lebih longgar per alamat IP",
-          "Menurut nama browser-nya, karena script tidak punya nama itu",
+          "Dari alamat IP, karena setiap pengunjung punya alamat sendiri",
+          "Dari akunnya, ditambah batas yang lebih tinggi untuk setiap alamat IP",
+          "Dari nama browser-nya, karena script tidak punya nama itu",
         ],
-        why: "Satu sekolah atau satu jaringan seluler bisa berbagi satu alamat IP, jadi batas yang ketat di sana mengunci orang yang tidak salah apa-apa. Satu akun itu satu orang, dan batas yang longgar menahan script yang tidak login. Apa pun yang dikatakan browser tentang dirinya, script juga bisa mengatakannya. Dan kalau servernya sepuluh, mangkuknya harus di tempat bersama, kalau tidak semua orang dapat sepuluh",
+        why: "Satu sekolah atau satu jaringan seluler bisa berbagi satu alamat IP, jadi batas yang rendah di situ memblokir orang yang tidak salah apa-apa. Satu akun biasanya milik satu orang. Batas yang lebih tinggi untuk setiap alamat IP menghentikan script yang tidak login. Script bisa mengirim nama browser apa pun. Dan kalau servernya sepuluh, hitung di tempat bersama, atau semua orang dapat batas itu sepuluh kali",
       },
       {
-        title: "Cara menolak",
+        title: "Pilih jawaban untuk request yang ditolak",
         question:
-          "Mangkuk seseorang kosong. Apa yang kamu kirim sebagai jawaban?",
+          "Seorang pengunjung melebihi batasnya. Apa yang dikirim server sebagai jawaban?",
         options: [
-          "Tidak ada sama sekali, supaya mereka menyerah dan pergi sendiri",
+          "Tidak ada sama sekali, supaya dia menyerah dan pergi",
           "200 dengan halaman kosong, supaya tidak kelihatan rusak",
-          "429 Too Many Requests, dengan lama menunggunya",
+          "429 Too Many Requests, dengan berapa lama dia harus menunggu",
         ],
-        why: "Penolakan yang cepat hampir tidak ada biayanya, dan pihak lain tahu harus bagaimana. Header `Retry-After` bilang harus menunggu berapa detik. Kalau yang penuh bukan mangkuknya tapi seluruh situs, 503 yang bilang begitu. Tanpa jawaban, orang terus menunggu lalu menekan lagi, dan itu malah menambah kerjamu",
+        why: "Penolakan yang cepat hampir tidak membebani server, dan pengunjungnya tahu harus bagaimana. Header `Retry-After` memberi tahu harus menunggu berapa detik. Tanpa jawaban, orang terus menunggu lalu menekan tombolnya lagi, dan kerjanya malah bertambah. 200 berarti semuanya berhasil. Kalau yang penuh seluruh situsnya, bukan satu pengunjung yang melebihi batas, kirim 503",
       },
     ],
   },
   "copies-of-the-data": {
-    title: "Salinan datanya",
-    summary: "Salinan untuk dibaca bisa ketinggalan sebentar",
+    title: "Read replica",
+    summary: "Bagi pembacaan ke salinan database yang bisa sedikit ketinggalan",
     blocks: [
       {
-        title: "Tadi kan sudah kuubah",
-        body: "Kebanyakan orang cuma membaca. Jadi Loket punya beberapa salinan database untuk dibaca, namanya replica. Semua perubahan masuk ke yang utama, dan salinannya menyusul, biasanya dalam sedetik. Ana mengganti namanya, halamannya dimuat lagi, dan yang muncul nama lamanya. Dia membaca salinan yang belum dengar. Tidak ada yang rusak, tapi baginya kelihatan seperti tidak tersimpan.",
+        title: "Replica bisa ketinggalan sebentar",
+        body: "Kebanyakan request cuma membaca. Jadi kalau satu database tidak sanggup menjawab semuanya, kamu bisa menambah salinan untuk dibaca. Namanya replica. Setiap perubahan masuk ke database utama dulu, lalu diteruskan ke replica. Biasanya itu kurang dari sedetik.\n\nSelama sedetik itu, replica masih berisi data lama. Ana mengganti namanya jadi Anita, lalu halamannya dimuat lagi. Kalau halaman itu membaca dari replica yang ketinggalan, yang muncul nama lamanya. Perubahannya tersimpan, tapi baginya kelihatan gagal. Jadi biarkan orang membaca perubahannya sendiri dari database utama selama beberapa detik.\n\nDi gambar ini, buku utama adalah database utama, dan salinannya adalah replica.",
       },
       {
-        title: "Tiketku mana",
+        title: "Tambah salinan, tapi tiketnya tetap kelihatan",
         prompt:
-          "Satu database tidak sanggup sendirian untuk 260 orang per detik. Tambah salinan untuk dibaca, dan perhatikan orang yang baru saja membeli: apakah tiketnya kelihatan di halaman berikutnya? Mereka melihatnya setengah detik kemudian, dan salinan ketinggalan sekitar sedetik",
+          "Waktu paling ramai datang 260 orang per detik, dan satu database sanggup menjawab 120 pertanyaan per detik. Tambah salinan untuk dibaca. Lihat juga orang yang baru saja membeli tiket: apakah tiketnya kelihatan di halaman berikutnya? Mereka membuka halaman itu setengah detik kemudian, dan salinannya ketinggalan sekitar sedetik. Ubah desainnya sampai semua target tercapai",
         hints: [
-          "Cukupkan dulu salinannya, supaya tidak ada yang mengantre. Lalu lihat siapa yang tidak melihat perubahannya sendiri",
-          "Ada satu tempat yang tidak pernah ketinggalan. Siapa yang harus membaca di sana, dan siapa yang tidak?",
-          "Tiga salinan, dan biarkan orang membaca perubahannya sendiri dari yang utama",
+          "Tambah dulu salinan yang cukup, supaya tidak ada yang mengantre. Setelah itu, lihat berapa orang yang tidak melihat perubahannya sendiri",
+          "Database utama tidak pernah ketinggalan. Siapa yang harus membaca dari situ, dan siapa yang boleh membaca dari salinan?",
+          "Bagi 260 dengan kemampuan satu database, dan sisakan sedikit ruang. Lalu ubah dari mana orang membaca perubahannya sendiri",
         ],
       },
       {
-        title: "Siapa membaca di mana",
+        title: "Pilih database utama atau salinan",
         prompt:
-          'Yang mengubah sesuatu kurang dari `BEHIND` detik lalu membaca dari database utama, dan yang lain dari salinan. `changed` itu sebuah `Map` berisi perubahan terakhir tiap pengunjung. Tulis isi `readFrom`, supaya hasilnya `"main"` atau `"copy"`. Kalau servernya lebih dari satu, waktu itu disimpan di cookie atau tempat bersama lainnya, sama seperti login',
-        cases: ["selisihnya pas di batas", "jamnya baru mulai"],
+          '`changed` adalah `Map` berisi detik waktu setiap pengunjung terakhir mengubah sesuatu. Tulis isi `readFrom`. Untuk pengunjung `who`, di detik `now`, kembalikan `"main"` kalau perubahan terakhirnya kurang dari `BEHIND` detik lalu, dan `"copy"` untuk semua keadaan lain. Pengunjung yang belum pernah mengubah apa-apa tidak ada di `Map`. Kalau servernya lebih dari satu, simpan ini di tempat bersama atau di cookie, sama seperti login',
+        cases: [
+          "perubahannya tepat 5 detik lalu",
+          "perubahannya di detik-detik pertama",
+        ],
         hints: [
-          "Siti belum pernah mengubah apa-apa. Jadi lihat dulu apakah dia ada di changed",
-          "Itu berapa lama yang lalu? Hitung now dikurangi isi changed untuk orang itu",
+          "Siti belum pernah mengubah apa-apa, jadi cek dulu apakah pengunjungnya ada di changed",
+          "Perubahannya berapa detik yang lalu? Kurangi now dengan detik yang ada di changed",
           'Kalau changed.has(who) dan now - changed.get(who) kurang dari BEHIND, return "main". Selain itu return "copy"',
         ],
       },
       {
-        title: "Tanya ke yang mana",
+        title: "Tentukan setiap halaman membaca dari mana",
         question:
-          "Salinannya bisa ketinggalan beberapa detik. Masing-masing ini membaca di mana?",
+          "Salinannya bisa ketinggalan beberapa detik. Untuk mana saja membaca dari situ sudah cukup?",
         groups: ["Salinan boleh", "Yang utama"],
         items: [
           {
             text: "Daftar semua pertunjukan minggu ini",
-            why: "Pengunjung tidak bisa melihat bahwa ini sudah berumur dua detik",
+            why: "Buat pengunjung tidak masalah kalau daftarnya sudah berumur dua detik",
           },
           {
-            text: "Apakah tiket ini sudah dipakai di pintu masuk",
-            why: "Dua teman dengan satu tiket masuk dengan selisih kurang dari sedetik. Dan di sana, memeriksa dan memakainya harus satu langkah",
+            text: "Apakah tiket ini sudah pernah dipakai di pintu masuk",
+            why: "Dua teman bisa memakai satu tiket berturut-turut. Mengecek tiket dan menandainya sudah dipakai juga harus jadi satu langkah",
           },
           {
             text: "Profilmu sendiri, tepat setelah disimpan",
-            why: "Kalau yang muncul yang lama, kamu mengira gagal lalu menyimpan lagi",
+            why: "Kalau yang muncul profil lama, kamu mengira gagal tersimpan, lalu menyimpannya lagi",
           },
           {
             text: "Jumlah pengunjung di dashboard panitia",
-            why: "Mereka melihat naik turunnya. Beberapa detik tidak mengubah itu",
+            why: "Mereka mau melihat naik atau turunnya, dan beberapa detik tidak mengubah itu",
           },
           {
-            text: "Sisa saldo kartu pasar malam, tepat sebelum kamu menguranginya",
-            why: "Kalau memutuskan dengan saldo lama, orang bisa memakainya dua kali. Di sana juga, memeriksa dan mengurangi itu satu langkah",
+            text: "Berapa saldo kartu pasar malam, tepat sebelum kamu menguranginya",
+            why: "Kalau saldonya sudah basi, uang yang sama bisa dipakai dua kali. Mengecek dan menguranginya juga harus jadi satu langkah",
           },
           {
-            text: "Foto kemarin yang dibuka seseorang dari sebuah link",
-            why: "Sudah sehari tidak berubah, jadi isinya sama di mana-mana",
+            text: "Foto dari kemarin yang dibuka seseorang lewat link",
+            why: "Sejak kemarin fotonya tidak berubah, jadi isi semua database sama",
           },
         ],
-        hint: "Apakah ada yang diputuskan dengan jawaban ini, atau ada yang akan mengira gagal?",
+        hint: "Apakah ada yang diputuskan dengan jawaban ini? Atau akankah ada yang mengira gagal tersimpan?",
       },
       {
-        title: "Tidak tersimpan",
+        title: "Jelaskan kenapa perubahannya kelihatan gagal",
         question:
-          'Seorang pengunjung menulis: "Aku ganti nama tiga kali, dan baru yang ketiga berhasil." Di database kamu melihat tiga perubahan, dan semuanya berhasil. Ada dua salinan untuk dibaca. Apa yang terjadi, dan apa yang akan kamu ubah?',
+          'Seorang pengunjung menulis: "Aku ganti nama tiga kali, dan baru yang ketiga berhasil." Di database utama kamu melihat tiga perubahan, dan semuanya tersimpan. Ada dua salinan untuk dibaca. Apa yang terjadi, dan apa yang akan kamu ubah?',
         sample:
-          "Sebenarnya setiap kali berhasil. Perubahannya masuk ke database utama, dan halaman setelahnya dibaca dari salinan yang ketinggalan sedetik. Jadi dia melihat nama lamanya dan mencoba lagi. Yang ketiga kebetulan salinannya sudah menyusul. Aku akan mengarahkan orang yang baru mengubah sesuatu ke database utama selama beberapa detik. Yang lain tetap membaca dari salinan, kalau tidak yang utama kewalahan lagi. Kalau orang lain melihat nama barunya sedetik kemudian, tidak ada yang keberatan.",
+          "Sebenarnya perubahannya berhasil setiap kali. Perubahan itu tersimpan di database utama, tapi halaman berikutnya membaca dari salinan yang ketinggalan sekitar sedetik. Jadi pengunjungnya melihat nama lama dan mencoba lagi. Yang ketiga kali, halamannya kebetulan membaca dari salinan yang sudah menyusul. Aku akan membuat orang yang baru mengubah sesuatu membaca dari database utama selama beberapa detik. Yang lain tetap membaca dari salinan, kalau tidak yang utama kebanyakan kerja lagi. Tidak masalah kalau orang lain baru melihat nama barunya sedetik kemudian.",
       },
     ],
   },
   "when-the-copy-is-gone": {
-    title: "Waktu salinannya hilang",
-    summary: "Kenapa cache bisa menumbangkan database",
+    title: "Cache stampede",
+    summary: "Lindungi database waktu salinan di cache habis masanya",
     blocks: [
       {
-        title: "Papannya dihapus",
-        body: "Papan berisi pertunjukan dihapus tiap 10 menit, lalu ditulis lagi. Di malam yang sepi, satu petugas berjalan ke buku besar untuk itu. Di malam yang ramai, semua orang bertanya selagi papannya kosong, dan semua petugas berlari untuk halaman yang sama. Itulah cache stampede. Databasenya baik-baik saja selama cache yang bekerja, jadi tidak ada yang menduganya.",
+        title: "Cache yang kosong mengirim semuanya ke database",
+        body: "Cache membuang salinannya setelah beberapa waktu, supaya tidak ada yang dapat jawaban yang terlalu lama. Request berikutnya tidak menemukan apa-apa, bertanya ke database, lalu menyimpan jawaban yang baru.\n\nDi malam yang sepi, itu cuma satu pertanyaan. Tapi misalnya 280 orang per detik membuka halaman yang sama, dan database butuh 2 detik untuk membuatnya. Selama salinannya tidak ada, masuk sekitar 560 request, dan semuanya menanyakan hal yang sama ke database. Ini namanya cache stampede. Yang masuk ke database jauh di atas kemampuannya.\n\nYang membantu: satu request bertanya, dan yang lain menunggu jawabannya. Di gambar ini, papannya adalah cache, petugasnya adalah request, dan kura-kuranya adalah database.",
       },
       {
-        title: "Tiap sepuluh detik",
+        title: "Atasi cache yang habis setiap 10 detik",
         prompt:
-          "Tiga halaman, 280 orang per detik, dan database butuh 2 detik untuk menyiapkan satu halaman. Cache menyimpannya 10 detik. Lihat apa yang terjadi tiap kali cache-nya kosong. Kalau salinannya tidak ada, kamu juga bisa mengirim satu request saja ke database dan membiarkan yang lain menunggu jawaban itu",
+          "280 orang per detik membuka tiga halaman, dan database butuh 2 detik untuk membuat satu halaman. Cache menyimpan setiap halaman selama 10 detik. Jalankan, dan lihat apa yang terjadi setiap kali salinannya habis. Yang bisa kamu ubah: berapa lama cache menyimpan halaman, dan apa yang terjadi kalau salinannya tidak ada: semua request bertanya ke database, atau satu request bertanya dan yang lain menunggu. Ubah desainnya sampai semua target tercapai",
         hints: [
-          "Lihat antreannya. Kapan memanjang, dan itu bersamaan dengan apa?",
-          "Dalam 2 detik tanpa salinan, ratusan orang menanyakan hal yang sama. Berapa yang benar-benar harus dijawab database?",
-          "Biarkan satu orang mewakili semua. Lalu cache boleh menyimpan halaman 10 atau 30 detik",
+          "Lihat grafik request yang menunggu. Kapan naiknya, dan apa yang terjadi di cache pada saat itu?",
+          "Dalam 2 detik tanpa salinan, ratusan orang meminta halaman yang sama. Sebenarnya database perlu membuatnya berapa kali?",
+          "Menyimpan halaman lebih lama cuma membuatnya lebih jarang terjadi. Ubah apa yang terjadi kalau salinannya tidak ada, dan pastikan halamannya tidak terlalu lama",
         ],
       },
       {
-        title: "Satu mewakili semua",
+        title: "Biarkan satu request mewakili semua",
         prompt:
-          "`database(page)` butuh 2 detik. Kalau ada yang meminta `page` yang sudah dalam perjalanan, biarkan dia menunggu jawaban yang sama. Tulis isi `load`. `coming` itu `Map` berisi promise. Kalau sudah selesai, keluarkan lagi halamannya dengan `coming.delete(page)`, juga kalau databasenya gagal, supaya error itu tidak tinggal selamanya. `promise.finally(go)` memanggil `go` di kedua keadaan",
+          "`database(page)` mengembalikan promise, dan butuh 2 detik. Tulis isi `load`: kembalikan jawaban untuk `page`. Kalau orang lain sudah meminta halaman yang sama dan masih menunggu, pakai promise yang sama, dan jangan bertanya lagi ke database. `coming` adalah `Map` untuk promise yang belum selesai, dengan halamannya sebagai key. Hapus promise kalau sudah selesai, juga kalau databasenya gagal, karena request berikutnya harus bisa bertanya lagi. `coming.delete(page)` menghapus satu, dan `promise.finally(go)` memanggil function `go` di kedua keadaan",
         cases: [
-          "mereka mau halaman yang berbeda",
-          "databasenya gagal di kali pertama",
-          "nanti ada yang meminta lagi",
+          "pengunjungnya mau halaman yang berbeda",
+          "databasenya gagal waktu pertama kali",
+          "belakangan ada yang meminta lagi",
         ],
         hints: [
-          "Promise bisa disimpan di Map sebelum selesai, dan banyak yang bisa await promise yang sama",
-          "Taruh database(page) di coming tanpa await. Kalau await dulu, pengunjung kedua menemukan Map yang kosong",
-          "Kalau coming belum punya halamannya, isi dengan database(page).finally(() => coming.delete(page)). Lalu return coming.get(page)",
+          "Promise bisa disimpan di Map sebelum selesai, dan banyak request bisa menunggu promise yang sama",
+          "Simpan promise dari database(page) di coming tanpa await. Kalau kamu menunggu dulu, pengunjung kedua menemukan Map yang kosong",
+          "Kalau coming belum punya halamannya, isi dengan database(page).finally(() => coming.delete(page)). Setelah itu return coming.get(page)",
         ],
       },
       {
-        title: "Semua di detik yang sama",
+        title: "5.000 salinan yang habis bersamaan",
         question:
-          "Jam 8 kamu mengisi cache dengan 5.000 halaman yang populer, dan masing-masing disimpan tepat 10 menit. Untuk tiap halaman cuma satu request yang boleh ke database. Apa yang terjadi jam 8:10?",
+          "Jam 8:00 kamu mengisi cache dengan 5.000 halaman populer, dan masing-masing disimpan tepat 10 menit. Untuk setiap halaman, cuma satu request yang boleh masuk ke database. Apa yang terjadi jam 8:10?",
         options: [
-          "Tidak ada yang istimewa, karena cuma satu request per halaman yang lolos",
-          "Semuanya habis sekaligus, jadi bisa sampai 5.000 pertanyaan",
-          "Cache melihat sedang ramai, dan menyimpannya sedikit lebih lama",
+          "Tidak ada yang istimewa, karena cuma satu request per halaman yang diteruskan",
+          "Semua salinan habis bersamaan, jadi database bisa dapat 5.000 pertanyaan",
+          "Cache menyadari kalau sedang ramai, dan menyimpan halamannya sedikit lebih lama",
         ],
-        why: "Satu per halaman tetap saja 5.000 halaman. Beri masing-masing waktu yang sedikit berbeda, misalnya 10 menit ditambah atau dikurangi sedikit secara acak, jadi habisnya tersebar selama beberapa menit. Banyak situs juga tetap menampilkan salinan lama selama satu request mengambil yang baru, jadi tidak ada yang harus menunggu",
+        why: "Satu pertanyaan per halaman tetap jadi 5.000 pertanyaan untuk 5.000 halaman, dan semuanya datang di saat yang hampir sama. Jadi beri setiap halaman waktu yang sedikit berbeda, misalnya 10 menit ditambah atau dikurangi bagian acak. Dengan begitu habisnya bergantian. Banyak situs juga tetap menampilkan salinan lama selama satu request mengambil yang baru, jadi tidak ada yang harus menunggu",
       },
       {
-        title: "Setelah mulai ulang",
+        title: "Cache mulai ulang dan kosong",
         question:
-          "Cache punya 500.000 halaman yang berbeda, dan menjawab 95 dari 100 pertanyaan. Database mengerjakan 5 sisanya, dan 50% sibuk karenanya. Lalu cache-nya mulai ulang, dan kosong. Apa yang didapat database?",
+          "Sebuah cache punya 500.000 halaman yang berbeda, dan menjawab 95 dari setiap 100 pertanyaan. Database menjawab 5 sisanya, dan karena itu 50% sibuk. Lalu cache-nya mulai ulang, dan kosong. Seberapa banyak kerja yang didapat database?",
         options: [
-          "Dua puluh kali lipat, sepuluh kali dari yang dia sanggup",
-          "Sedikit lebih banyak selama sedetik, lalu cache-nya penuh lagi",
-          "Sama seperti sebelumnya, karena cache cuma membuat lebih cepat",
+          "20 kali lipat, dan itu 10 kali kemampuannya",
+          "Sedikit lebih banyak selama sedetik, sampai cache-nya penuh lagi",
+          "Sama seperti tadi, karena cache cuma membuat semuanya lebih cepat",
         ],
-        why: "Dari 5 ke 100 itu dua puluh kali lipat, untuk database yang sudah 50% sibuk. Dia tidak bisa menjawab, dan cache-nya juga tidak bisa terisi. Cache yang tidak bisa kamu tinggalkan bukan tambahan lagi. Itu bagian yang bisa menumbangkan semuanya, jadi setelah mulai ulang izinkan orang masuk pelan-pelan",
+        why: "Tadinya database dapat 5 dari setiap 100 pertanyaan, dan sekarang dapat semua 100, jadi 20 kali lipat. 5 saja sudah 50% dari kemampuannya, jadi 100 itu 1.000%. Database tidak bisa menjawab, jadi cache-nya juga tidak terisi. Aplikasinya sudah tidak bisa jalan tanpa cache ini, jadi siapkan untuk waktu cache mulai ulang. Misalnya, izinkan orang masuk pelan-pelan sampai cache-nya terisi lagi",
       },
     ],
   },
   "checkpoint-intermediate": {
-    title: "Penjualan tiketnya",
-    summary: "50.000 orang jam sepuluh untuk 8.000 tiket",
+    title: "Penjualan tiket besar",
+    summary: "Ubah sebuah desain supaya kuat untuk 50.000 orang di jam sepuluh",
     blocks: [
       {
-        title: "Jam sepuluh tepat",
-        body: "Band paling terkenal di negeri ini main di pasar malam. Ada 8.000 tiket, dan penjualannya mulai besok jam 10:00. Sekitar 50.000 orang akan datang tepat di detik itu. Tahun lalu situsnya mati selama satu jam, ada yang membayar dua kali, dan satu kursi terjual ke tiga keluarga. Kamu dapat satu hari untuk mengubah desainnya.",
+        title: "Tahun lalu penjualannya kacau",
+        body: "Band paling terkenal di negeri ini akan main di pasar malam. Ada 8.000 tiket, dan penjualannya mulai besok jam 10:00. Sekitar 50.000 orang akan membuka situsnya di saat itu.\n\nTahun lalu situsnya mati selama satu jam. Ada yang membayar dua kali, dan satu kursi terjual ke tiga keluarga.\n\nKamu punya satu hari untuk mengubah desainnya. Di checkpoint ini kamu menulis kode yang menjual kursi, lalu menguji desainnya dengan keramaian dan server yang rusak. Setelah itu kamu melihat apa yang terjadi selama penjualan, dan menjelaskan ke manajer band kenapa ada penggemar yang harus mencoba lagi nanti.",
       },
       {
-        title: "Jual satu kursi",
+        title: "Jual setiap kursi satu kali saja",
         prompt:
-          'Tulis isi `sell`. Request yang sama bisa datang dua kali, dengan `id` yang sama, dan jawabannya harus sama dengan yang pertama. Kursi untuk yang meminta duluan: kembalikan `"yours"`, atau `"taken"` untuk semua yang datang setelahnya. `sold` berisi pembeli tiap kursi, dan `answers` untuk apa yang sudah dijawab ke tiap `id`',
+          'Tulis isi `sell`. Setiap request punya `id`, `seat`, dan `buyer`. Yang pertama meminta sebuah kursi akan mendapatkannya: simpan pembelinya di `sold`, dengan kursinya sebagai key, lalu kembalikan `"yours"`. Untuk kursi yang sudah terjual, kembalikan `"taken"`. Request yang sama juga bisa datang dua kali, dengan `id` yang sama. Kalau begitu, jangan ubah apa-apa, dan kembalikan jawaban yang sama seperti yang pertama. Simpan jawabannya di `answers`, dengan `id` sebagai key',
         cases: [
-          "penolakan datang dua kali, dan kursinya kosong lagi di antaranya",
-          "orang yang sama memang meminta untuk kedua kalinya",
+          "request yang ditolak datang dua kali, dan di antaranya kursinya kosong lagi",
+          "orang yang sama membuat request kedua yang baru",
         ],
         hints: [
-          "Pertama: apakah request ini sudah pernah kamu jawab?",
-          "Kalau belum, lihat apakah kursinya sudah terjual. Apa pun jawabanmu, catat di bawah id-nya",
-          "Kalau answers.has(id), return itu. Kalau sold belum punya kursinya, masukkan pembelinya dan jawab yours, kalau sudah taken. Simpan jawabannya di answers, lalu return",
+          "Apa yang harus dicek sebelum yang lain? Request yang sama bisa datang lagi",
+          "Kalau id-nya baru, cek apakah kursinya sudah terjual. Apa pun jawabannya, simpan dengan id-nya sebelum dikembalikan",
+          "Kalau answers.has(id), return answers.get(id). Kalau sold belum punya kursinya, simpan pembelinya, dan jawabannya yours. Kalau sudah ada, jawabannya taken. Simpan jawabannya di answers, lalu return",
         ],
       },
       {
-        title: "Gladi bersih",
+        title: "Uji desainnya sebelum penjualan",
         prompt:
-          "Kamu berlatih dengan sebagian kecil dari keramaiannya: 500 orang per detik. Lima belas dari seratus membeli sesuatu, dan tiap tiket itu tugas yang lambat. Di detik 30 satu server mati, dan balancer menyadarinya setelah 5 detik. Pastikan yang masuk cepat dilayani, dan jangan menolak lebih banyak orang dari yang perlu. Untuk penjualan sungguhan juga ada ruang tunggu di depannya",
+          "Kamu menguji dengan sebagian kecil dari keramaiannya: 500 orang per detik waktu paling ramai. 15 dari 100 orang membeli tiket, dan setiap tiket itu tugas yang lambat. Di detik 30 satu server rusak, dan balancer menyadarinya setelah 5 detik. Ubah desainnya sampai semua target tercapai. Semua yang masuk harus cepat dilayani, tapi jangan menolak lebih banyak orang dari yang perlu. Di penjualan sungguhan, di depan situsnya juga ada ruang tunggu",
         hints: [
-          "Ubah satu hal setiap kali, dan lihat apa yang penuh. Ada tiga masalah yang bertumpuk: keramaiannya, tugas yang lambat, dan databasenya",
-          "Izinkan masuk sebanyak yang sanggup dikerjakan server setelah salah satunya mati. Dan halamannya sama untuk semua orang, jadi cache 2 detik saja sudah sangat meringankan database",
-          "Izinkan 250 masuk, dengan empat server, cache 2 detik, dan dua worker",
+          "Ada tiga masalah sekaligus: orangnya terlalu banyak, tugasnya lambat, dan databasenya penuh. Ubah satu hal setiap kali, dan lihat bagian mana yang penuh setelah dijalankan",
+          "Jangan izinkan masuk lebih dari kemampuan server setelah salah satunya rusak. Halamannya sama untuk semua orang, jadi cache yang menyimpannya sebentar sekali pun sudah mengambil sebagian besar kerja database",
+          "Pilih batasnya dulu. Lalu hitung butuh berapa server, dan tambah satu untuk yang mungkin rusak. Setelah itu pilih waktu cache yang paling pendek, dan tambah worker sampai tiket terakhir selesai tepat waktu",
         ],
       },
       {
-        title: "Satu jam kemudian",
+        title: "Tentukan apa yang harus diurus",
         question:
-          "Sekarang jam 11:00, dan kamu melihat hal-hal ini. Mana yang memang bagian dari rencana?",
-        groups: ["Bagian dari rencana", "Bangunkan orang"],
+          "Sekarang jam 11:00, satu jam setelah penjualan mulai, dan kamu melihat hal-hal ini. Mana yang memang bagian dari desainnya, dan mana yang benar-benar masalah?",
+        groups: ["Sesuai desain", "Harus diperbaiki"],
         items: [
           {
             text: "Satu dari tiga pengunjung membaca: sedang ramai, coba lagi dalam 20 detik",
-            why: "Itu limiter-nya. Semua yang lolos dapat jawaban dengan cepat",
+            why: "Itu rate limit-nya. Karena itu, orang yang masuk cepat dilayani",
           },
           {
-            text: "Email paling tua di queue berumur 40 menit, dan jam 10:45 tadi 25",
-            why: "Worker-nya tidak sanggup mengejar. Nanti malam orang berdiri di pintu masuk tanpa tiket",
+            text: "Email paling lama di queue sudah 40 menit, padahal jam 10:45 tadi baru 25",
+            why: "Dalam 15 menit umurnya bertambah 15 menit, jadi worker-nya tidak sanggup mengejar. Orang bisa datang tanpa tiket",
           },
           {
-            text: "Jumlah kursi kosong di halaman depan ketinggalan 3 detik",
-            why: "Itu dari cache. Yang menentukan diperiksa waktu orang benar-benar membeli",
+            text: "Jumlah kursi kosong di halaman pertama sudah berumur 3 detik",
+            why: "Angka itu dari cache. Kursinya sendiri dicek waktu ada yang membelinya",
           },
           {
-            text: "Pesan pembayaran yang sama masuk dua kali, dan yang kedua tidak melakukan apa-apa",
-            why: "Pesan memang kadang datang lagi, dan id-nya bekerja dengan baik",
+            text: "Sebuah pesan pembayaran masuk dua kali, dan yang kedua tidak mengubah apa-apa",
+            why: "Queue bisa mengirim pesan dua kali, dan berkat id-nya tidak ada yang membayar dua kali",
           },
           {
-            text: "Nama Siti dan Dodi sama-sama ada di tiket untuk kursi 212",
-            why: "Di suatu tempat, memeriksa dan menulis bukan satu langkah. Ini akan terjadi lagi",
+            text: "Ada dua tiket untuk kursi 212, satu untuk Siti dan satu untuk Dodi",
+            why: "Di suatu tempat, mengecek kursi dan menyimpannya masih dua langkah, jadi ini bisa terjadi lagi",
           },
         ],
-        hint: "Apakah ini memang kamu pilih, atau kamu tidak bisa menjelaskannya ke pengunjung?",
+        hint: "Apakah ini memang kamu pilih waktu merancangnya, atau kamu harus minta maaf ke pengunjung karena ini?",
       },
       {
-        title: "Jelaskan ke band-nya",
+        title: "Jelaskan penjualannya ke manajer band",
         question:
-          "Manajer band bertanya: \"Kenapa ada penggemar yang dapat pesan 'coba lagi nanti', padahal kami membayar untuk situs yang jalan?\" Jelaskan supaya orang tanpa latar belakang komputer mengerti. Dan sebutkan apa yang kamu lakukan supaya tidak ada yang membayar dua kali dan tidak ada kursi yang terjual dua kali.",
+          "Manajer band bertanya: \"Kenapa ada penggemar yang dapat pesan 'coba lagi nanti', padahal kami membayar untuk situs yang jalan?\" Jelaskan dengan kata-kata yang dimengerti orang tanpa latar belakang komputer. Sebutkan juga apa yang kamu lakukan supaya tidak ada yang membayar dua kali, dan tidak ada kursi yang terjual dua kali.",
         sample:
-          "Jam sepuluh datang jauh lebih banyak orang dari yang bisa dilayani situsnya dalam satu detik. Kalau semuanya kami izinkan masuk, semua menunggu, semua menyerah, dan tidak ada yang membeli, seperti tahun lalu. Jadi kami mengizinkan sebanyak yang benar-benar bisa kami layani, dan langsung bilang ke yang lain untuk mencoba lagi sebentar lagi. Semua tiket tetap terjual. Tiap pesanan dapat nomor sendiri, sebelum ada yang menekan Bayar. Kalau yang sama datang dua kali, kami melihat nomornya dan tidak menagih lagi. Dan kursi cuma diberi nama kalau tepat di saat itu masih kosong, dalam satu langkah, jadi yang kedua selalu diberi tahu bahwa kursinya sudah diambil.",
+          "Jam sepuluh, yang datang jauh lebih banyak dari yang bisa dilayani situsnya dalam satu detik. Kalau semuanya kami izinkan masuk, semua orang harus menunggu begitu lama sampai menyerah, dan akhirnya tidak ada yang membeli apa-apa. Itu yang terjadi tahun lalu. Jadi kami mengizinkan masuk sebanyak yang benar-benar bisa kami layani, dan yang lain langsung diberi tahu untuk mencoba lagi sebentar lagi. Semua tiketnya tetap terjual. Tidak ada yang membayar dua kali, karena setiap pesanan dapat nomor sendiri sebelum penggemarnya menekan Bayar. Kalau pesanan yang sama masuk lagi, kami mengenali nomornya dan tidak menagih lagi. Dan tidak ada kursi yang terjual dua kali, karena situsnya mengecek apakah kursinya kosong dan menyimpan namanya dalam satu langkah. Jadi penggemar kedua selalu diberi tahu kalau kursinya sudah diambil.",
       },
     ],
   },

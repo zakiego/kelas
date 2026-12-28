@@ -6,65 +6,65 @@ INSERT INTO seats VALUES (13, 'Magic', 'Siti'), (14, 'Magic', NULL), (15, 'Magic
 
 export const intermediate = defineLevel({
   id: "intermediate",
-  goal: "take a design from one server to many, and say what may be late, old or refused",
+  goal: "turn a design with one server into one with many, and decide what may be late, out of date or refused",
   needs: "System design Basic and JavaScript Intermediate",
   lessons: [
     {
       slug: "servers-that-forget",
-      title: "Servers that forget",
-      summary: "Why every server has to be as good as any other",
+      title: "Stateless servers",
+      summary: "Keep nothing on one server that the others need too",
       blocks: [
         {
           kind: "read",
-          title: "Logged in, logged out",
-          body: "Loket has a second server now, and people complain: they log in, press a button, and they're logged out. Every button can end up at another server, and only the first one remembered them. It's like a clerk who writes your name in her own notebook. Next time you get her colleague. What everybody needs goes in the shared book, so any clerk will do.",
+          title: "Any server has to be able to answer",
+          body: "Loket has two servers now, and visitors complain: they log in, press a button, and have to log in again. The load balancer sends every request to one of the two servers, and that isn't always the same one. The first server kept the login in its own memory, so the second one doesn't know the visitor.\n\nThe solution is to keep nothing on a server that another server needs. The login goes in a place that all of them share, like the database. A server like that is called stateless. Any server can answer any request, so you can add or lose one without a problem.\n\nIn the drawing, each clerk is a server. Her own notebook is its memory, and the big book is the shared database.",
           figure: "notebooks",
         },
         {
           kind: "sort",
-          title: "Whose notebook",
+          title: "Decide what can stay on one server",
           question:
-            "This is only in the memory of one server. Does somebody get into trouble when their next request goes to another one?",
+            "All of these are only in the memory or on the disk of one server. Which ones cause a problem when the next request goes to another server?",
           groups: ["Move it out", "Can stay"],
           items: [
             {
               text: "Which visitor is logged in",
               group: 0,
-              why: "The other server doesn't know them, so it asks for a password again",
+              why: "The other server doesn't know this visitor, so it asks for the password again",
             },
             {
-              text: "A copy of the list of shows, kept for 30 seconds",
+              text: "A copy of the list of shows, which is thrown away after 30 seconds",
               group: 1,
-              why: "Each server makes its own from the database. If it's gone, it's made again",
+              why: "Each server makes its own copy from the database, and when it's gone, the server just makes a new one",
             },
             {
-              text: "The cart of somebody who's still choosing seats",
+              text: "The cart of a visitor who's still choosing seats",
               group: 0,
-              why: "On the next page the cart would be empty, and then full again",
+              why: "On the other server the cart is empty, so the seats seem to disappear and come back",
             },
             {
-              text: "A photo that was just uploaded, on the server's own disk",
+              text: "A photo that was just uploaded, saved on the server's own disk",
               group: 0,
-              why: "Every other server says the photo doesn't exist, and a new server starts with an empty disk",
+              why: "The other servers don't have that file, and a new server starts with an empty disk",
             },
             {
-              text: "The way to the database, set up once when the server starts",
+              text: "The connection to the database, which the server opens when it starts",
               group: 1,
-              why: "Every server sets up its own, and a visitor never notices which one is used",
+              why: "Every server opens its own, and a visitor never notices which one is used",
             },
             {
-              text: "How often this visitor tried a wrong password",
+              text: "How many times this visitor typed a wrong password",
               group: 0,
-              why: "With four servers that each count to five, an attacker gets twenty tries",
+              why: "If four servers each allow five tries, an attacker gets twenty",
             },
           ],
-          hint: "What happens if this server is switched off right now?",
+          hint: "Imagine this server is switched off right now. Is anything lost that a visitor needs?",
         },
         {
           kind: "write",
-          title: "Take turns",
+          title: "Give each server a turn",
           prompt:
-            "The simplest balancer gives every request to the next server, and after the last one it starts again. Write the inside of `pick`. `turn % servers.length` is what's left after dividing, so it goes 0, 1, 2, 0, 1, 2",
+            "The simplest load balancer gives every request to the next server, and after the last one it starts again with the first. This is called round robin. Write the inside of `pick`: return the server whose turn it is, and make sure the next call returns the one after it. `turn` counts the requests so far. `%` gives what's left after dividing, so with 3 servers `turn % servers.length` goes 0, 1, 2, 0, 1, 2",
           lang: "js",
           before:
             'const servers = ["red", "blue", "gold"]\nlet turn = 0\n\nfunction pick() {',
@@ -80,61 +80,61 @@ export const intermediate = defineLevel({
               expected: "left right left right left",
             },
             {
-              when: "there's only one",
+              when: "there's only one server",
               before:
                 'const servers = ["alone"]\nlet turn = 0\n\nfunction pick() {',
               expected: "alone alone alone alone alone",
             },
           ],
           hints: [
-            "Something has to be different the next time pick is called",
-            "Take the server in slot turn % servers.length, and make turn 1 bigger before you're done",
+            "When pick is called again, it has to return another server. Which variable makes that happen?",
+            "turn % servers.length is the slot of the server in the array. After you've used it, turn has to go up by 1",
             "Keep servers[turn % servers.length] in a variable, add 1 to turn, and return the variable",
           ],
         },
         {
           kind: "quiz",
-          title: "Always the same clerk",
+          title: "Always send a visitor to the same server",
           question:
-            "A teammate has another idea: let the balancer send each visitor to the same server every time. Then sessions can stay in its memory. That works. What does it cost?",
+            "A teammate has another idea: the load balancer always sends a visitor to the same server. Then that server can keep the login in its memory. It works. What's the downside?",
           options: [
-            "Nothing, because every balancer can do this for you",
-            "Every request gets slower, because the balancer has to look up who it is",
-            "When that server stops or is updated, its visitors are logged out",
+            "There is none, because every load balancer can do this",
+            "Every request gets slower, because the balancer has to look up the visitor",
+            "When that server stops or gets an update, its visitors have to log in again",
           ],
           answer: 2,
-          why: "These are called sticky sessions. It works until a server goes away, and with every new version they all do, one by one. One server can also end up with all the busy visitors. Something shared, like a database, doesn't have that problem, but it's one more trip for every request",
+          why: "This is called sticky sessions. The login is still on one server only, so it's lost when that server goes away. And with every new version of the app, all servers restart one by one. It can also happen that one server gets most of the busy visitors. A shared place doesn't have these problems, but it's one extra question for every request",
         },
         {
           kind: "quiz",
-          title: "Now from two to ten",
+          title: "Go from two servers to ten",
           question:
-            "The servers of Loket don't remember anything themselves anymore. Before the big sale you go from two to ten. What's the first thing you check?",
+            "The servers of Loket are stateless now. Before a big sale you go from two servers to ten. What's the first thing to check?",
           options: [
-            "If every server has the same amount of memory",
-            "If the database can take what ten servers send it",
-            "If the balancer sends each visitor to the same server",
+            "Whether every server has the same amount of memory",
+            "Whether the database can handle the questions of ten servers",
+            "Whether the balancer sends each visitor to the same server",
           ],
           answer: 1,
-          why: "Servers that forget are easy to add. But all ten send their questions to the same database, and each opens connections to it too. So the bottleneck moves to the one place that does remember",
+          why: "Stateless servers are easy to add, but they all use the same database. Ten servers can send it five times as many questions as two, and each server opens its own connections to it. So the database becomes the bottleneck, and more servers don't help then",
         },
       ],
     },
     {
       slug: "when-one-goes-quiet",
-      title: "When one goes quiet",
-      summary: "How a balancer finds out, and how much room that takes",
+      title: "Health checks",
+      summary: "Find out how a load balancer notices that a server is broken",
       blocks: [
         {
           kind: "read",
-          title: "Are you still there",
-          body: "A server that breaks doesn't say goodbye. So the balancer asks every few seconds: are you there? That's a health check. No answer a few times in a row, and it sends nobody there. Until then, visitors who get that server get nothing. And everything it did lands on the others, so they need room for that.",
+          title: "A health check asks if a server still answers",
+          body: "When a server breaks, it doesn't tell anybody. It just stops answering. So the load balancer has to find out by itself. Every few seconds it sends each server a small request, and that's called a health check. When a server doesn't answer a few times in a row, the balancer stops sending visitors to it.\n\nTwo things follow from that. Until the balancer notices, some visitors are still sent to the broken server, and they get no answer. With three servers that's one in three.\n\nAnd after that, the other servers get all the work. If three servers were 80% busy and one breaks, the two that are left have to do 120%, which they can't. So you need enough room to lose one server.",
         },
         {
           kind: "write",
-          title: "Who's still in",
+          title: "Keep only the servers that answer",
           prompt:
-            "Every server says when it was last `seen`, in seconds. Write the inside of `healthy`: give back only the servers that were seen 6 seconds ago or less",
+            "Each server has a `name`, and `seen`, the second at which it last answered a health check. `now` is the current second. Write the inside of `healthy`: return an array with the servers that last answered 6 seconds ago or less",
           lang: "js",
           before: "function healthy(servers, now) {",
           after:
@@ -144,23 +144,23 @@ export const intermediate = defineLevel({
           expected: "red\ngold",
           cases: [
             {
-              when: "one is just too late",
+              when: "one server is a second too late",
               after:
                 '}\n\nconst servers = [\n  { name: "red", seen: 43 },\n  { name: "blue", seen: 44 },\n]\nfor (const server of healthy(servers, 50)) console.log(server.name)',
               expected: "blue",
             },
           ],
           hints: [
-            "How long ago was a server seen? now is the time at this moment",
-            "That's now - server.seen. And filter keeps the ones you say yes to",
-            "Return servers.filter with a function that says if now - server.seen is 6 or less",
+            "How many seconds ago did a server last answer? You need now and seen for that",
+            "That's now - server.seen. An array has a method that keeps only the items for which your function returns true",
+            "Return servers.filter with a function that takes a server and returns whether now - server.seen is 6 or less",
           ],
         },
         {
           kind: "load",
-          title: "Three were enough",
+          title: "Survive a broken server with 230 people a second",
           prompt:
-            "230 people a second, and three servers do that easily. At second 20 one of them dies, and nobody checks. Pick how soon the balancer has to notice, and how many servers you need, so that hardly any visitor does",
+            "230 people a second come, and three servers of 100 requests a second can handle that. At second 20 one server breaks, and at the start the balancer never checks. Choose how soon the balancer notices, and how many servers there are, until every goal is reached",
           world: {
             seconds: 90,
             crowd: [[0, 230]],
@@ -177,90 +177,90 @@ export const intermediate = defineLevel({
           ],
           solution: { servers: 4, check: 2 },
           hints: [
-            "Let it notice first, and then look at the servers that are left",
-            "If it never notices, one in three people keeps going to a server that isn't there. If it does, two servers have to do 230 a second",
-            "Four servers, so three are left, and a balancer that notices after 2 seconds",
+            "First make sure that the balancer notices the broken server. Then look at how busy the other servers are",
+            "As long as nobody notices, one in three people is sent to a server that doesn't answer. After that, two servers have to do 230 requests a second",
+            "After one breaks, the servers that are left have to do at least 230 a second together. And the sooner the balancer notices, the fewer people get no answer",
           ],
         },
         {
           kind: "quiz",
-          title: "Too quick to judge",
+          title: "A health check that's too strict",
           question:
-            "To be quick, a teammate sets the check so that one answer slower than a second is enough to take a server out. On the busiest evening all servers get slow. What happens?",
+            "A teammate wants broken servers to be noticed quickly. So one answer that takes longer than a second is already enough to stop using a server. On the busiest evening, all the servers get slow. What happens?",
           options: [
-            "The slowest goes out, the rest gets its work, and goes out too",
-            "The slow ones get a rest, and come back quicker than before",
+            "The slowest server goes out, the others get its work, and then they go out too",
+            "The slow servers get a rest, and come back faster than before",
             "The balancer starts new servers to replace the slow ones",
           ],
           answer: 0,
-          why: "A busy server isn't a dead one. Take it out and the rest gets more to do, so the next one is too slow as well, until nothing is left. So check a few times before you decide, and when nearly all of them look dead, doubt the check first",
+          why: "A slow server isn't broken, it's busy. When it goes out, the others have even more to do, so the next one gets too slow as well. That goes on until there's no server left. So a health check should fail a few times in a row before a server goes out. And when nearly all servers seem broken, the check itself is probably wrong",
         },
         {
           kind: "quiz",
-          title: "A new version",
+          title: "Update the servers during the sale",
           question:
-            "You have four servers, and in the evening you need three. How do you put a new version live while people are buying?",
+            "You have four servers, and in the evening you need three. You want to put a new version of the app on them while people are buying tickets. How do you do that?",
           options: [
-            "All four at the same time, so that it's over in ten seconds",
-            "The two busiest first, because those matter most",
-            "One at a time, each checked before it gets visitors again",
+            "All four at the same time, so it's over in ten seconds",
+            "The two busiest servers first, because they matter most",
+            "One at a time, and check each one before it gets visitors again",
           ],
           answer: 2,
-          why: "Take one out, let it finish its last requests, update it, check it, put it back. The spare one you have for a broken server is also the one you can miss for that. It does mean that old and new run next to each other for a while, so both have to work with the same database",
+          why: "This is called a rolling update. You take one server out, let it finish its last requests, update it, check it and put it back. The other three can do the work in the meantime. For a while, the old and the new version run at the same time, so both have to work with the same database",
         },
       ],
     },
     {
       slug: "do-it-later",
-      title: "Do it later",
-      summary: "A queue takes the wait away, not the work",
+      title: "Queues and workers",
+      summary: "Answer the visitor first, and do the slow work after that",
       blocks: [
         {
           kind: "read",
-          title: "A slip on the line",
-          body: "After Pay, Loket draws the ticket as a PDF, sends an email and tells the band. Budi waits for all of it. At a food stall it goes another way: the clerk takes your order, hangs a slip on the line and helps the next one. The cook takes slips off when she can. That line is a queue, and the cook is a worker.",
+          title: "A queue keeps jobs until a worker does them",
+          body: "When Budi presses Pay, Loket makes a PDF of his ticket and sends an email. That takes seconds, and Budi waits for all of it, although he only needs to know that the ticket is his.\n\nSo the server puts the slow work in a queue, as a small message like \"make the PDF of ticket 7\". That's called a job. Then it answers Budi right away. A worker is a separate program that takes jobs from the queue, one by one. You can run several at once.\n\nIn the drawing, the clerk is the server, the line with slips is the queue, and the cook is a worker. The work doesn't disappear, it's done later. When jobs come in faster than they get done, the queue keeps growing.",
           figure: "slips-line",
         },
         {
           kind: "sort",
-          title: "What can wait",
+          title: "Decide what goes in the queue",
           question:
-            'Budi pressed Pay. What has to be done before he reads "It\'s yours"?',
-          groups: ["Before the answer", "On the queue"],
+            'Budi pressed Pay. What has to be done before the page says "Seat 14 is yours", and what can go in the queue?',
+          groups: ["Before the answer", "In the queue"],
           items: [
             {
-              text: "Putting his name on seat 14",
+              text: "Saving his name for seat 14 in the database",
               group: 0,
-              why: "Until that's written down, somebody else can take the seat, and then the sentence isn't true",
+              why: "As long as that isn't saved, somebody else can still get the seat, and then the page isn't true",
             },
             {
               text: "Sending him the email with his ticket",
               group: 1,
-              why: "He knows he has it. If the email comes ten seconds later, nobody minds",
+              why: "He already knows that he has the ticket, so nobody minds when the email comes ten seconds later",
             },
             {
-              text: "Hearing from the bank that the money is there",
+              text: "Asking the bank if the payment went through",
               group: 0,
-              why: "If the bank says no, you've promised something you can't keep",
+              why: "If the bank says no, the seat isn't his, and the page has promised something wrong",
             },
             {
               text: "Making a small copy of his profile photo",
               group: 1,
-              why: "Show the big one until it's ready",
+              why: "The app can show the big photo until the small one is ready",
             },
             {
               text: "Adding this sale to the report for the organizers",
               group: 1,
-              why: "They read it tomorrow morning",
+              why: "The organizers only read that report tomorrow morning",
             },
           ],
-          hint: "If this went wrong a minute later, would the sentence he read have been a lie?",
+          hint: "If this fails a minute later, is the sentence on the page still true?",
         },
         {
           kind: "load",
-          title: "Get the PDFs out of the way",
+          title: "Move the PDFs to workers",
           prompt:
-            "Half of the visitors buy something, and drawing the ticket is ten times as much work as a page. Now the servers draw it before they answer. Give that job to workers on a queue, and see how long the last ticket takes",
+            "70 people a second come at the busiest moment, and half of them buy a ticket. Making the PDF of a ticket is ten times as much work as a page. Now the servers make the PDF before they answer. Give that work to workers with a queue, and change the design until every goal is reached. One goal says how long the last PDF may take",
           world: {
             seconds: 90,
             crowd: [
@@ -284,16 +284,16 @@ export const intermediate = defineLevel({
           ],
           solution: { servers: 1, workers: 2 },
           hints: [
-            "With a queue the servers only answer. How many do you still need for 70 people a second?",
-            "A worker does 10 jobs a second, and at the busiest 35 come in. A few seconds behind is fine",
-            "One server with two workers. The work is still there, it's only done a bit later. For a server that breaks you'd want a second one, but that's the lesson before",
+            "With a queue, the servers only make pages. How many servers do you need for 70 pages a second?",
+            "One worker does 10 jobs a second, and at the busiest moment 35 come in. The workers don't have to keep up all the time, because the jobs may be a bit late",
+            "Remove the servers you don't need anymore. Then add workers one by one, until the last PDF is ready in time",
           ],
         },
         {
           kind: "write",
-          title: "When is it empty",
+          title: "Work out when the queue is empty",
           prompt:
-            'Write the inside of `emptyAfter`: `waiting` jobs are on the queue, at least one, every second `come` new ones arrive and the workers get `done` of them done. How many seconds until the queue is empty? When it never gets empty, give back `"never"`',
+            'There are `waiting` jobs in the queue, at least one. Every second, `come` new jobs come in, and the workers finish `done` jobs. Write the inside of `emptyAfter`: return how many seconds it takes until the queue is empty. If it never gets empty, return `"never"`',
           lang: "js",
           before: "function emptyAfter(waiting, come, done) {",
           after:
@@ -310,95 +310,95 @@ export const intermediate = defineLevel({
             },
           ],
           hints: [
-            "It's the line at the booth again. How many fewer are there after one second?",
-            "done - come is what really goes off the queue each second. What if that's 0 or less?",
-            'If done is not more than come, return "never". Otherwise return waiting divided by done minus come',
+            "Look at one second. How many jobs does the queue have less after that?",
+            "Every second, the queue gets done - come jobs shorter. What does it mean when that number is 0 or less?",
+            'If done is less than or equal to come, return "never". Otherwise, return waiting divided by (done - come)',
           ],
         },
         {
           kind: "quiz",
-          title: "A nice quiet graph",
+          title: "A queue that keeps growing",
           question:
-            "All evening 50 jobs a second come in, and the workers do 40. The website is quick and nobody complains. What's going on after an hour?",
+            "All evening, 50 jobs a second come in, and the workers do 40 a second. The website is fast, and nobody complains. What's going on after an hour?",
           options: [
-            "Nothing special, the queue takes care of the rest by itself",
-            "36,000 jobs are waiting, and a new one takes 15 minutes",
-            "The website has got slower and slower, so you'd have noticed",
+            "Nothing special, because the queue takes care of the rest",
+            "36,000 jobs are waiting, and a new job is only done after 15 minutes",
+            "The website has been getting slower, so you'd have noticed it",
           ],
           answer: 1,
-          why: "Ten a second too many is 36,000 in an hour, and at 40 a second those take 900 seconds. The queue hid the problem instead of solving it. So watch how old the oldest job is, and decide what happens when it gets too old",
+          why: "Every second 10 jobs are left over. In an hour that's 10 × 3,600 = 36,000. The workers do 40 a second, so a new job waits 36,000 / 40 = 900 seconds, or 15 minutes. The website stays fast because it doesn't wait for the jobs. That's why nobody notices, so measure how old the oldest job in the queue is",
         },
         {
           kind: "essay",
-          title: "Put it all on the queue",
+          title: "Explain what doesn't belong in a queue",
           question:
-            'The queue is a success, so a teammate wants to put the payment and the seat on it too. "Then every page is quick." What do you tell them? Say what the visitor would see, and what you would and wouldn\'t put on the queue.',
+            'The queue works so well that a teammate wants to put the payment and the seat in it too. "Then every page is fast." What do you tell them? Say what a visitor would see then, and what you would and wouldn\'t put in the queue.',
           points: [
-            "With the payment or the seat on the queue you can't yet say if it worked, so the visitor reads a promise that may turn out wrong, or has to be told later",
-            "The work doesn't go away. It has to be done later, and when too much comes in the queue gets longer",
-            "Says where the border is: what decides the answer happens first, what may be late, like email or a PDF, goes on the queue",
+            "With the payment or the seat in the queue, you don't know yet if it worked. So the page promises something that can turn out wrong, or the visitor has to be told later",
+            "The work doesn't disappear. It has to be done later, and when too much comes in, the queue gets longer",
+            "Says where the border is: what decides the answer is done first, and what may be late, like the email or the PDF, goes in the queue",
           ],
           sample:
-            "If the seat is on the queue, we'd say \"it's yours\" before we know that. A minute later it turns out somebody else had it, and we have to take it back. We could say \"we're working on it\" and tell people later, but for one seat that's a worse page. The queue also doesn't make work disappear, on a busy evening it only gets longer. So the seat and the payment stay in front, because the answer depends on them. The email, the PDF and the report go on the queue.",
+            "If the seat is in the queue, the page says \"it's yours\" before we know if that's true. A minute later it can turn out that somebody else has the seat, and then we have to take it back. We could say \"we're working on it\" and tell people later, but for one seat that's a worse page. The queue also doesn't make the work disappear. On a busy evening it only gets longer. So saving the seat and the payment have to be done before we answer, because the answer depends on them. The email, the PDF and the report can go in the queue, because nobody minds when they're a bit late.",
         },
       ],
     },
     {
       slug: "twice-is-normal",
-      title: "Twice is normal",
-      summary: "Messages come again, so make the job safe to repeat",
+      title: "Jobs that can run twice",
+      summary: "Make sure that a repeated message does no harm",
       blocks: [
         {
           kind: "read",
-          title: "Did it get done or not",
-          body: "A worker takes a slip, so one job, charges Budi's card, and then the power goes. Had she crossed off the slip? The queue can't know what she did, so it gives the same message to another worker. That's the safe way, because the other choice is to lose jobs. But now Budi pays twice, unless the second worker can see that it's been done.",
+          title: "A queue can deliver a message twice",
+          body: "A worker takes the job \"charge Budi 20 for order 7\", and charges his card. Then the power goes out, before the worker can tell the queue that the job is done. The queue only sees a job that was never finished, so it gives it to another worker. That's better than losing jobs. But now Budi pays twice.\n\nSo a job has to be idempotent: doing it twice gives the same result as doing it once. One way is to give every order its own id. The worker saves the ids that are done, and skips a message with an id that's already in there.\n\nIn the drawing, the slip is the message, and the list on the wall has the ids that are done.",
           figure: "slip-twice",
         },
         {
           kind: "sort",
-          title: "What if it runs twice",
+          title: "Decide which jobs are safe to repeat",
           question:
-            "The same message arrives twice, right after each other, and the worker does exactly this each time. Is the result still right?",
+            "The same message arrives twice, and the worker does the whole job both times. Is the result still right?",
           groups: ["Still right", "Goes wrong"],
           items: [
             {
               text: "Set the status of order 7 to paid",
               group: 0,
-              why: "After the second time it says the same as after the first",
+              why: "After the second time, the status is still paid, the same as after the first",
             },
             {
-              text: "Take 1 off the number of free seats",
+              text: "Subtract 1 from the number of free seats",
               group: 1,
-              why: "Each run takes off another one, so a seat disappears that nobody bought",
+              why: "Every run subtracts another seat, so one seat disappears that nobody bought",
             },
             {
               text: "Send Budi an email with his ticket",
               group: 1,
-              why: "He gets two. Not a disaster, but he'll wonder if he paid twice too",
+              why: "He gets the same email two times, and he'll wonder if he also paid two times",
             },
             {
-              text: "Draw the PDF of ticket 7 and save it as ticket-7.pdf",
+              text: "Make the PDF of ticket 7 and save it as ticket-7.pdf",
               group: 0,
-              why: "The same file gets written over with the same picture. Only a bit of work is lost",
+              why: "The second run replaces the file with an equal one, so only a bit of work is wasted",
             },
             {
-              text: "Give Ana 5 dollars back on her fair card",
+              text: "Add 5 dollars to the balance of Ana's fair card",
               group: 1,
-              why: "Money that's added is added again, so she gets 10",
+              why: "The second run adds 5 dollars more, so she gets 10",
             },
             {
-              text: "Put Siti's name on seat 15",
+              text: "Save Siti as the owner of seat 15",
               group: 0,
-              why: "Her name is there already, and stays there",
+              why: "Her name is already there after the first run, and the second one saves the same name",
             },
           ],
-          hint: "Compare how things are after one time and after two. Is there a difference?",
+          hint: "Compare the data after one run and after two runs. Is there a difference?",
         },
         {
           kind: "write",
-          title: "Look if it's been done",
+          title: "Charge every order only once",
           prompt:
-            "The app makes an `id` once for every order, so it's the same when the message comes again. Write the inside of `handle`: charge the `amount` only the first time. `done` is a `Set`: `done.has(id)` says if it's in there, and `done.add(id)` puts it in. In real life that list is in the database, where every worker can see it",
+            "The app gives every order its own `id`, so a repeated message has the same `id` as the first one. Write the inside of `handle`: add the `amount` of the message to `charged`, but only the first time that its `id` comes in. `done` is a `Set` for the ids you've handled. In a real app that list is in the database, so that all workers can see it",
           lang: "js",
           before:
             "const done = new Set()\nlet charged = 0\n\nfunction handle(message) {",
@@ -422,71 +422,77 @@ export const intermediate = defineLevel({
             },
           ],
           hints: [
-            "Which part of the message tells you it's the same one again? Two people can pay the same amount",
-            "First look if message.id is in done. If it is, there's nothing left to do",
-            "If done.has(message.id), return. If not, add message.amount to charged and message.id to done",
+            "Two people can pay the same amount. Which part of the message tells you that it's a repeat?",
+            "First check if message.id is in done. If it is, there's nothing left to do",
+            "If done.has(message.id), return. After that, add message.amount to charged, and add message.id to done",
           ],
         },
         {
           kind: "quiz",
-          title: "Between two lines",
+          title: "Crash between the charge and the list",
           question:
-            "In real life `done` and the charge are in a database, as two separate steps: first charge, then write down that it's done. The power goes exactly in between. What happens?",
+            "Now `done` and the charge are both in a database, and the worker saves them in two separate steps. First it charges Budi, then it saves that the job is done. The power goes out exactly between those steps. What happens?",
           options: [
             "The message comes again, and Budi pays twice",
-            "Nothing, because the list stops it the second time",
-            "The charge is lost, so Budi pays nothing at all",
+            "Nothing, because the list stops the second message",
+            "The charge is lost, so Budi pays nothing",
           ],
           answer: 0,
-          why: "The gap only got smaller. Turn the two around, and a crash loses the charge instead. In your own database you can make both changes in one transaction, so both happen or neither does, and let the id be in the list only once, so two workers at the same moment can't both do it. When the charge is at the bank, give the bank the same id every time, so they can see it's a repeat",
+          why: "The id wasn't saved yet, so the second worker thinks the job is new. When you turn the steps around, a crash loses the charge instead. In your own database, put both changes in one transaction, so they happen together or not at all. Also make the id unique in the list, so two workers can't handle it at the same moment. When the charge is at a bank, send the bank the same id each time, so the bank can recognize the repeat",
         },
         {
           kind: "quiz",
-          title: "Exactly once",
+          title: 'A queue that promises "exactly once"',
           question:
-            'A queue you can buy says "exactly once" on the box. Your worker takes a message, sends an email through another company, and crashes. Can you stop thinking about repeats?',
+            'A company sells a queue that promises "exactly once". Your worker takes a message, sends an email through another company, and crashes. Can you stop thinking about repeats?',
           options: [
-            "Yes, because that's exactly what you pay for when you buy it",
-            "Yes, if that setting is on for the queue and for the worker",
-            "No, it can't know if the email went out before the crash",
+            "Yes, because that's exactly what you pay for",
+            "Yes, if the setting is on for both the queue and the worker",
+            "No, because the queue can't know if the email was sent before the crash",
           ],
           answer: 2,
-          why: "Such a promise covers what happens inside the queue itself. As soon as a job does something outside, like an email or a payment, there's always a moment where nobody knows if it happened. What works is to deliver at least once and make sure that twice does the same as once",
+          why: "Such a promise is only about what happens inside the queue. When a job does something outside of it, like sending an email or charging a card, there's always a moment in which nobody knows if it happened. So count on every message coming at least once, and make the job idempotent",
         },
       ],
     },
     {
       slug: "the-last-seat",
-      title: "The last seat",
-      summary: "Two servers look at the same moment, and both see it's free",
+      title: "Race conditions",
+      summary: "Stop two people from buying the same seat at the same moment",
       blocks: [
         {
           kind: "read",
-          title: "It was still free",
-          body: "Ana and Budi both want seat 14. Two servers look in the database at the same moment, and both see it's free. Both write a name, and the last one wins. Now Ana has paid for a seat with Budi's name on it. Looking and then writing leaves a gap, and somebody is always in it. Even one busy server can do this.",
+          title: "Two servers can sell the same seat",
+          body: "Ana and Budi both want seat 14, and they press Buy at the same moment. Ana's request goes to one server, and Budi's to another. Both servers ask the database if the seat is free, and both get a yes. Then both save a name. The last one replaces the first, so the seat is Budi's now, but Ana has paid for it too.\n\nThis is called a race condition: the result depends on who happens to be first. It goes wrong because checking and saving are two separate steps, and something else can happen between them. More servers aren't even needed for it. One server that handles two requests at the same time can do this too.",
         },
         {
           kind: "quiz",
-          title: "In what order",
+          title: "Find the moment it goes wrong",
           question:
-            "This is what the two servers did. After which line do both believe that the seat is theirs to give away?",
-          code: {
-            lang: "text",
-            src: "1  red:  is seat 14 free?   yes\n2  blue: is seat 14 free?   yes\n3  red:  seat 14 is Ana's\n4  blue: seat 14 is Budi's",
+            "The table shows what two servers, red and blue, did after each other. After which line do both of them think that they can give the seat away?",
+          table: {
+            caption: "What the two servers did, in this order",
+            head: ["Line", "Server", "What it does"],
+            rows: [
+              ["1", "red", "asks if seat 14 is free, and gets a yes"],
+              ["2", "blue", "asks if seat 14 is free, and gets a yes"],
+              ["3", "red", "saves seat 14 for Ana"],
+              ["4", "blue", "saves seat 14 for Budi"],
+            ],
           },
           options: [
-            "After line 1, because red has looked by then",
-            "After line 2, because both have a yes",
-            "After line 3, because red has written a name",
+            "After line 1, because red has checked the seat",
+            "After line 2, because both got a yes",
+            "After line 3, because red has saved a name",
           ],
           answer: 1,
-          why: "Blue never looks again after its yes, so line 3 changes nothing for it. An answer about something that can change is old the moment you have it. The check has to be part of the writing itself",
+          why: "After line 2 both servers have their yes, and neither of them checks again. Blue doesn't notice that red saved a name in line 3, so in line 4 it simply saves Budi. An answer about something that can change may be out of date right after you get it. So the check has to be part of the step that saves",
         },
         {
           kind: "write",
-          title: "Check and write in one",
+          title: "Check and save in one step",
           prompt:
-            "Write one `UPDATE` that gives seat 14 to Ana, but only when nobody has it yet. A free seat has `NULL` as its `buyer`. The database does one change to a row at a time, so nobody gets in between",
+            "Write one `UPDATE` that saves 'Ana' as the buyer of seat 14, but only when nobody has the seat yet. A free seat has `NULL` as its `buyer`. When two of these come in at the same moment, the database changes the row for one of them first, and checks the row again for the other",
           lang: "sql",
           db: SEATS,
           show: ["seats"],
@@ -496,35 +502,35 @@ export const intermediate = defineLevel({
           expected: "id | buyer\n13 | Siti\n14 | Ana\n15 | NULL",
           cases: [
             {
-              when: "Budi was a moment earlier",
+              when: "Budi was just before her",
               add: "UPDATE seats SET buyer = 'Budi' WHERE id = 14",
               expected: "id | buyer\n13 | Siti\n14 | Budi\n15 | NULL",
             },
           ],
           hints: [
-            "Two things have to be true for the row you change: it's seat 14, and it's free",
-            "Both go in the WHERE. And you ask for NULL with IS",
+            "The row you change has to pass two checks: it's seat 14, and it's free",
+            "Both checks go in the WHERE. To find NULL you use IS, and not an equals sign",
             "UPDATE seats, SET the buyer to 'Ana', WHERE id = 14 AND buyer IS NULL",
           ],
         },
         {
           kind: "quiz",
-          title: "What do you tell Budi",
+          title: "Find out who got the seat",
           question:
-            "Both servers send such an `UPDATE`. How does Budi's server know what to put on his screen?",
+            "Both servers send an `UPDATE` like that. How does Budi's server know what to show on his screen?",
           options: [
-            "From how many rows were changed, and 0 means it was taken",
-            "From looking first if it's free, and then sending the UPDATE",
-            "From the error, because without one the seat must be his",
+            "It looks at how many rows were changed, and 0 means that the seat was taken",
+            "It first asks if the seat is free, and then sends the UPDATE",
+            "It waits for an error, because without an error the seat must be his",
           ],
           answer: 0,
-          why: "The database says how many rows it changed. With 1 the seat is his. With 0 it was taken, and then you look whose name is there, because it can be his own from a moment ago. It's not an error, so without that number you'd tell both that they have it",
+          why: "After an `UPDATE`, the database tells you how many rows it changed. 1 means that the seat is his. 0 means that somebody had it already, and that isn't an error. So a server that only looks for errors tells both buyers that they have the seat. When it's 0, look up whose name is there, because it can be his own from a request just before",
         },
         {
           kind: "write",
-          title: "Ten minutes to pay",
+          title: "Hold a seat while somebody pays",
           prompt:
-            "While somebody pays, the seat is kept for them until `heldUntil`. If they walk away, it's free again from that moment on. Write the inside of `isFree`, for the colors on the map of seats: no `buyer` (it's `null`), and at `now` nobody is holding it anymore. Really taking the seat is one `UPDATE` again, with these same checks in it",
+            "While somebody is paying, the seat is held for them until the second `heldUntil`. From that second on, others can take it again. Write the inside of `isFree`, which decides the color of a seat on the map: return `true` when the seat has no `buyer` (then it's `null`), and nobody is holding it at the second `now`. Otherwise return `false`. Really buying the seat is still one `UPDATE`, with the same two checks in it",
           lang: "js",
           before: "function isFree(seat, now) {",
           after:
@@ -533,15 +539,15 @@ export const intermediate = defineLevel({
           expected: "true\nfalse\nfalse",
           cases: [
             {
-              when: "nobody ever held it",
+              when: "nobody ever held the seat",
               after:
                 '}\n\nconsole.log(isFree({ buyer: null, heldUntil: 0 }, 5))\nconsole.log(isFree({ buyer: "Ana", heldUntil: 900 }, 5))',
               expected: "true\nfalse",
             },
           ],
           hints: [
-            "Two things have to be true at the same time",
-            "One is about seat.buyer. The other compares seat.heldUntil with now",
+            'Two things have to be true at the same time, so think of an operator for "and"',
+            "One check is about seat.buyer. The other compares seat.heldUntil with now",
             "Return seat.buyer === null && seat.heldUntil <= now",
           ],
         },
@@ -549,20 +555,20 @@ export const intermediate = defineLevel({
     },
     {
       slug: "slow-them-down",
-      title: "Slow them down",
-      summary: "Saying no to a few keeps it working for the rest",
+      title: "Rate limits",
+      summary: "Refuse some requests, so the app keeps working for the rest",
       blocks: [
         {
           kind: "read",
-          title: "A bowl of tokens",
-          body: "At the bumper cars there's a bowl of tokens. No token, no ride. Every few seconds a new one drops in, and a full bowl stays full. So a group of friends can go in together, but nobody rides all night. That's a rate limiter, and this kind is called a token bucket. Whoever gets a no hears it at once, and can come back.",
+          title: "A rate limiter refuses requests above a limit",
+          body: "A rate limiter decides how many requests may come in. When there are too many, it refuses the rest right away, so the servers have time for the ones that got in.\n\nOne way to do it is a token bucket. Picture a bowl with tokens. Every request takes one token, and without a token it's refused. New tokens come in at a fixed speed, and the bowl can only hold so many. The size of the bowl says how many requests can come at once. The speed says how many can come in the long run.\n\nIn the drawing, the bowl holds 3 tokens, and every 5 seconds a new one drops in. So 3 rabbits can go in together, and after that one every 5 seconds.",
           figure: "tokens",
         },
         {
           kind: "write",
-          title: "Fill it up first",
+          title: "Write a token bucket",
           prompt:
-            "Nobody has to drop the tokens in one by one. When somebody comes, work out how many came in since `last`: `RATE` for every second, but never more than `SIZE` in the bowl. Then take one and give back `true`, or give back `false` when there's less than one. `Math.min(a, b)` is the smaller of two",
+            "`allow` gets the current second, `now`, and decides if a request can come in. You don't need a timer that adds tokens. Work out at each request how many came in since the last call, which was at second `last`: `RATE` tokens for every second. The bowl never holds more than `SIZE`. After that, take one token and return `true`. With less than one token, take nothing and return `false`. `Math.min(a, b)` gives the smaller of two numbers",
           lang: "js",
           before:
             "const SIZE = 3\nconst RATE = 0.5\nlet tokens = SIZE\nlet last = 0\n\nfunction allow(now) {",
@@ -574,23 +580,23 @@ export const intermediate = defineLevel({
             "0 true\n0 true\n0 true\n0 false\n1 false\n2 true\n60 true\n60 true\n60 true\n60 false",
           cases: [
             {
-              when: "someone keeps trying every second",
+              when: "somebody tries again every second",
               after:
                 "}\n\nlet yes = 0\nfor (let now = 0; now < 60; now++) if (allow(now)) yes = yes + 1\nconsole.log(yes)",
               expected: "32",
             },
           ],
           hints: [
-            "Three things in order: fill the bowl for the time that went by, remember now, and see if there's a token",
-            "New tokens are (now - last) * RATE. The bowl holds the smaller of SIZE and what it would become. Do it for a no too, or time gets counted twice",
-            "tokens = Math.min(SIZE, tokens + (now - last) * RATE), then last = now. With less than 1, return false. Otherwise take 1 off and return true",
+            "Do three things in this order: add the tokens for the time that went by, save now as the last call, and check if there's a token",
+            "The new tokens are (now - last) * RATE. Also save now when the answer is no, or the same seconds get counted twice",
+            "Set tokens to Math.min(SIZE, tokens + (now - last) * RATE), and last to now. If tokens is less than 1, return false. Otherwise subtract 1 and return true",
           ],
         },
         {
           kind: "load",
-          title: "Everybody or most of them",
+          title: "Choose how many people to let in",
           prompt:
-            "The band posts a link and 400 people a second come. The database answers 180. Let everybody in and see who gets an answer. Then find how many you can let in, so that everybody who gets in also gets an answer. Whoever is told to come back stays away here. Real people try again, so tell them when",
+            "A band posts a link, and 400 people a second come. The database can answer 180 questions a second, and every page asks one. First try it without a limit, and look at how many people get an answer. Then choose a limit so that everybody who gets in also gets an answer. In this exercise, people who are refused don't come back. Real people do try again, so tell them when",
           world: {
             seconds: 60,
             crowd: [
@@ -611,54 +617,56 @@ export const intermediate = defineLevel({
           ],
           solution: { limit: 170, servers: 2 },
           hints: [
-            "Without a limit everybody waits for the same database, and nearly everybody leaves with nothing",
-            "Let in a bit less than what the fullest part can do. More servers don't make the database quicker",
-            "Let 170 in a second. Two servers are enough for that",
+            "Without a limit, all requests wait for the same database. By the time it answers, most people have already left",
+            "Let in a bit less than the bottleneck can do. More servers don't make the database faster",
+            "Choose the highest limit that's still under what the database can answer. Then remove the servers you don't need for that",
           ],
         },
         {
           kind: "quiz",
-          title: "One bowl for whom",
+          title: "Choose who shares a limit",
           question:
-            "Somebody's script asks for a thousand pages a second. You want a bowl for each visitor instead of one for all. What do you count by?",
+            "Somebody's script asks for a thousand pages a second. You want to give each visitor their own limit, instead of one limit for everybody. How do you recognize a visitor?",
           options: [
-            "By IP address, because every visitor has one of their own",
-            "By account, with a wider limit for each IP address on top",
+            "By IP address, because every visitor has their own",
+            "By account, plus a higher limit for each IP address",
             "By the name of the browser, because a script doesn't have one",
           ],
           answer: 1,
-          why: "A whole school or a mobile network can share one IP address, so a tight limit there locks out people who did nothing. An account is one person, and the wide one stops a script that isn't logged in. Whatever a browser says about itself, a script can say too. And with ten servers the bowls have to be in a shared place, or everybody gets ten",
+          why: "A whole school or mobile network can share one IP address, so a low limit there blocks people who did nothing wrong. An account usually belongs to one person. The higher limit for each IP address stops a script that isn't logged in. A script can send any browser name it wants. And with ten servers, count in a shared place, or everybody gets the limit ten times",
         },
         {
           kind: "quiz",
-          title: "How to say no",
-          question: "Somebody's bowl is empty. What do you send back?",
+          title: "Choose the answer for a refused request",
+          question:
+            "A visitor is over their limit. What does the server send back?",
           options: [
-            "Nothing at all, so that they give up and leave by themselves",
-            "200 with an empty page, so that it doesn't look broken",
-            "429 Too Many Requests, with how long to wait",
+            "Nothing at all, so they give up and leave",
+            "200 with an empty page, so it doesn't look broken",
+            "429 Too Many Requests, with how long they have to wait",
           ],
           answer: 2,
-          why: "A quick no costs you almost nothing, and the other side knows what to do. The header `Retry-After` says how many seconds to wait. When it isn't them but the whole site that's full, 503 says that. Without an answer people keep waiting and press again, which is more work for you",
+          why: "A quick refusal costs the server almost nothing, and the visitor knows what to do. The header `Retry-After` says how many seconds to wait. Without an answer, people keep waiting and press the button again, and that's even more work. 200 would say that everything went fine. When the whole site is full, instead of one visitor being over the limit, send 503",
         },
       ],
     },
     {
       slug: "copies-of-the-data",
-      title: "Copies of the data",
-      summary: "A copy to read from can be a moment behind",
+      title: "Read replicas",
+      summary:
+        "Spread the reading over copies of the database that can be a bit behind",
       blocks: [
         {
           kind: "read",
-          title: "I just changed that",
-          body: "Most people only read. So Loket gets copies of the database to read from, called replicas. Every change goes to the main one, and the copies follow, usually within a second. Ana changes her name, the page loads again, and there's her old name. She looked in a copy that hadn't heard yet. Nothing is broken, but to her it looks like it didn't save.",
+          title: "A replica can be a moment behind",
+          body: "Most requests only read. So when one database can't answer them all, you can add copies to read from. These are called replicas. Every change goes to the main database first, and the main one sends it on to the replicas. That usually takes less than a second.\n\nIn that second, a replica still has the old data. Ana changes her name to Anita, and the page loads again. If that page reads from a replica that's behind, she sees her old name. Her change is saved, but to her it looks like it failed. So let people read their own changes from the main database for a few seconds.\n\nIn the drawing, the main book is the main database, and the copy is a replica.",
           figure: "behind",
         },
         {
           kind: "load",
-          title: "Where's my ticket",
+          title: "Add copies without losing sight of tickets",
           prompt:
-            "One database can't do it alone at 260 people a second. Add copies to read from, and watch the people who just bought something: do they see their ticket on the next page? They look half a second later, and a copy is about a second behind",
+            "260 people a second come at the busiest moment, and one database can answer 120 questions a second. Add copies to read from. Also look at people who just bought a ticket: do they see it on the next page? They open that page half a second later, and a copy is about a second behind. Change the design until every goal is reached",
           world: {
             seconds: 60,
             crowd: [
@@ -681,16 +689,16 @@ export const intermediate = defineLevel({
           ],
           solution: { copies: 3, own: 1 },
           hints: [
-            "Get enough copies first, so nobody stands in line. Then look at who misses their own change",
-            "There's one place that never is behind. Who has to read there, and who doesn't?",
-            "Three copies, and let people read their own change from the main one",
+            "First add enough copies, so nobody has to wait in a queue. After that, look at how many people don't see their own change",
+            "The main database is never behind. Who has to read from there, and who can read from a copy?",
+            "Divide 260 by what one database can answer, and leave some room. Then change where people read their own change from",
           ],
         },
         {
           kind: "write",
-          title: "Who reads where",
+          title: "Choose the main database or a copy",
           prompt:
-            'Somebody who changed something less than `BEHIND` seconds ago reads from the main database, and everybody else from a copy. `changed` is a `Map` with the last change of each visitor. Write the inside of `readFrom`, so it gives back `"main"` or `"copy"`. With more servers that time goes in a cookie or another shared place, just like a login',
+            '`changed` is a `Map` with the second at which each visitor last changed something. Write the inside of `readFrom`. For the visitor `who`, at the second `now`, return `"main"` when their last change was less than `BEHIND` seconds ago, and `"copy"` in all other cases. A visitor who never changed anything isn\'t in the `Map`. With more servers you\'d keep this in a shared place or a cookie, just like a login',
           lang: "js",
           before:
             'const BEHIND = 5\nconst changed = new Map()\nchanged.set("Ana", 100)\nchanged.set("Budi", 40)\n\nfunction readFrom(who, now) {',
@@ -701,95 +709,95 @@ export const intermediate = defineLevel({
           expected: "main\ncopy\ncopy",
           cases: [
             {
-              when: "it's exactly long enough ago",
+              when: "the change was exactly 5 seconds ago",
               after:
                 '}\n\nconsole.log(readFrom("Ana", 105))\nconsole.log(readFrom("Ana", 104))',
               expected: "copy\nmain",
             },
             {
-              when: "the clock just started",
+              when: "the change was in the first few seconds",
               after:
                 '}\n\nconsole.log(readFrom("Siti", 2))\nchanged.set("Siti", 2)\nconsole.log(readFrom("Siti", 3))',
               expected: "copy\nmain",
             },
           ],
           hints: [
-            "Siti never changed anything. So first look if there's something in changed at all",
-            "How long ago was it? That's now minus what changed has for them",
+            "Siti never changed anything, so first check if the visitor is in changed at all",
+            "How many seconds ago was the change? Subtract the second in changed from now",
             'When changed.has(who) and now - changed.get(who) is less than BEHIND, return "main". Otherwise return "copy"',
           ],
         },
         {
           kind: "sort",
-          title: "Which one do you ask",
+          title: "Decide where each page reads from",
           question:
-            "The copies can be a few seconds behind. Where does each of these read?",
+            "The copies can be a few seconds behind. For which of these is a copy good enough?",
           groups: ["A copy is fine", "The main one"],
           items: [
             {
               text: "The list of all shows of this week",
               group: 0,
-              why: "A visitor can't tell that it's two seconds old",
+              why: "It doesn't matter to a visitor if the list is two seconds old",
             },
             {
-              text: "If this ticket was used at the gate already",
+              text: "Whether this ticket was already used at the gate",
               group: 1,
-              why: "Two friends with one ticket walk in within a second of each other. And checking and using it has to be one step there",
+              why: "Two friends could use one ticket right after each other. Checking a ticket and marking it as used also has to be one step",
             },
             {
               text: "Your own profile, right after you saved it",
               group: 1,
-              why: "Seeing the old one, you'd think it didn't work and save again",
+              why: "If you see the old profile, you'll think that saving failed, and you save it again",
             },
             {
               text: "The number of visitors on the organizers' dashboard",
               group: 0,
-              why: "They look at the trend. A few seconds don't change that",
+              why: "They want to see if it goes up or down, and a few seconds don't change that",
             },
             {
-              text: "What's left on a fair card, just before you take money off it",
+              text: "How much money is on a fair card, just before you take some off",
               group: 1,
-              why: "Deciding with an old amount lets somebody spend it twice. There too, checking and taking it off is one step",
+              why: "With an old amount, somebody could spend the same money twice. Checking it and taking it off also has to be one step",
             },
             {
-              text: "A photo of yesterday that somebody opens from a link",
+              text: "A photo from yesterday that somebody opens from a link",
               group: 0,
-              why: "It hasn't changed in a day, so every place has the same",
+              why: "It hasn't changed since yesterday, so all the databases have the same one",
             },
           ],
-          hint: "Is something decided with this answer, or would somebody think it went wrong?",
+          hint: "Is something decided with this answer? Or would somebody think that saving failed?",
         },
         {
           kind: "essay",
-          title: "It didn't save",
+          title: "Explain why a change seemed to fail",
           question:
-            'A visitor writes: "I changed my name three times, and it only worked the third time." In the database you see three changes, and all of them went well. There are two copies to read from. What happened, and what would you change?',
+            'A visitor writes: "I changed my name three times, and it only worked the third time." In the main database you see three changes, and all of them were saved. There are two copies to read from. What happened, and what would you change?',
           points: [
-            "All three changes were saved in the main database, but the page was read from a copy that was still behind, so they saw the old name",
-            "Let people read their own change from the main database for a short time after they changed something, or show what they just typed",
-            "Not everybody has to read from the main one, because then the copies are for nothing. For others it's fine to see the change a moment later",
+            "All three changes were saved in the main database, but the page read from a copy that was still behind, so the visitor saw the old name",
+            "Let people read their own change from the main database for a short time after they changed something, or show them what they just typed",
+            "Don't let everybody read from the main one, because then the copies have no use. For others it's fine to see the change a moment later",
           ],
           sample:
-            "It worked every time. The change goes to the main database, and the page after it is read from a copy that's a second behind. So they saw the old name and tried again. The third time the copy happened to be up to date. I'd send people who just changed something to the main database for a few seconds. Everybody else keeps reading from the copies, or the main one gets too busy again. If they see the new name a second later, nobody minds.",
+            "The change worked every time. It was saved in the main database, but the next page read from a copy that was about a second behind. So the visitor saw the old name and tried again. The third time, the page happened to read from a copy that was up to date. I'd let people who just changed something read from the main database for a few seconds. Everybody else can keep reading from the copies, or the main one gets too much work again. It's no problem when other people see the new name a second later.",
         },
       ],
     },
     {
       slug: "when-the-copy-is-gone",
-      title: "When the copy is gone",
-      summary: "Why a cache can bring the database down",
+      title: "Cache stampedes",
+      summary: "Protect the database when the copies in a cache run out",
       blocks: [
         {
           kind: "read",
-          title: "The board gets wiped",
-          body: "The board with the shows is wiped every 10 minutes, and written again. On a quiet evening one clerk walks to the big book for that. On a busy one, everybody asks while the board is empty, and all the clerks run for the same page. That's a cache stampede. The database was fine while the cache did the work, so nobody saw it coming.",
+          title: "An empty cache sends everybody to the database",
+          body: "A cache throws its copy away after some time, so nobody gets an answer that's too old. The next request finds nothing, asks the database, and saves the new answer.\n\nOn a quiet evening that's one question. But say 280 people a second open the same page, and the database needs 2 seconds to make it. Then about 560 requests come in while there's no copy, and all of them ask the database the same thing. That's called a cache stampede. The database gets far more than it can handle.\n\nIt helps when one request asks, and the others wait for its answer. In the drawing, the board is the cache, the clerks are requests, and the turtle is the database.",
           figure: "wiped",
         },
         {
           kind: "load",
-          title: "Every ten seconds",
+          title: "Handle a cache that runs out every 10 seconds",
           prompt:
-            "Three pages, 280 people a second, and the database needs 2 seconds to work one out. The cache keeps them for 10 seconds. Look at what happens every time it's empty. When a copy is missing, you can also send one request to the database and let the others wait for that answer",
+            "280 people a second open three pages, and the database needs 2 seconds to make one page. The cache keeps each page for 10 seconds. Run it, and look at what happens every time the copies run out. You can change how long the cache keeps a page, and what happens when a copy is missing: every request asks the database, or one request asks while the others wait. Change the design until every goal is reached",
           world: {
             seconds: 90,
             crowd: [
@@ -811,16 +819,16 @@ export const intermediate = defineLevel({
           ],
           solution: { cache: 10, together: 1 },
           hints: [
-            "Look at the line. When does it grow, and what's that the same as?",
-            "In the 2 seconds without a copy hundreds of people ask the same thing. How many of them does the database really have to answer?",
-            "Let one ask for all. Then the cache can keep pages for 10 or 30 seconds",
+            "Look at the graph with the waiting requests. When does it go up, and what happens in the cache at that moment?",
+            "In the 2 seconds without a copy, hundreds of people ask for the same page. How often does the database really have to make it?",
+            "Keeping pages longer only makes it happen less often. Change what happens when a copy is missing, and check that the pages don't get too old",
           ],
         },
         {
           kind: "write",
-          title: "One asks for all",
+          title: "Let one request ask for all",
           prompt:
-            "`database(page)` takes 2 seconds. When somebody asks for a `page` that's already on its way, let them wait for that same answer. Write the inside of `load`. `coming` is a `Map` of promises. When it's over, take the page out again with `coming.delete(page)`, also when the database failed, or that error stays forever. `promise.finally(go)` calls `go` in both cases",
+            "`database(page)` returns a promise, and takes 2 seconds. Write the inside of `load`: return the answer for `page`. When somebody else has already asked for the same page and is still waiting, use that same promise, and don't ask the database again. `coming` is a `Map` for the promises that aren't done yet, with the page as the key. Remove a promise when it's done, also when the database failed, because the next request has to be able to ask again. `coming.delete(page)` removes one, and `promise.finally(go)` calls the function `go` in both cases",
           lang: "js",
           before:
             'let asked = 0\nasync function database(page) {\n  asked = asked + 1\n  await new Promise((done) => setTimeout(done, 2000))\n  return page + " " + asked\n}\n\nconst coming = new Map()\n\nasync function load(page) {',
@@ -831,7 +839,7 @@ export const intermediate = defineLevel({
           expected: "shows 1, shows 1, shows 1\nasked 1",
           cases: [
             {
-              when: "they want different pages",
+              when: "visitors want different pages",
               after:
                 '}\n\nawait Promise.all([load("shows"), load("map"), load("map")])\nconsole.log("asked", asked)',
               expected: "asked 2",
@@ -852,55 +860,55 @@ export const intermediate = defineLevel({
             },
           ],
           hints: [
-            "You can keep a promise in a Map before it's done, and many can await the same one",
-            "Put database(page) in coming without await. If you await first, the second visitor finds an empty Map",
-            "If coming doesn't have the page, put database(page).finally(() => coming.delete(page)) in it. Then return coming.get(page)",
+            "A promise can go in a Map before it's done, and many requests can wait for the same promise",
+            "Put the promise of database(page) in coming without await. If you wait first, the second visitor finds an empty Map",
+            "If coming doesn't have the page, set it to database(page).finally(() => coming.delete(page)). After that, return coming.get(page)",
           ],
         },
         {
           kind: "quiz",
-          title: "All at the same second",
+          title: "5,000 copies that run out together",
           question:
-            "At 8 o'clock you fill the cache with 5,000 popular pages, and each is kept for exactly 10 minutes. Only one request for each page may go to the database. What happens at 8:10?",
+            "At 8:00 you fill the cache with 5,000 popular pages, and it keeps each of them for exactly 10 minutes. For each page, only one request can go to the database. What happens at 8:10?",
           options: [
-            "Nothing special, because only one request for each page gets through",
-            "They all run out at once, so up to 5,000 questions",
-            "The cache sees that it's busy, and keeps them a bit longer",
+            "Nothing special, because only one request for each page goes through",
+            "All copies run out at once, so the database can get 5,000 questions",
+            "The cache notices that it's busy, and keeps the pages a bit longer",
           ],
           answer: 1,
-          why: "One per page is still 5,000 pages. Give each a slightly different time, like 10 minutes plus or minus a random bit, and they run out spread over a few minutes. Many sites also keep showing the old copy while one request gets the new one, so nobody has to wait",
+          why: "One question for each page is still 5,000 questions for 5,000 pages, and they all come at about the same moment. So give every page a slightly different time, for example 10 minutes plus or minus a random part. Then they run out one after the other. Many sites also keep showing the old copy while one request gets the new one, so nobody has to wait",
         },
         {
           kind: "quiz",
-          title: "After the restart",
+          title: "The cache restarts and is empty",
           question:
-            "The cache has 500,000 different pages, and answers 95 of 100 questions. The database does the other 5, and is 50% busy with that. Then the cache restarts, and it's empty. What does the database get?",
+            "A cache has 500,000 different pages, and answers 95 of every 100 questions. The database answers the other 5, and that keeps it 50% busy. Then the cache restarts, and it's empty. How much work does the database get?",
           options: [
-            "Twenty times as much, which is ten times what it can do",
-            "A bit more for a second, and then the cache is full again",
-            "The same as before, because a cache only makes things quicker",
+            "20 times as much, and that's 10 times what it can do",
+            "A bit more for a second, until the cache is full again",
+            "As much as before, because a cache only makes things faster",
           ],
           answer: 0,
-          why: "From 5 to 100 is twenty times as much, for a database that was at 50% already. It can't answer, and then the cache can't fill either. A cache you can't do without isn't an extra anymore. It's a part that can take everything down, so let people in slowly after a restart",
+          why: "First it got 5 of every 100 questions, and now it gets all 100, so 20 times as many. 5 was already 50% of what it can do, so 100 is 1,000%. It can't answer, so the cache doesn't fill up either. The app can't work without this cache anymore, so plan for a restart. For example, let people in slowly until the cache has filled up again",
         },
       ],
     },
     {
       slug: "checkpoint-intermediate",
-      title: "The ticket sale",
-      summary: "50,000 people at ten o'clock for 8,000 tickets",
+      title: "The big ticket sale",
+      summary: "Change a design so it survives 50,000 people at ten o'clock",
       checkpoint: true,
       blocks: [
         {
           kind: "read",
-          title: "Ten o'clock sharp",
-          body: "The most famous band in the country plays at the night fair. There are 8,000 tickets, and the sale starts tomorrow at 10:00. About 50,000 people will be there on the second. Last year the site went down for an hour, some people paid twice, and one seat was sold to three families. You get one day to change the design.",
+          title: "Last year the sale went wrong",
+          body: "The most famous band in the country is going to play at the night fair. There are 8,000 tickets, and the sale starts tomorrow at 10:00. About 50,000 people will open the site at that moment.\n\nLast year the site was down for an hour. Some people paid twice, and one seat was sold to three families.\n\nYou have one day to change the design. In this checkpoint you write the code that sells a seat, and test the design with a busy crowd and a server that breaks. Then you look at what happens during the sale, and explain to the band's manager why some fans have to try again later.",
         },
         {
           kind: "write",
-          title: "Sell a seat",
+          title: "Sell each seat only once",
           prompt:
-            'Write the inside of `sell`. The same request can arrive twice, with the same `id`, and then the answer has to be the same as the first time. A seat goes to the first one who asks: give back `"yours"`, or `"taken"` for everybody after that. `sold` has the buyer of each seat, and `answers` is for what was said to each `id`',
+            'Write the inside of `sell`. A request has an `id`, a `seat` and a `buyer`. The first one who asks for a seat gets it: save the buyer in `sold`, with the seat as the key, and return `"yours"`. For a seat that\'s sold already, return `"taken"`. The same request can also arrive twice, with the same `id`. Then change nothing, and return the same answer as the first time. Keep the answers in `answers`, with the `id` as the key',
           lang: "js",
           before:
             "const sold = new Map()\nconst answers = new Map()\n\nfunction sell({ id, seat, buyer }) {",
@@ -911,29 +919,29 @@ export const intermediate = defineLevel({
           expected: "yours\ntaken\nyours\nAna",
           cases: [
             {
-              when: "a no arrives twice, and the seat came free in between",
+              when: "a refused request arrives twice, and the seat became free in between",
               after:
                 '}\n\nsell({ id: "a1", seat: 3, buyer: "Ana" })\nconsole.log(sell({ id: "b1", seat: 3, buyer: "Budi" }))\nsold.delete(3)\nconsole.log(sell({ id: "b1", seat: 3, buyer: "Budi" }), sold.size)',
               expected: "taken\ntaken 0",
             },
             {
-              when: "the same person really asks a second time",
+              when: "the same person makes a second, new request",
               after:
                 '}\n\nconsole.log(sell({ id: "c1", seat: 5, buyer: "Siti" }))\nconsole.log(sell({ id: "c2", seat: 5, buyer: "Siti" }))',
               expected: "yours\ntaken",
             },
           ],
           hints: [
-            "First: have you answered this request before?",
-            "If not, look if the seat is sold. Whatever you answer, write it down under the id",
-            "If answers.has(id), return that. If sold doesn't have the seat, put the buyer in and say yours, otherwise taken. Keep the answer in answers, and return it",
+            "What do you have to check before anything else? The same request can come in again",
+            "When the id is new, check if the seat is sold. Whatever the answer is, save it under the id before you return it",
+            "If answers.has(id), return answers.get(id). If sold doesn't have the seat, save the buyer, and the answer is yours. Otherwise it's taken. Save the answer in answers and return it",
           ],
         },
         {
           kind: "load",
-          title: "The dress rehearsal",
+          title: "Test the design before the sale",
           prompt:
-            "You rehearse with a small part of the crowd: 500 people a second. Fifteen in a hundred buy something, and every ticket is a slow job. At second 30 a server dies, and the balancer notices after 5 seconds. Make sure that whoever gets in is helped quickly, and don't send away more people than you have to. For the real sale there's also a waiting room in front",
+            "You test with a small part of the crowd: 500 people a second at the busiest moment. 15 out of 100 buy a ticket, and every ticket is a slow job. At second 30 a server breaks, and the balancer notices after 5 seconds. Change the design until every goal is reached. Everybody who gets in has to be helped quickly, but don't refuse more people than you have to. In the real sale there's also a waiting room in front of the site",
           world: {
             seconds: 120,
             crowd: [
@@ -974,58 +982,58 @@ export const intermediate = defineLevel({
           ],
           solution: { limit: 250, servers: 4, cache: 2, workers: 2 },
           hints: [
-            "Change one thing at a time, and look at what's full. There are three problems on top of each other: the crowd, the slow jobs and the database",
-            "Only let in what the servers can do after one of them died. And the pages are the same for everybody, so even a cache of 2 seconds helps the database a lot",
-            "Let 250 in, with four servers, a cache of 2 seconds and two workers",
+            "There are three problems at once: too many people, slow jobs, and a database that gets full. Change one thing at a time, and look at which part is full after each run",
+            "Don't let in more than the servers can do after one of them breaks. The pages are the same for everybody, so even a cache that keeps them for a very short time takes most of the work away from the database",
+            "Choose the limit first. Then work out how many servers it takes, and add one that may break. After that, choose the shortest cache time, and add workers until the last ticket is ready in time",
           ],
         },
         {
           kind: "sort",
-          title: "An hour later",
+          title: "Decide what needs attention",
           question:
-            "It's 11:00, and you see these things. Which ones are part of the plan?",
-          groups: ["Part of the plan", "Wake somebody up"],
+            "It's 11:00, an hour into the sale, and you see these things. Which ones belong to the design, and which ones are a real problem?",
+          groups: ["Works as designed", "Fix it now"],
           items: [
             {
               text: "One in three visitors reads: it's busy, try again in 20 seconds",
               group: 0,
-              why: "That's the limiter. Everybody behind it gets a quick answer",
+              why: "That's the rate limit. The people who do get in are helped quickly because of it",
             },
             {
-              text: "The oldest email on the queue is 40 minutes old, and at 10:45 it was 25",
+              text: "The oldest email in the queue is 40 minutes old, and at 10:45 it was 25",
               group: 1,
-              why: "The workers don't keep up. By tonight people stand at the gate without their ticket",
+              why: "In 15 minutes it got 15 minutes older, so the workers don't keep up. People could arrive without their ticket",
             },
             {
-              text: "The number of free seats on the first page is 3 seconds behind",
+              text: "The number of free seats on the first page is 3 seconds old",
               group: 0,
-              why: "It's from a cache. What counts is checked when somebody really buys",
+              why: "That number comes from a cache. The seat itself is checked when somebody buys it",
             },
             {
-              text: "The same payment message came in twice, and the second one did nothing",
+              text: "A payment message came in twice, and the second one changed nothing",
               group: 0,
-              why: "Messages do come again sometimes, and the id did its job",
+              why: "A queue can deliver a message twice, and thanks to the id nobody pays twice",
             },
             {
-              text: "The names of Siti and Dodi are both on a ticket for seat 212",
+              text: "There are two tickets for seat 212, one for Siti and one for Dodi",
               group: 1,
-              why: "The check and the writing aren't one step somewhere. It'll happen again",
+              why: "Somewhere, checking the seat and saving it are still two steps, so it can happen again",
             },
           ],
-          hint: "Did you choose this on purpose, or can't you explain it to a visitor?",
+          hint: "Did you choose this when you made the design, or would you have to apologize for it to a visitor?",
         },
         {
           kind: "essay",
-          title: "Tell the band",
+          title: "Explain the sale to the band's manager",
           question:
-            "The band's manager asks: \"Why do some fans get a 'try again later' when we pay you for a site that works?\" Explain it so that somebody without a computer background gets it. And say what you do so nobody pays twice and no seat is sold twice.",
+            "The band's manager asks: \"Why do some fans get 'try again later', when we pay you for a site that works?\" Explain it in words that somebody without a computer background understands. Also say what you do so that nobody pays twice, and no seat is sold twice.",
           points: [
-            "Letting everybody in at once means nearly nobody gets an answer, so a part is asked to come back, and the rest can really buy",
-            "Nobody pays twice, because every order has an id of its own and a repeat with the same id does nothing",
-            "No seat is sold twice, because the database checks that the seat is free and writes down the name in one step",
+            "If everybody gets in at once, nearly nobody gets an answer. So some people are asked to come back, and the others can really buy",
+            "Nobody pays twice, because every order has its own id, and a repeat with the same id does nothing",
+            "No seat is sold twice, because the database checks that the seat is free and saves the name in one step",
           ],
           sample:
-            "At ten o'clock far more people come than the site can help in one second. If we let them all in, everybody waits, everybody gives up and nobody buys, like last year. So we let in as many as we can really help, and tell the others right away to try again in a moment. All tickets still get sold. Every order gets its own number, before anybody presses Pay. If the same one arrives twice, we see that number and don't charge again. And the seat gets a name only if it's still empty at that very moment, in one step, so the second one always hears that it's gone.",
+            "At ten o'clock, far more people come than the site can help in one second. If we let them all in, everybody has to wait so long that they give up, and then nobody buys anything. That's what happened last year. So we let in as many people as we can really help, and we tell the others right away to try again in a moment. All the tickets still get sold. Nobody pays twice, because every order gets its own number before the fan presses Pay. If the same order comes in again, we recognize the number and don't charge again. And no seat is sold twice, because the site checks that a seat is free and saves the name in one step. So the second fan always hears that the seat is gone.",
         },
       ],
     },
