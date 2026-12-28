@@ -752,3 +752,7 @@ Code and what it prints stay in English, comments in code are translated. When a
   - The line that says what a path is about is on phones too. "Passkeys" alone means nothing to someone new.
   - A path in Python says before the first lesson that it downloads 5 MB, and stops saying it once someone has started.
   - A name one letter off from something the browser has gets "Did you mean console?". Only names nobody would pick for a variable, so `cost` never becomes `const`.
+- 2026-12-28, the first hour: two readers who had never programmed did the first lessons of JavaScript and Python. The fixes are the agent's pick.
+  - A checkpoint opened before its lessons still gives no hints, but it links to the first lesson that isn't done. Someone stuck needs a way out that isn't the back button.
+  - On a phone the bottom bar hides while typing, and comes back once the step is right. Before, a solved step looked like it had no way on.
+  - The line in a Python error is the line on screen, so given code that ends in an empty line isn't counted.

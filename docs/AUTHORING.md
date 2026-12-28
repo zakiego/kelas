@@ -91,6 +91,7 @@ A checkpoint is one small, real job that needs the level's lessons together. It'
 - A figure is a drawn scene that acts out the analogy in the text, not boxes with labels. The rules are in DESIGN.md under Auth scenes and Hashing scenes.
 - It only moves when the learner presses its button, one step per press, and every step is a clear still picture too.
 - Not every lesson needs one. Draw the idea people get wrong.
+- A figure from another path can teach the wrong rule. The boxes that refuse the wrong type are right in TypeScript, and in JavaScript every box takes every value.
 - Before it ships, show someone only the pictures and ask what happens.
 - A path's figures go in their own file, so other paths don't download them. See the README.
 

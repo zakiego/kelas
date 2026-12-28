@@ -24,6 +24,7 @@ import {
 import { useDraft } from "@/hooks/use-draft"
 import { useLang, useUi, useWords } from "@/i18n"
 import { LoadChart } from "./load-chart"
+import { NoHints } from "./no-hints"
 import { words } from "./load-words"
 import { RunKeyTip, useRunKey } from "./run-key"
 import { RichText } from "./snippet"
@@ -408,7 +409,7 @@ export function LoadStep({
             className="flex flex-col items-start gap-2 text-[0.8125rem] text-muted-foreground"
             aria-live="polite"
           >
-            {solo && <p>{ui.write.noHints}</p>}
+            {solo && <NoHints />}
             {hints.slice(0, solo ? 0 : wrongs.length).map((hint, i) => (
               <p key={i}>
                 <span className="font-semibold text-foreground">

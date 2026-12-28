@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button"
 import { useDraft } from "@/hooks/use-draft"
 import { useUi } from "@/i18n"
 import { GivenRepo } from "./given-repo"
+import { NoHints } from "./no-hints"
 import { GivenTables } from "./rows-table"
 import { CodeSnippet, RichText } from "./snippet"
 import type { SortBlock as Block } from "@/lessons/types"
@@ -344,7 +345,7 @@ export function SortBlock({ block, draftKey, done = false, ...props }: Props) {
             aria-live="polite"
           >
             {solo
-              ? wrongs.length > 0 && ui.write.noHints
+              ? wrongs.length > 0 && <NoHints />
               : wrongs.length >= HINT_AT && block.hint}
           </p>
         </div>

@@ -4,7 +4,7 @@ import type { ComponentType } from "react"
 // its level uses, so put a new level's figures in a file of their own. A name exists only
 // once, because a lesson has nothing else to say which drawing it means.
 export const FIGURES = {
-  basics: ["box", "shelf"],
+  basics: ["seal", "box", "shelf"],
   hashing: ["fingerprint", "same", "change", "one-way", "letters", "buckets"],
   tables: ["pile", "collide", "look-up"],
   jwt: ["token", "check-token"],

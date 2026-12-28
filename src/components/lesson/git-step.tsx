@@ -18,6 +18,7 @@ import { sameStart, suggestGit } from "@/lib/suggest-git"
 import type { GitBlock } from "@/lessons/types"
 import { cn } from "@/lib/utils"
 import { useLeaveKey } from "./leave-key"
+import { NoHints } from "./no-hints"
 import { plain } from "./code-editor"
 import { noteWords, words, type GitWords } from "./git-words"
 import type { Kept } from "./kept"
@@ -492,7 +493,7 @@ export function GitStep({
           className="flex scroll-mb-28 flex-col items-start gap-2 text-[0.8125rem] text-muted-foreground split:col-start-1"
           aria-live="polite"
         >
-          {solo && <p>{ui.write.noHints}</p>}
+          {solo && <NoHints />}
           {block.hints.slice(0, solo ? 0 : wrongs.length).map((hint, i) => (
             <p key={i}>
               <span className="font-semibold text-foreground">

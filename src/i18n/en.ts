@@ -203,7 +203,7 @@ export const en = {
     replay: "Replay",
     leave: "Leave lesson",
     progress: "Lesson progress",
-    noHelp: "You're here before the lessons, so there are no hints",
+    noHelp: "You skipped lessons to get here, so there are no hints",
     selectToAsk: "Select text to ask about it",
     codeLang: "Programming language",
     kinds: {
@@ -279,6 +279,7 @@ export const en = {
       "Part of the app didn't load, so this try doesn't count. Check your connection and press Run again",
     hint: (n: number) => `Hint ${n}.`,
     noHints: "Stuck? The lessons before this one teach it",
+    goTo: (lesson: string) => `Go to ${lesson}`,
     // NumPy is a part that only some lessons need.
     pythonLoading: {
       python: (percent: string) =>

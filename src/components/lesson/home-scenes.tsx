@@ -25,8 +25,8 @@ import {
 } from "./scene-kit"
 
 const BOXES = [
-  { label: "name", type: "string" },
-  { label: "age", type: "number" },
+  { label: "name", type: "string", word: "const" },
+  { label: "age", type: "number", word: "let" },
 ] as const
 
 const VALUES = [
@@ -58,8 +58,16 @@ const valueOf = (id: ValueId) => VALUES.find((v) => v.id === id)!
 // Hands-on: the learner drags each value into a box, or picks a value (tap or
 // Enter) and then a box. A value of the wrong type bounces back and the box
 // says why.
-export function BoxFigure() {
-  const t = useWords(words).box
+export const BoxFigure = () => <Boxes />
+
+// The same boxes before there are types: any value fits. A const box is sealed after the
+// first one, and a let box swaps it.
+export const SealFigure = () => <Boxes sealed />
+
+function Boxes({ sealed = false }: { sealed?: boolean }) {
+  const all = useWords(words)
+  const t = all.box
+  const seal = all.seal
   const [slots, setSlots] = useState<Slots>(EMPTY)
   const [note, setNote] = useState<Note | null>(null)
   const [picked, setPicked] = useState<ValueId | null>(null)
@@ -74,10 +82,18 @@ export function BoxFigure() {
   const drag = useRef<Drag | null>(null)
   const dragged = useRef(false)
 
+  const shut = (box: BoxLabel) =>
+    sealed &&
+    BOXES.find((b) => b.label === box)!.word === "const" &&
+    !!slots[box]
+  const refuses = (id: ValueId, to: BoxLabel) =>
+    sealed ? shut(to) : valueOf(id).type !== typeOf(to)
+
   const holder = (id: ValueId) =>
     BOXES.find((b) => slots[b.label] === id)?.label ?? null
   const loose = VALUES.filter((v) => !holder(v.id))
-  const done = slots.age === "30" && slots.name !== null
+  const done =
+    slots.name !== null && (sealed ? slots.age !== null : slots.age === "30")
   const touched = note !== null || slots.name !== null || slots.age !== null
 
   // Focus moves after React has painted the new layout.
@@ -118,15 +134,20 @@ export function BoxFigure() {
   const place = (id: ValueId, to: BoxLabel | null, el?: HTMLElement) => {
     snapshot()
     if (el) el.style.transform = ""
-    const v = valueOf(id)
     const from = holder(id)
     if (to === from) return
+    // Nothing goes out of a sealed box either.
+    if (from && shut(from)) {
+      shake(from)
+      setNote({ id, to: from, bad: from })
+      return
+    }
     if (to === null) {
       setSlots((s) => ({ ...s, [from!]: null }))
       setNote(null)
       return
     }
-    if (v.type !== typeOf(to)) {
+    if (refuses(id, to)) {
       shake(to)
       setNote({ id, to, bad: to })
       return
@@ -248,7 +269,7 @@ export function BoxFigure() {
     endDrag()
     place(picked, to)
     // A rejected value stays in the tray: send focus back to it.
-    const back = valueOf(picked).type !== typeOf(to) ? picked : null
+    const back = refuses(picked, to) ? picked : null
     setPicked(null)
     if (keyboard)
       focusLater(() =>
@@ -279,6 +300,12 @@ export function BoxFigure() {
 
   const noteText = ({ id, to, bad, out }: Note) => {
     const { text, type } = valueOf(id)
+    if (sealed) {
+      if (bad) return seal.sealed(bad, valueOf(slots[bad]!).text)
+      return out
+        ? seal.swapped(to, text, valueOf(out).text)
+        : seal.first(text, to)
+    }
     if (bad) return t.wrong(text, type, bad)
     return out
       ? t.replaces(text, type, valueOf(out).text)
@@ -286,11 +313,11 @@ export function BoxFigure() {
   }
   const caption = picked
     ? t.pick(valueOf(picked).text)
-    : note && (note.bad || !done)
+    : note && (note.bad || note.out || !done)
       ? noteText(note)
       : done
-        ? t.done
-        : t.start
+        ? (sealed ? seal : t).done
+        : (sealed ? seal : t).start
 
   const grabbed = (id: ValueId) =>
     cn(
@@ -355,7 +382,13 @@ export function BoxFigure() {
                 }}
                 className="relative h-[7.75rem] w-[7rem]"
               >
-                <Carton hole={b.type} label={b.label} lit={lit} />
+                <Carton
+                  // Anything fits through the big hole.
+                  hole={sealed ? "number" : b.type}
+                  mark={sealed ? b.word : b.type}
+                  label={b.label}
+                  lit={lit}
+                />
                 {v && (
                   <span
                     data-flip={v.id}
@@ -419,7 +452,9 @@ export function BoxFigure() {
               className={cn(grabbed(v.id), "rounded-sm", ring)}
               aria-pressed={picked === v.id}
               aria-label={
-                note?.id === v.id && note.bad ? `${v.text}, ${t.noFit}` : v.text
+                note?.id === v.id && note.bad
+                  ? `${v.text}, ${(sealed ? seal : t).noFit}`
+                  : v.text
               }
               onClick={(e) => onPick(v.id, e.detail === 0)}
               onKeyDown={unpick}
@@ -500,10 +535,13 @@ const Thing = ({
 // A closed box with one hole in its lid: a slot for text, a square for a number.
 const Carton = ({
   hole,
+  mark,
   label,
   lit,
 }: {
   hole: Value["type"]
+  // What's written under the name.
+  mark: string
   label: string
   lit: boolean
 }) => (
@@ -556,7 +594,7 @@ const Carton = ({
       </Label>
     </g>
     <Label at={[56, 107]} size={14} fill={ink.dark} mono>
-      {hole}
+      {mark}
     </Label>
   </svg>
 )

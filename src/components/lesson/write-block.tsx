@@ -11,6 +11,7 @@ import { CheckIcon, PlayIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 import { LiveBuckets } from "./bucket-board"
+import { NoHints } from "./no-hints"
 import { CodeEditor } from "./code-editor"
 import { GivenFile } from "./given-file"
 import type { Kept } from "./kept"
@@ -566,7 +567,7 @@ export function WriteBlock({
                       )}
                   </Fragment>
                 ))}
-              {solo && <p>{t.noHints}</p>}
+              {solo && <NoHints />}
               {hints.slice(0, solo ? 0 : wrongs.length).map((hint, i) => (
                 <p key={i}>
                   <span className="font-semibold text-foreground">

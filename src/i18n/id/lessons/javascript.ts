@@ -91,7 +91,7 @@ export const javascript: LessonTexts["paths"]["javascript"] = {
       blocks: [
         {
           title: "Isi titik-titiknya",
-          body: "Template string itu seperti formulir surat yang masih ada bagian kosongnya. Tulis di dalam backtick, lalu masukkan nilai ke tiap bagian kosong `${}`.",
+          body: "Template string itu seperti formulir surat yang masih ada bagian kosongnya. Tulis di dalam backtick, tanda kutip miring yang di banyak keyboard ada di sebelah angka 1, lalu masukkan nilai ke tiap bagian kosong `${}`. Kutip biasa mencetak bagian kosongnya apa adanya. `.length` setelah sebuah teks menghitung karakternya.",
         },
         {
           title: "Susun kalimat",
@@ -112,7 +112,7 @@ export const javascript: LessonTexts["paths"]["javascript"] = {
           hints: [
             "Setiap string tahu jumlah karakternya sendiri",
             "Ambil jumlah huruf tiap nama, lalu tambahkan keduanya",
-            "Satu length ditambah length yang lain, di dalam console.log",
+            "first.length itu hitungan pertama. Tambahkan yang satunya, di dalam console.log",
           ],
         },
         {
@@ -129,7 +129,7 @@ export const javascript: LessonTexts["paths"]["javascript"] = {
       blocks: [
         {
           title: "Kalau ini, lakukan itu",
-          body: "`if` itu seperti pertigaan jalan: kalau syaratnya benar, kode lewat jalan yang satu, kalau tidak, `else` lewat jalan yang lain. `===` mengecek apakah dua nilai sama, `>=` apakah yang pertama sama besar atau lebih besar. Untuk jalan ketiga, taruh `else if (...)` di tengahnya. Kalau yang ikut `if` cuma satu baris, kurung kurawalnya boleh tidak ada.",
+          body: "`if` itu seperti pertigaan jalan: kalau syaratnya benar, kode lewat jalan yang satu, kalau tidak, `else` lewat jalan yang lain. Kurung kurawal `{ }` berisi apa yang terjadi di tiap jalan, dan satu baris boleh tanpa itu. `===` mengecek apakah dua nilai sama, dan `>=` apakah yang pertama sama besar atau lebih besar. Butuh jalan ketiga? Taruh `else if` di tengahnya.",
         },
         {
           title: "Kadang jalan, kadang tidak",

@@ -77,7 +77,7 @@ export const javascript = definePath({
               kind: "read",
               title: "A labeled box",
               body: "A variable is a box with a label on it. Put a value in once with `const`, or use `let` when you plan to swap what's inside later. With a comma, `console.log` prints two values next to each other.",
-              figure: "box",
+              figure: "seal",
               code: {
                 lang: "js",
                 src: 'const name = "Ana"\nlet score = 0\nscore = 10\nconsole.log(name, score) // Ana 10',
@@ -147,7 +147,7 @@ export const javascript = definePath({
             {
               kind: "read",
               title: "Fill in the blanks",
-              body: "A template string is like a form letter with blanks. Write it in backticks and drop a value into each `${}` blank.",
+              body: "A template string is like a form letter with blanks. Write it in backticks, the slanted quotes that are next to the 1 on many keyboards, and drop a value into each `${}` blank. Normal quotes print the blanks as they are. `.length` after a text counts its characters.",
               code: {
                 lang: "js",
                 src: 'const name = "Ana"\nconsole.log(`Hi, ${name}!`) // Hi, Ana!\nconsole.log(name.length) // 3',
@@ -172,7 +172,7 @@ export const javascript = definePath({
               hints: [
                 "Only the city and the number change. The words around them stay the same",
                 "The reading step puts a value into text with a blank. This sentence needs two of them",
-                "Use backticks around the whole sentence, and ${ } around each variable name",
+                "Use backticks around the whole sentence and no normal quotes, and ${ } around each variable name",
               ],
             },
             {
@@ -194,7 +194,7 @@ export const javascript = definePath({
               hints: [
                 "Every string knows how many characters it has",
                 "Get the count of each name, then add the two counts",
-                "It's one length plus the other, inside console.log",
+                "first.length is the first count. Add the other one to it, inside console.log",
               ],
             },
             {
@@ -216,10 +216,10 @@ export const javascript = definePath({
             {
               kind: "read",
               title: "If this, do that",
-              body: "`if` is a fork in the road: when the check is true, the code goes one way, and `else` takes the other way. `===` checks if two values are the same, `>=` if the first is as big or bigger. For a third way, put `else if (...)` in between. When only one line belongs to the `if`, it can do without the braces.",
+              body: "`if` is a fork in the road: when the check is true, code goes one way, and `else` takes the other. The curly braces `{ }` hold what happens on each way, and one line can do without them. `===` checks if two values are the same, `>=` if the first is as big or bigger. For a third way, put `else if` in between.",
               code: {
                 lang: "js",
-                src: 'const age = 20\nif (age >= 18) {\n  console.log("Welcome")\n} else {\n  console.log("Too young")\n}',
+                src: 'const age = 20\nif (age >= 18) {\n  console.log("Welcome")\n} else if (age >= 13) {\n  console.log("Bring a parent")\n} else {\n  console.log("Too young")\n}',
               },
             },
             {

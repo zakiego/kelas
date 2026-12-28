@@ -7,7 +7,7 @@ import { execFile } from "node:child_process"
 import { mkdtemp, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { loadPython, vite } from "./app.mjs"
+import { load, loadPython, vite } from "./app.mjs"
 
 const problems = []
 const same = (what, got, want) => {
@@ -238,6 +238,7 @@ const MISTAKES = [
   ['user = {"name": "Ana"}\nprint(user.name)', 2, '["name"]', '["name"]'],
   ["stop = 1\nprint(stops)", 2, "Did you mean stop?", "Maksudmu stop?"],
   ["age = 20\nif age => 18:\n    pass", 2, "= comes last", "di belakang"],
+  ["90 : 4", 1, "written as /", "ditulis /"],
   ["  print(42)", 1, "first line starts at the left", "baris pertama"],
   ["a = [1, 2]\nprint(a[len(a) / 2])", 2, "with a point", "angka desimal"],
   ["print(max(5))", 1, "has no items", "tidak punya isi"],
@@ -316,6 +317,26 @@ for (const [src, line, en, id] of MISTAKES) {
   if (!b.startsWith(`Baris ${line}`) || !b.includes(id))
     problems.push(`${JSON.stringify(src)}\n  bilang: ${b}`)
   if (process.argv.includes("--print")) console.log(`${a}\n${b}\n`)
+}
+
+// --- The line on screen ---
+
+// The empty line at the end of the given code isn't shown, so it doesn't count.
+const { gradeWrite } = await load("/src/lib/grade-write.ts")
+for (const [before, mine, line] of [
+  ["rain = 8\n", "if rain > 5\n    print(1)", 2],
+  ["rain = 8\n", "print(rain)\nprint(rian)", 3],
+  ["rain = 8", "print(rian)", 2],
+  ["def f():\n    return x\n", "f()", 2],
+  [undefined, "x = = 3", 1],
+]) {
+  const block = { kind: "write", lang: "py", before, expected: "8" }
+  const { error } = await gradeWrite(block, mine)
+  same(
+    `the line of ${JSON.stringify([before, mine])}`,
+    error?.python?.line,
+    line
+  )
 }
 
 // --- NumPy ---
