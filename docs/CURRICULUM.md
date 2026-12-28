@@ -101,6 +101,7 @@ A level's `needs` line in the app says this to the learner. It never locks anyth
 | Algorithms Advanced | Algorithms Intermediate |
 | Hash tables Intermediate | Hashing Intermediate |
 | Go Intermediate | Go Basic |
+| Go Advanced | Go Intermediate |
 | JWTs | JavaScript Basic, Hashing Basic |
 | Auth Basic | JavaScript Basic, JWTs, Hash tables Basic |
 | How the web works Intermediate | JavaScript Intermediate, How the web works Basic |
@@ -963,7 +964,24 @@ Sources: Docker's docs on [what a container is](https://docs.docker.com/get-star
 | What others may see | A capital letter opens a name to others | Hide a lock's code in a package |
 | Checkpoint: the village bank | | Move money, or say exactly why not |
 
-**Advanced, next.** It was parked until real Go could run in the browser, and now it does.
+**Advanced, live.** After this you can write Go that does many things at once, stops when it should, and proves it with tests.
+
+| Lesson | The one idea | After it you can |
+| --- | --- | --- |
+| One function, any type | A function is a value, and a type can be a blank | Sort by anything, and filter a list of anything |
+| A nil that isn't nil | An interface with a nil pointer in it isn't nil | Repair a check that refuses everything |
+| More hands | Start it, and wait for it | Shrink ten photos in a second |
+| Two at one blackboard | A lock around reading and writing | Repair a till that loses money |
+| From hand to hand | Both sides of a channel have to be there | Ask every shop at once |
+| Nothing more is coming | The sender closes, and several can walk one channel | Never do more than two at a time |
+| Whoever comes first | A timeout is one more case | Take the fastest of two answers |
+| Stop, all of you | A context asks, and the code has to listen | Give slow work one second |
+| Let Go check it | A table of examples, also at the edge | Write tests that catch broken copies |
+| Answer the web | A handler gets a request and writes an answer | Count visitors who come at once |
+| Speak JSON | Only capitals go out, and what comes in needs a check | Add a book over the web |
+| Checkpoint: the price watcher | | Ask every shop at once, and never wait too long |
+
+Not in it: shutting a server down without dropping anyone, errgroup, profiling and `testing/synctest`. The first belongs with Deploys. The browser has one thread, so a race doesn't show by itself. The steps about races look at whether the lock is held, and the text shows what a normal computer prints.
 
 ### How JWTs work
 
@@ -1318,7 +1336,7 @@ Each wave makes at least one track better on its own. One thread per path. Two t
 6. **React in the worker.** Live, and React in all three levels. The `html` steps and HTML and CSS Basic and Intermediate are live.
 7. **The `sql` steps** and SQL Basic, Intermediate and Advanced are live. **The `git` steps** and Git Basic and Intermediate are live. **The `docker` steps** and Docker and deploys Basic are live.
 8. **More `http` headers.** Live, and How the web works Intermediate too. Log in with another site and Passkeys are live. Web attacks Intermediate is live.
-9. **Real Go.** Live, and Go Basic and Intermediate too. Next: Go Advanced.
+9. **Real Go.** Live, and Go Basic, Intermediate and Advanced too.
 10. **Going deep.** JavaScript Advanced and Machine learning Advanced are live. How LLMs work Advanced, Algorithms Intermediate and Advanced. System design is live in all three levels.
 
 That's 25 paths and about 365 lessons with their checkpoints.
