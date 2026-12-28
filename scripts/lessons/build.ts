@@ -171,17 +171,34 @@ function withRepo(block: Block): Block {
 
 // JSON, plus what JSON doesn't have: the patterns in `needs`, and the questions an html
 // step asks its page. Those are written down as text, so they can't use anything from
-// around them.
-function toCode(value: unknown): string {
+// around them. `names` has the texts that are written down once, above the steps.
+function toCode(value: unknown, names: ReadonlyMap<unknown, string>): string {
+  const code = (v: unknown) => toCode(v, names)
   if (typeof value === "function") return `(${value})`
   if (value instanceof RegExp) return String(value)
-  if (Array.isArray(value)) return `[${value.map(toCode).join()}]`
+  if (Array.isArray(value)) return `[${value.map(code).join()}]`
   if (value && typeof value === "object")
     return `{${Object.entries(value)
       .filter(([, v]) => v !== undefined)
-      .map(([k, v]) => `${JSON.stringify(k)}:${toCode(v)}`)
+      .map(([k, v]) => `${JSON.stringify(k)}:${code(v)}`)
       .join()}}`
-  return JSON.stringify(value)
+  return names.get(value) ?? JSON.stringify(value)
+}
+
+// A given file can be in many steps of a level, like the 500 digits of machine learning.
+// Compression only looks back 32 KB, so a long text that comes up again gets a name, and
+// is downloaded once.
+const LONG = 1000
+function repeated(value: unknown) {
+  const seen = new Map<string, number>()
+  const look = (v: unknown) => {
+    if (typeof v === "string" && v.length > LONG)
+      seen.set(v, (seen.get(v) ?? 0) + 1)
+    else if (v && typeof v === "object") Object.values(v).forEach(look)
+  }
+  look(value)
+  const texts = [...seen].filter(([, n]) => n > 1).map(([text]) => text)
+  return new Map(texts.map((text, i) => [text, `text${i}`]))
 }
 
 const hasPython = (b: Block) =>
@@ -211,6 +228,7 @@ function levelFile({ lessons }: Level) {
       l.blocks.map(withRows).map(withRepo).map(colored),
     ])
   )
+  const names = repeated(steps)
   return [
     ...groups.map(
       (g, i) =>
@@ -243,7 +261,10 @@ function levelFile({ lessons }: Level) {
       ? [`export { dockerKit } from "/src/lib/docker-kit.ts"`]
       : []),
     `export const figures = { ${groups.map((_, i) => `...f${i}`).join(", ")} }`,
-    `export const steps = ${toCode(steps)}`,
+    ...[...names].map(
+      ([text, name]) => `const ${name} = ${JSON.stringify(text)}`
+    ),
+    `export const steps = ${toCode(steps, names)}`,
   ].join("\n")
 }
 
