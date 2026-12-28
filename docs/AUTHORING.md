@@ -19,14 +19,29 @@ A rule marked ✓ is checked by `pnpm check:lessons`.
 Ask what the learner does in their head. The step should ask for that and nothing else.
 
 - `write` when writing the code teaches something: a new sign, an order that matters, a piece they'll need again. It starts from an empty editor, and it's allowed to be hard.
+- `trace` when the answer is what a value is after a line: a total that grows in a loop, a copy that didn't follow, what came back from a function. See [Trace steps](#trace-steps). When the question is only what a program prints at the end, or which branch runs, it's a quiz.
 - `sort` when the answer is the same decision about several things: which of these is a label, which cookie comes along, which needs examples.
 - `quiz` when the answer is one decision with three or four believable options.
 - `load` when the answer is a design, and what happens to the people in it says if it's right. See [Designs under load](../README.md#designs-under-load).
 - `essay` when explaining it is the point.
 
-If the code is only a way to hand in the answer, it's not a `write` step. Typing `"rule"` and `"examples"` in an array in the right order is a chore, and so is a value copied from the text. A prediction ("what does this print?") is a quiz.
+If the code is only a way to hand in the answer, it's not a `write` step. Typing `"rule"` and `"examples"` in an array in the right order is a chore, and so is a value copied from the text. A prediction ("what does this print?") is a quiz, and it's a trace when the way there is what people get wrong.
 
 Swapping a `write` step for a choice never makes it easier. The options have to catch someone who half understands.
+
+## Trace steps
+
+The learner is the computer. A program runs by itself, one line at a time, and stops at some lines. There they type what a value is once that line is done.
+
+- 3 to 6 questions ✓, only at the lines where someone can be wrong. Never every round of a loop, and never a value that's written on the line itself ✓.
+- Every question catches a way of thinking that's wrong: the copy that follows, the total that starts again, `price` as a place and not a value. Write those down in `scripts/tries/traces.mjs`: at least two wrong rows, and a wrong value for every question ✓. If you can't think of one, don't ask.
+- One question should be about something that doesn't change. People expect every line to do something to the value they're asked about.
+- You never write the value. `pnpm record:traces` runs the code and saves what happened, and the check runs it again ✓. Read what it prints before you write the reasons.
+- `why` says what the line did, for someone who just got it wrong. It never has the value in it ✓. Name the variables and what happened to them, plainly.
+- A value is at most 16 characters ✓. Ask for `cart.length`, not for the whole array.
+- At most 14 lines of at most 40 characters ✓, 40 lines that run ✓, and 4 values on screen with names up to 14 letters ✓. In a function, use other names than outside it, or two values share one box.
+- Quotes and spaces never count, unless the step sets `strict` because "5" against 5 is what it teaches.
+- Give every loop `{ }`, and one statement a line.
 
 ## Sorting steps
 
@@ -62,7 +77,7 @@ Swapping a `write` step for a choice never makes it easier. The options have to 
 - A `load` step starts from a design that fails, so there's something to fix ✓. The goals pull in two directions, for example enough servers and not too many parts, so turning everything up never passes ✓. At most 4 in 10 of all designs hold ✓, and the solution holds with other people too ✓. Say in the prompt what goes wrong, not which part to change, and let the wrong idea be the first thing they try.
 - Quiz options have to be things a real beginner would believe. Each wrong one is a known mistake, not a joke.
 - Spread the right answers over the positions. In a level with four quizzes or more, no position may hold more than 60% of them ✓.
-- Quizzes and sorting steps can be passed by trying, so they never carry a level alone.
+- Quizzes, sorting steps and traces can be passed by trying, so they never carry a level alone.
 - Use an essay when explaining is the skill: a teammate to convince, a report to answer, a choice to defend. Two or three key points, each taught before this step, never a definition. One in every level is a good number.
 - Hints go idea, where to look, nearly there. None of them is the answer.
 
@@ -81,7 +96,7 @@ A checkpoint is one small, real job that needs the level's lessons together. It'
 
 - It's open from the first day, because it's also how someone skips a level. Someone who opens it before the lessons gets no hints, no "Show answer" and no Ask AI, so passing means something. In a checkpoint, reading the sample essay never finishes the step.
 - It opens with a short reading step that sets the scene: who needs what. It teaches nothing new. Words that only make sense inside Kelas, like "day pass", don't belong here.
-- At least two steps are written code or an essay ✓. At most two quizzes and sorting steps together ✓.
+- At least two steps are written code or an essay ✓. At most two quizzes, sorting steps and traces together ✓.
 - Every step is part of the same job, and later steps use what the earlier ones made.
 - Ask yourself for each lesson of the level: could someone pass without it? If so, change a step.
 - Name it after the job, not after the subject: "The shop receipt", not "JavaScript test".

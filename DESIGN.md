@@ -760,3 +760,11 @@ Code and what it prints stay in English, comments in code are translated. When a
   - The line in a Python error is the line on screen, so given code that ends in an empty line isn't counted.
   - Under what the browser says about broken JavaScript there's a sentence about the likely mistake, with the learner's own line. "Unexpected token ')'" alone made a reader distrust a bracket that was fine. What the browser says stays, because they'll meet it outside Kelas.
   - The sentence only says what's certain from the code. No guess is better than a wrong one. The rules are in `js-slips.ts`, and `check:runner` runs them over every solution to see that they say nothing there.
+- 2026-12-29, be the computer: a step where code runs line by line and the learner says what a value is now. Zaki asked for more ways to take part ("Kita perlu bikin kelas lebih interaktif deh") and picked this one and putting things in order out of five ideas ("Pilih 2 teratas"). The rest of this entry is the agent's pick, not Zaki's.
+  - The program runs by itself and only stops at the lines somebody can get wrong. Pressing a button for every line would be busy work, and asking at every line too.
+  - The question opens right under the line, not in a form below the code. So a wrong idea shows at the line it's about, and on a phone the line, the field and the keyboard fit on one screen.
+  - Every value has a box with its own color, and the question has the same color. Old values stay in the box, crossed out, like on paper. A value that doesn't exist yet, or not anymore, is a box with a dashed edge.
+  - A small computer walks from line to line. It's the learner's own part, so it's happy when the value is right.
+  - A wrong value says what the line did, never the value. After two, they can ask for it. The line stays marked in red until the end, also for a value they asked for, because those are the lines to look at again.
+  - Quotes and spaces don't count, because the idea is the value and not how to write it. After a right one the box shows how the language writes it.
+  - The values come from a real run that's saved with the lessons, so a trace works before Python or Go is downloaded.
