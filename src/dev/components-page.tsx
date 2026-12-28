@@ -1,4 +1,4 @@
-import type { ReactNode } from "react"
+import { useEffect, useState, type ComponentType, type ReactNode } from "react"
 import { useSearch } from "@tanstack/react-router"
 import { ChevronDownIcon, PlusIcon } from "lucide-react"
 import { BlockView } from "@/components/lesson/block-view"
@@ -118,6 +118,30 @@ const counted: Block = {
 }
 
 const noop = () => {}
+
+// Every drawing in every lesson, to see them next to each other: ?only=figures
+const files = import.meta.glob<{ figures: Record<string, ComponentType> }>(
+  "../components/lesson/figures/*.tsx"
+)
+function AllFigures() {
+  const [all, setAll] = useState<[string, ComponentType][]>([])
+  useEffect(() => {
+    void Promise.all(Object.values(files).map((load) => load())).then(
+      (loaded) =>
+        setAll(loaded.flatMap(({ figures }) => Object.entries(figures)))
+    )
+  }, [])
+  return (
+    <div className="flex flex-col gap-6">
+      {all.map(([name, Figure]) => (
+        <div key={name} data-figure={name}>
+          <p className="pb-1 font-mono text-xs text-muted-foreground">{name}</p>
+          <Figure />
+        </div>
+      ))}
+    </div>
+  )
+}
 
 const sections: { id: string; title: string; body: ReactNode }[] = [
   {
@@ -475,6 +499,7 @@ const sections: { id: string; title: string; body: ReactNode }[] = [
 export default function ComponentsPage() {
   const { only } = useSearch({ from: "/dev/components" })
   if (only?.includes("/")) return <LessonPreview at={only} />
+  if (only === "figures") return <AllFigures />
   const shown = only ? sections.filter((s) => s.id === only) : sections
 
   return (
