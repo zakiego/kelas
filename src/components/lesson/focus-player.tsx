@@ -349,7 +349,7 @@ export function FocusPlayer({
             </main>
 
             <LessonFooter
-              hidden={typing}
+              hidden={typing && !(stepDone && !isRead)}
               praised={stepDone && !isRead}
               canGo={canGo}
               runKey={shown && block.kind === "write"}

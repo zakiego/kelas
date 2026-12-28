@@ -9,6 +9,7 @@ import {
 import { LockIcon, XIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { FinishLink, FocusPlayer } from "@/components/lesson/focus-player"
+import { Unseen } from "@/components/lesson/no-hints"
 import { lessonsIn, useLang, useLessons, useUi } from "@/i18n"
 import { english } from "@/lessons"
 import { hasBoth, loadSteps, stepsOf } from "@/lessons/text"
@@ -138,63 +139,74 @@ function PathLesson() {
     )
   }
 
+  const todo = level.lessons.find((l) => !l.finished && l !== mine)?.lesson
+  const unseen = todo && {
+    path: path.slug,
+    lesson: todo.slug,
+    title: todo.title,
+  }
+
   return (
-    <FocusPlayer
-      blocks={stepsOf(lang, path.slug, lesson.slug, code)!}
-      code={both ? code : undefined}
-      onCode={(next) => {
-        saveCode(next)
-        setCode(next)
-      }}
-      progressKey={lesson.key}
-      initialDone={params.snapshot.progress[lesson.key] ?? []}
-      solo={solo}
-      mustPass={lesson.checkpoint}
-      onExit={toPath}
-      finishTitle={
-        !lesson.checkpoint
-          ? t.lessonComplete
-          : stats.finished
-            ? t.pathComplete
-            : t.levelPassed(name)
-      }
-      finishNote={
-        lesson.checkpoint
-          ? skipped
-            ? t.lessonsStay
-            : undefined
-          : `${path.title} · ${name} · ${ui.levels.doneOf(level.done, level.lessons.length)}`
-      }
-      next={
-        next?.lesson && next.stats.path === path ? (
-          <FinishLink
-            render={
-              <Link
-                to="/paths/$path/$lesson"
-                params={{ path: path.slug, lesson: next.lesson.slug }}
-              />
-            }
-          >
-            {next.at && !next.at.started
-              ? t.startLevel(ui.levels.names[next.at.level.id])
-              : t.next}
-          </FinishLink>
-        ) : next ? (
-          <FinishLink
-            render={
-              <Link
-                to="/paths/$path"
-                params={{ path: next.stats.path.slug }}
-                search={{ level: next.at?.level.id }}
-              />
-            }
-          >
-            {t.startPath(next.stats.path.title)}
-          </FinishLink>
-        ) : (
-          <FinishLink render={<Link to="/paths" />}>{t.findAnother}</FinishLink>
-        )
-      }
-    />
+    <Unseen value={unseen}>
+      <FocusPlayer
+        blocks={stepsOf(lang, path.slug, lesson.slug, code)!}
+        code={both ? code : undefined}
+        onCode={(next) => {
+          saveCode(next)
+          setCode(next)
+        }}
+        progressKey={lesson.key}
+        initialDone={params.snapshot.progress[lesson.key] ?? []}
+        solo={solo}
+        mustPass={lesson.checkpoint}
+        onExit={toPath}
+        finishTitle={
+          !lesson.checkpoint
+            ? t.lessonComplete
+            : stats.finished
+              ? t.pathComplete
+              : t.levelPassed(name)
+        }
+        finishNote={
+          lesson.checkpoint
+            ? skipped
+              ? t.lessonsStay
+              : undefined
+            : `${path.title} · ${name} · ${ui.levels.doneOf(level.done, level.lessons.length)}`
+        }
+        next={
+          next?.lesson && next.stats.path === path ? (
+            <FinishLink
+              render={
+                <Link
+                  to="/paths/$path/$lesson"
+                  params={{ path: path.slug, lesson: next.lesson.slug }}
+                />
+              }
+            >
+              {next.at && !next.at.started
+                ? t.startLevel(ui.levels.names[next.at.level.id])
+                : t.next}
+            </FinishLink>
+          ) : next ? (
+            <FinishLink
+              render={
+                <Link
+                  to="/paths/$path"
+                  params={{ path: next.stats.path.slug }}
+                  search={{ level: next.at?.level.id }}
+                />
+              }
+            >
+              {t.startPath(next.stats.path.title)}
+            </FinishLink>
+          ) : (
+            <FinishLink render={<Link to="/paths" />}>
+              {t.findAnother}
+            </FinishLink>
+          )
+        }
+      />
+    </Unseen>
   )
 }

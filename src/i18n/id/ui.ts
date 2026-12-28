@@ -271,6 +271,7 @@ export const ui: Ui = {
       "Ada bagian aplikasi yang gagal dimuat, jadi percobaan ini tidak dihitung. Cek koneksimu, lalu tekan Jalankan lagi",
     hint: (n) => `Petunjuk ${n}.`,
     noHints: "Bingung? Caranya ada di pelajaran sebelum ini",
+    goTo: (lesson) => `Buka ${lesson}`,
     pythonLoading: {
       python: (percent) =>
         `Mengambil Python, ${percent}%. Ukurannya 5 MB, dan cuma sekali ini`,
