@@ -75,6 +75,7 @@ const CALLS = {
   toHaveBeenCalledOnce: (calls) => [calls.length === 1, "testCalls", 1, calls.length],
   toHaveBeenCalledTimes: (calls, n) => [calls.length === n, "testCalls", n, calls.length],
   toHaveBeenCalledWith: (calls, ...want) => [calls.some((c) => same(c, want)), "testCalledWith", list(want), calls.map((c) => "(" + list(c) + ")").join(" ")],
+  toHaveBeenCalledExactlyOnceWith: (calls, ...want) => [calls.length === 1 && same(calls[0], want), "testCalledWith", list(want), calls.map((c) => "(" + list(c) + ")").join(" ")],
   toHaveBeenLastCalledWith: (calls, ...want) => [calls.length > 0 && same(calls.at(-1), want), "testCalledWith", list(want), calls.length ? "(" + list(calls.at(-1)) + ")" : ""],
   toHaveBeenNthCalledWith: (calls, n, ...want) => [calls.length >= n && same(calls[n - 1], want), "testCalledWith", list(want), calls.length >= n ? "(" + list(calls[n - 1]) + ")" : ""],
 }
@@ -97,6 +98,9 @@ const threw = (not, thrown, want) => {
       : told("testWants", show(want), show(want instanceof Error ? error : String(error?.message ?? error)))
 }
 
+// How many times something was compared, for expect.assertions().
+let count = 0, wanted = null
+
 const checks = (got, not) => new Proxy({}, {
   get: (_, name) => {
     if (typeof name !== "string" || name === "then") return undefined
@@ -104,12 +108,14 @@ const checks = (got, not) => new Proxy({}, {
     if (name === "resolves" || name === "rejects")
       return new Proxy({}, { get: (_, next) => next === "not" ? later(got, name, !not) : later(got, name, not)[next] })
     if (name === "toThrow" || name === "toThrowError") return (want) => {
+      count++
       if (typeof got !== "function") throw told("testNeedsFunction")
       let thrown
       try { got() } catch (e) { thrown = [e] }
       threw(not, thrown, want)
     }
     if (Object.hasOwn(CALLS, name)) return (...args) => {
+      count++
       if (!got?.mock?.calls) throw told("testNotMock", show(got))
       const [ok, key, ...said] = CALLS[name](got.mock.calls, ...args)
       if (ok !== not) return
@@ -119,6 +125,7 @@ const checks = (got, not) => new Proxy({}, {
     if (!Object.hasOwn(CHECKS, name)) throw told("testNoCheck", name)
     const [ok, word, key] = CHECKS[name]
     return (...args) => {
+      count++
       if (NUMBERS.test(name) && !["number", "bigint"].includes(typeof got)) throw told("testWants", "a number", show(got))
       if (name === "toHaveLength" && typeof got?.length !== "number") throw told("testWants", "length " + args[0], show(got))
       if (!!ok(got, ...args) !== not) return
@@ -129,26 +136,41 @@ const checks = (got, not) => new Proxy({}, {
     }
   },
 })
-// What a promise ends in, for .resolves and .rejects.
+// What a promise ends in, for .resolves and .rejects. A test that doesn't wait for it is
+// red, even when it would have been right. So this isn't a promise but something that
+// can tell whether anyone waited.
+let unwaited = new Set()
 const later = (got, kind, not) => new Proxy({}, {
-  get: (_, name) => async (...args) => {
-    let end
-    if (typeof got !== "function" && typeof got?.then !== "function") throw told("testNotPromise", show(got))
-    try { end = [await (typeof got === "function" ? got() : got)] } catch (e) { end = [undefined, e] }
-    if (kind === "resolves") {
-      if (end.length > 1) throw told("testError", String(end[1]?.message ?? end[1]))
-      return checks(end[0], not)[name](...args)
+  get: (_, name) => (...args) => {
+    const check = async () => {
+      let end
+      const promise = kind === "rejects" && typeof got === "function" ? got() : got
+      if (typeof promise?.then !== "function") throw told("testNotPromise", show(promise))
+      try { end = [await promise] } catch (e) { end = [undefined, e] }
+      if (kind === "resolves") {
+        if (end.length > 1) throw told("testError", String(end[1]?.message ?? end[1]))
+        return checks(end[0], not)[name](...args)
+      }
+      if (end.length < 2) throw told("testNoError")
+      if (name === "toThrow" || name === "toThrowError") { count++; return threw(not, [end[1]], args[0]) }
+      return checks(end[1], not)[name](...args)
     }
-    if (end.length < 2) throw told("testNoError")
-    if (name === "toThrow" || name === "toThrowError") return threw(not, [end[1]], args[0])
-    return checks(end[1], not)[name](...args)
+    const done = check()
+    done.catch(() => {})
+    const mine = {}
+    unwaited.add(mine)
+    const wait = (how) => (...fns) => { unwaited.delete(mine); return done[how](...fns) }
+    return { then: wait("then"), catch: wait("catch"), finally: wait("finally") }
   },
 })
+
 // Wants that take more than one thing, like expect.any(Number).
 const loose = (name, fits) => (...args) => ({ $name: name + "(" + list(args) + ")", $fits: (got) => fits(got, ...args) })
 const isA = (v, T) => T === String ? typeof v === "string" : T === Number ? typeof v === "number" : T === Boolean ? typeof v === "boolean"
   : T === Function ? typeof v === "function" : T === Object ? typeof v === "object" : v instanceof T
 const expect = Object.assign((got) => checks(got, false), {
+  assertions: (n) => { wanted = n },
+  hasAssertions: () => { wanted = "1+" },
   any: loose("any", isA),
   anything: loose("anything", (v) => v !== null && v !== undefined),
   objectContaining: loose("objectContaining", (v, want) => !!v && Object.keys(want).every((k) => same(v[k], want[k]))),
@@ -159,7 +181,7 @@ const expect = Object.assign((got) => checks(got, false), {
 
 // --- Stand-ins ---
 
-const mocks = new Set()
+const mocks = new Set(), spies = new Set()
 // A function that writes down its calls and answers what it was told to. "first" is
 // what it does before anyone tells it anything.
 const makeMock = (first, restore) => {
@@ -186,13 +208,14 @@ const makeMock = (first, restore) => {
   }
   Object.assign(fn, {
     mock,
-    mockClear: () => { mock.calls.length = mock.results.length = mock.contexts.length = 0; return fn },
+    mockClear: () => { Object.assign(mock, { calls: [], results: [], contexts: [] }); return fn },
     mockReset: () => { fn.mockClear(); once = []; return tell(first) },
     mockRestore: () => { fn.mockReset(); restore?.() },
     getMockImplementation: () => base,
   })
   Object.defineProperty(fn, "name", { value: "vi.fn()" })
   mocks.add(fn)
+  if (restore) spies.add(fn)
   return fn
 }
 
@@ -238,7 +261,7 @@ const VI = {
   mocked: (f) => f,
   clearAllMocks: () => { mocks.forEach((m) => m.mockClear()); return vi },
   resetAllMocks: () => { mocks.forEach((m) => m.mockReset()); return vi },
-  restoreAllMocks: () => { mocks.forEach((m) => m.mockRestore()); return vi },
+  restoreAllMocks: () => { spies.forEach((m) => m.mockRestore()); return vi },
   useFakeTimers: ({ now } = {}) => {
     const from = now === undefined ? (fixed ?? real.Date.now()) : +new real.Date(now)
     fake = { tick: 0, shift: from, timers: [], id: 0 }
@@ -320,18 +343,28 @@ const run = async () => {
   running = true
   for (const { name, fn, group } of chosen) {
     let fault, bell
+    const cleanups = []
+    unwaited = new Set()
+    count = 0
+    wanted = null
     try {
       if (typeof fn !== "function") throw told("testEmpty")
       // Also for a test that waits for something that never comes.
       const late = new Promise((_, no) => { bell = real.setTimeout(() => no(told("testSlow", LIMIT / 1000)), LIMIT + 1) })
       const work = (async () => {
-        for (const h of hooks(begin, group)) await h.f()
+        for (const h of hooks(begin, group)) {
+          // What a beforeEach gives back runs after the test.
+          const cleanup = await h.f()
+          if (typeof cleanup === "function") cleanups.push(cleanup)
+        }
         await fn()
+        if (unwaited.size) throw told("testNotAwaited")
+        if (wanted !== null && (wanted === "1+" ? !count : wanted !== count)) throw told("testAssertions", wanted, count)
       })()
       await Promise.race([work, late])
     } catch (e) { fault = e?.fault ?? { key: "testThrew", args: [String(e?.message ?? e)] } }
     real.clearTimeout(bell)
-    for (const h of hooks(end, group)) try { await h.f() } catch (e) { fault ??= { key: "testThrew", args: [String(e?.message ?? e)] } }
+    for (const f of [...hooks(end, group).map((h) => h.f), ...cleanups].reverse()) try { await f() } catch (e) { fault ??= { key: "testThrew", args: [String(e?.message ?? e)] } }
     out.push({ name, fault })
   }
   putBack()

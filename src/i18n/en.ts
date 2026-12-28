@@ -535,6 +535,10 @@ export const en = {
       "beforeEach and afterEach need a function, like beforeEach(() => clear())",
     testNotPromise: (got: string) =>
       `resolves and rejects need a promise, got ${got}`,
+    testNotAwaited: () =>
+      "There's no await in front of this expect, so the test didn't wait for it",
+    testAssertions: (want: string, got: string) =>
+      `Wanted ${want} checks in this test, and ${got} ran`,
     testInTest: () => "A test can't be inside another test",
     testEmpty: () => "This test has no function, so it checks nothing",
     testSlow: (seconds: string) =>

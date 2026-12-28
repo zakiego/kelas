@@ -593,6 +593,35 @@ VITEST.push(
   ["expect({ a: 1, b: 2 }).toEqual(expect.objectContaining({ a: 1 }))", "ok"],
   ["vi.advanceTimersByTime(5)", en.faults.testNotFaked()],
   ['vi.mock("./a.js")', en.faults.testNoVi("mock")],
+  [
+    CALLED + 'expect(f).toHaveBeenCalledExactlyOnceWith("a", 1)',
+    en.faults.testCalledWith('"a", 1', '("a", 1) ("b")'),
+  ],
+  // Vitest is red here too, though the promise does what it should.
+  [
+    'expect(Promise.reject(new Error("no"))).rejects.toThrow("no")',
+    en.faults.testNotAwaited(),
+  ],
+  [
+    'return expect(Promise.reject(new Error("no"))).rejects.toThrow("no")',
+    "ok",
+  ],
+  [
+    "await expect(() => Promise.resolve(1)).resolves.toBe(1)",
+    en.faults.testNotPromise("function"),
+  ],
+  [
+    "expect.assertions(2); expect(1).toBe(1)",
+    en.faults.testAssertions("2", "1"),
+  ],
+  [
+    "expect.assertions(1); await expect(Promise.resolve(1)).resolves.toBe(1)",
+    "ok",
+  ],
+  [
+    "const f = vi.fn().mockReturnValue(3); vi.restoreAllMocks(); expect(f()).toBe(3)",
+    "ok",
+  ],
   // The clock.
   [
     "vi.useFakeTimers(); const t = Date.now(); vi.advanceTimersByTime(900000); expect(Date.now() - t).toBe(900000)",
@@ -641,6 +670,14 @@ same(
     test("b", { timeout: 9 }, () => { expect(n).toBe(1) })
     test.each([[4.5, 4.5]])("%i or %s", () => {})`),
   "one > a: ok | b: ok | 4 or 4.5: ok"
+)
+same(
+  "what a beforeEach gives back cleans up, and the last afterEach goes first",
+  await inTests(`const seen = []
+    beforeEach(() => { seen.push("in"); return () => { seen.push("out") } })
+    test("a", () => {})
+    test("b", () => { expect(seen).toEqual(["in", "out", "in"]) })`),
+  "a: ok | b: ok"
 )
 same(
   "a turned clock stays for the next test, and never for the next run",

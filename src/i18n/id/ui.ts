@@ -505,6 +505,10 @@ export const ui: Ui = {
       "beforeEach dan afterEach butuh function, seperti beforeEach(() => clear())",
     testNotPromise: (got) =>
       `resolves dan rejects butuh promise, dapatnya ${got}`,
+    testNotAwaited: () =>
+      "Tidak ada await di depan expect ini, jadi test-nya tidak menunggunya",
+    testAssertions: (want, got) =>
+      `Harusnya ada ${want} pengecekan di test ini, yang jalan ${got}`,
     testInTest: () => "Test tidak bisa ada di dalam test lain",
     testEmpty: () =>
       "Test ini tidak punya function, jadi tidak mengecek apa-apa",
