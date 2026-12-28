@@ -27,11 +27,15 @@ export const intermediate: Pick<
         ],
       },
       {
-        title: "Tekan tombol kembali dua kali",
-        question:
-          "Browser menyimpan halaman-halaman yang kamu tinggalkan di sebuah stack. Dari beranda kamu buka sepatu, lalu keranjang. Kamu tekan kembali satu kali, buka promo, lalu tekan kembali lagi. Halaman apa yang kamu lihat?",
-        options: ["Keranjang", "Sepatu", "Beranda"],
-        why: "Waktu kamu di keranjang, isi stack-nya beranda, dengan sepatu di atasnya. Tombol kembali mengambil sepatu dan menampilkannya. Waktu promo dibuka, sepatu adalah halaman yang kamu tinggalkan, jadi masuk ke stack lagi. Tekan kembali yang kedua mengambilnya, jadi kamu melihat sepatu. Beranda baru muncul kalau kamu menekan kembali sekali lagi",
+        title: "Tombol Back adalah stack",
+        prompt:
+          "Browser menyimpan halaman di belakangmu di array `back`. Kamu membuka tiga halaman, menekan Back, membuka satu lagi, lalu menekan Back lagi. Isi nilainya",
+        asks: [
+          "Setiap `push` menaruh satu halaman di atas stack, dan ini `push` kedua",
+          "`pop` mengambil halaman yang paling akhir di-`push`. Yang ada di bawahnya tetap di sana",
+          "`pop` tadi mengambil satu halaman, dan `push` ini menaruh satu lagi",
+          "Sebelum membuka halaman terakhir, halaman tempat kamu berada ditaruh di stack. `pop` mengembalikan yang paling akhir di-`push`",
+        ],
       },
       {
         title: "Mencocokkan kurung dengan stack",

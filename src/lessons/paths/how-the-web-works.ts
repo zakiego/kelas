@@ -670,17 +670,48 @@ export const howTheWebWorks = definePath({
               hint: "Is this the thing that's being sent, or is it information about the message?",
             },
             {
-              kind: "quiz",
-              title: "Logged in on one device only",
-              question:
-                "You logged in to a shop on your phone yesterday, and today it still knows you there. On your tablet you have to log in, even though the wifi and the address are the same. Why?",
-              options: [
-                "The shop recognizes your phone by its number on the wifi",
-                "The browser on your tablet is too old to stay logged in",
-                "The browser on your phone got something at login, and sends it along each time",
+              kind: "order",
+              title: "How a site knows you're logged in",
+              prompt:
+                "Ana logs in to a shop, and then opens her cart. Put the steps in order. One of them never happens",
+              actors: ["Browser", "Server"],
+              pieces: [
+                { who: 0, text: "Sends Ana's email and password with a POST" },
+                {
+                  who: 1,
+                  text: "Checks the password, and answers with a `Set-Cookie` header",
+                  early:
+                    "The server hasn't received a password yet, so there's nothing to check",
+                },
+                {
+                  who: 0,
+                  text: "Keeps the cookie for this site",
+                  early:
+                    "The browser has no cookie yet. The server sends it after the password was right",
+                },
+                {
+                  who: 0,
+                  text: "Asks for the cart, with the cookie in a `Cookie` header",
+                  early:
+                    "The browser has no cookie to send yet. Without it the server sees a visitor it doesn't know, and asks for a login",
+                },
+                {
+                  who: 1,
+                  text: "Finds Ana's login with the cookie, and sends her cart",
+                  early:
+                    "The server hasn't received a request with the cookie, so it can't know whose cart to send",
+                },
               ],
-              answer: 2,
-              why: "A server doesn't remember by itself who sent the request before. So at login, the shop gives your browser a cookie, and the browser puts that in a header of every next request. The browser on your phone has the cookie. The one on your tablet doesn't, because you never logged in there",
+              extra: [
+                {
+                  who: 1,
+                  text: "Remembers Ana by the wifi she's on",
+                  why: "A server doesn't recognize a device or its wifi. On the same wifi, a tablet without the cookie has to log in too",
+                },
+              ],
+              start: [3, 5, 0, 4, 2, 1],
+              hint: "Follow the cookie: who makes it, who keeps it, and when does it go back to the server?",
+              why: "A server doesn't remember by itself who sent the request before. So the browser sends the cookie along with every request to this site, and that's how the server knows it's Ana. The cookie is only in this one browser, so on her tablet she has to log in again",
             },
             {
               kind: "quiz",

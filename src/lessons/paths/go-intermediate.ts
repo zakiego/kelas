@@ -307,19 +307,37 @@ func main() {
           ],
         },
         {
-          kind: "quiz",
-          title: "Who changed my row",
-          question: "What does this print?",
+          kind: "trace",
+          title: "When append writes into another slice",
+          prompt:
+            "`first` is the start of `row`. Fill in the values to see when `append` changes `row` too",
           code: {
             lang: "go",
             src: `row := []int{1, 2, 3, 4}
 first := row[:2]
 first = append(first, 99)
-fmt.Println(row)`,
+row[0] = 7
+long := append(row, 5)
+long[0] = 8`,
           },
-          options: ["[1 2 99 4]", "[1 2 3 4]", "[1 2 3 4 99]"],
-          answer: 0,
-          why: "first shows 2 of the 4, so behind it there's still room. That room is slot 2 of row, and append writes right over it",
+          watch: ["row[0]", "row[2]", "first[0]", "len(first)"],
+          asks: [
+            {
+              line: 3,
+              value: "row[2]",
+              why: "`first` shows the first two places of `row`, and behind those there's still room. So `append` writes the new value in the next place, and that place belongs to `row` too",
+            },
+            {
+              line: 4,
+              value: "first[0]",
+              why: "`first` and `row` look at the same places in memory. A change through one shows in the other",
+            },
+            {
+              line: 6,
+              value: "row[0]",
+              why: "`row` was full when line 5 ran, so `append` copied everything to a new place for `long`. This line only changes that copy",
+            },
+          ],
         },
         {
           kind: "write",

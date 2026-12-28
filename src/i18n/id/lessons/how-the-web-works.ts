@@ -553,15 +553,41 @@ export const howTheWebWorks: LessonTexts["paths"]["how-the-web-works"] = {
           hint: "Apakah ini hal yang sedang dikirim, atau informasi tentang pesannya?",
         },
         {
-          title: "Cuma login di satu perangkat",
-          question:
-            "Kemarin kamu login ke sebuah toko di HP, dan hari ini tokonya masih mengenalmu di situ. Di tablet kamu harus login, padahal wifi dan alamatnya sama. Kenapa?",
-          options: [
-            "Tokonya mengenali HP-mu dari nomornya di wifi",
-            "Browser di tablet-mu terlalu tua untuk tetap login",
-            "Browser di HP-mu diberi sesuatu waktu login, dan selalu mengirimnya",
+          title: "Bagaimana situs tahu kamu sudah login",
+          prompt:
+            "Ana login di sebuah toko, lalu membuka keranjangnya. Susun langkahnya. Satu langkah tidak pernah terjadi",
+          actors: ["Browser", "Server"],
+          pieces: [
+            { text: "Mengirim email dan password Ana dengan POST" },
+            {
+              text: "Memeriksa password, lalu menjawab dengan header `Set-Cookie`",
+              early:
+                "Server belum menerima password, jadi belum ada yang bisa diperiksa",
+            },
+            {
+              text: "Menyimpan cookie untuk situs ini",
+              early:
+                "Browser belum punya cookie. Server baru mengirimnya setelah password-nya benar",
+            },
+            {
+              text: "Meminta isi keranjang, dengan cookie di header `Cookie`",
+              early:
+                "Browser belum punya cookie untuk dikirim. Tanpa cookie, server melihat pengunjung yang tidak dikenal dan meminta login",
+            },
+            {
+              text: "Menemukan login Ana lewat cookie itu, lalu mengirim keranjangnya",
+              early:
+                "Server belum menerima permintaan dengan cookie, jadi belum tahu keranjang siapa yang harus dikirim",
+            },
           ],
-          why: "Server tidak mengingat dengan sendirinya siapa yang mengirim request sebelumnya. Jadi waktu login, toko memberi browser-mu cookie, dan browser menaruhnya di header setiap request berikutnya. Browser di HP-mu punya cookie itu. Browser di tablet-mu tidak, karena kamu belum pernah login di situ",
+          extra: [
+            {
+              text: "Mengingat Ana dari wifi yang dia pakai",
+              why: "Server tidak mengenali perangkat atau wifi-nya. Di wifi yang sama, tablet tanpa cookie juga harus login",
+            },
+          ],
+          hint: "Ikuti cookie-nya: siapa yang membuatnya, siapa yang menyimpannya, dan kapan cookie itu kembali ke server?",
+          why: "Server tidak ingat sendiri siapa yang mengirim permintaan sebelumnya. Jadi browser menyertakan cookie di setiap permintaan ke situs ini, dan dari situ server tahu bahwa itu Ana. Cookie itu cuma ada di browser yang satu ini, jadi di tablet dia harus login lagi",
         },
         {
           title: "Memakai header untuk menolak robot",

@@ -199,13 +199,33 @@ export const javascript = definePath({
               ],
             },
             {
-              kind: "quiz",
-              title: "The length of a word",
-              question: "What does this print?",
-              code: { lang: "js", src: 'console.log("cat".length)' },
-              options: ["cat", "3", "1"],
-              answer: 1,
-              why: '`.length` gives the number of characters in the string. "cat" has three: c, a and t. The word itself isn\'t printed, because you print its length and not the string',
+              kind: "trace",
+              title: "Add numbers or join text",
+              prompt:
+                "`+` adds two numbers. When one side is text, it joins the two into one longer text. Fill in the values, with quotes around text",
+              code: {
+                lang: "js",
+                src: 'let age = 5\nlet word = "5"\nage = age + 1\nword = word + 1\nlet size = word.length',
+              },
+              watch: ["age", "word", "size"],
+              strict: true,
+              asks: [
+                {
+                  line: 3,
+                  value: "age",
+                  why: "`age` is a number, and so is the 1. So `+` adds them up",
+                },
+                {
+                  line: 4,
+                  value: "word",
+                  why: "`word` has quotes, so it's text. Then `+` doesn't add: it puts the 1 behind the text that's already there",
+                },
+                {
+                  line: 5,
+                  value: "size",
+                  why: "`.length` counts the characters of the text. Look at what `word` is now, without the quotes. The result is a number",
+                },
+              ],
             },
           ],
         },

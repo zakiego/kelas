@@ -109,10 +109,14 @@ fmt.Println(empty, len(empty)) // [7 8] 2`,
         ],
       },
       {
-        title: "Siapa yang mengubah jajaranku",
-        question: "Apa yang dicetak kode ini?",
-        options: ["[1 2 99 4]", "[1 2 3 4]", "[1 2 3 4 99]"],
-        why: "first menampilkan 2 dari 4, jadi di belakangnya masih ada tempat. Tempat itu slot 2 milik row, dan append menulis tepat di atasnya",
+        title: "Kapan append menulis ke slice lain",
+        prompt:
+          "`first` adalah bagian awal `row`. Isi nilainya untuk melihat kapan `append` ikut mengubah `row`",
+        asks: [
+          "`first` menunjukkan dua tempat pertama di `row`, dan di belakangnya masih ada ruang. Jadi `append` menulis nilai baru di tempat berikutnya, dan tempat itu milik `row` juga",
+          "`first` dan `row` melihat tempat yang sama di memori. Perubahan lewat yang satu juga terlihat di yang lain",
+          "`row` sudah penuh waktu baris 5 jalan, jadi `append` menyalin semuanya ke tempat baru untuk `long`. Baris ini cuma mengubah salinan itu",
+        ],
       },
       {
         title: "Menambah tanpa jejak",

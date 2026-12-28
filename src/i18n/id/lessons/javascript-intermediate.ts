@@ -302,11 +302,15 @@ export const intermediate: Pick<
         body: "Function bisa memakai variabel yang ada di tempat function itu dibuat. Kalau tempatnya di dalam function lain, variabel itu tetap disimpan, juga setelah function luarnya selesai. Function bersama variabel yang disimpannya disebut closure.\n\nDi kode ini, `makeCounter` membuat variabel `count` dan mengembalikan function yang menambah 1 ke situ. `front` adalah function itu. Setiap panggilan `front` memakai `count` yang sama, jadi panggilan pertama memberi 1 dan yang kedua 2.\n\nDi gambar ini, `front` adalah kurir, dan ranselnya berisi apa yang disimpan function itu. Isinya variabelnya sendiri, bukan salinan nilainya. Dan setiap panggilan `makeCounter` membuat `count` baru, untuk function yang baru.",
       },
       {
-        title: "Hitung pengunjung di dua pintu",
-        question:
-          "Dua pintu menghitung pengunjungnya dengan `makeCounter` dari langkah bacaan. Apa yang dicetak baris terakhir?",
-        options: ["1", "3", "0"],
-        why: "`makeCounter` dipanggil dua kali, jadi ada dua variabel bernama `count`, satu untuk tiap function. Dua panggilan `front` cuma mengubah `count` miliknya sendiri. `back` baru pertama kali dipanggil di sini, jadi hasilnya 1",
+        title: "Dua penghitung dari satu function",
+        prompt:
+          "`makeCounter` mengembalikan function yang menghitung. `front` dan `back` menghitung pengunjung di dua pintu. Isi nilainya",
+        asks: [
+          "`front` masih menyimpan `count` yang dibuat waktu `makeCounter` jalan untuknya. Isinya 0, dan baris ini menaikkannya satu",
+          "Ini `front` lagi, jadi `count`-nya sama dengan pemanggilan sebelumnya. Nilainya tetap tersimpan di antara dua pemanggilan",
+          "Ini `back`. Untuk `back`, `makeCounter` jalan sekali lagi, jadi dia punya `count` sendiri yang belum pernah ditambah",
+          "`c` berisi nilai yang dikembalikan `back`, yaitu `count` milik `back` saja",
+        ],
       },
       {
         title: "Buat function yang menambahkan biaya",

@@ -140,17 +140,56 @@ export const passkeys = definePath({
               ],
             },
             {
-              kind: "quiz",
-              title: "Save a trip",
-              question:
-                "A teammate wants to skip the number: the phone just signs Ana's name and the bank checks it. What's the problem?",
-              options: [
-                "Whoever copies one answer can use it from then on",
-                "The bank can't check a signature without a number",
-                "The private key goes along with the name",
+              kind: "order",
+              title: "A login with a passkey",
+              prompt:
+                "Ana logs in to her bank with a passkey. Put the steps in order. One of them must never happen",
+              actors: ["The bank", "Ana's phone"],
+              pieces: [
+                {
+                  who: 0,
+                  text: "Makes a random challenge, remembers it and sends it",
+                },
+                {
+                  who: 1,
+                  text: "Asks Ana for her finger, face or PIN",
+                  early:
+                    "The bank hasn't asked for anything yet, so the phone doesn't know which passkey Ana needs",
+                },
+                {
+                  who: 1,
+                  text: "Signs the challenge with the private key",
+                  early:
+                    "The phone needs two things first: a challenge from the bank, and a yes from Ana. Without the challenge, a copy of the signature would work forever",
+                },
+                {
+                  who: 1,
+                  text: "Sends the signature to the bank",
+                  early:
+                    "Nothing is signed yet, so there's no signature to send",
+                },
+                {
+                  who: 0,
+                  text: "Checks the signature with the public key, and that it's for this challenge",
+                  early: "The bank hasn't received a signature yet",
+                },
+                {
+                  who: 0,
+                  text: "Lets Ana in and throws the challenge away",
+                  early:
+                    "The bank hasn't checked the signature, so it can't know that this is Ana",
+                },
               ],
-              answer: 0,
-              why: "The signature would be fine, today and next year. The random number is what ties it to this one login",
+              extra: [
+                {
+                  who: 1,
+                  text: "Sends the private key to the bank",
+                  why: "The private key never leaves the phone. The bank only needs the public key, which can check a signature but can't make one",
+                },
+              ],
+              start: [2, 4, 6, 0, 3, 5, 1],
+              hint: "Which key does each step use, and where is the challenge at that moment?",
+              why: "The bank makes a new challenge for every login. The signature is only good for that one, so someone who copies it can't use it later. That's why a passkey can't skip the challenge and just sign Ana's name",
             },
             {
               kind: "quiz",

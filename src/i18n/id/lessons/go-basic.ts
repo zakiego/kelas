@@ -267,10 +267,15 @@ for {
 fmt.Println(jar) // 10`,
       },
       {
-        title: "Putaran terakhir",
-        question: "Apa yang dicetak kode ini?",
-        options: ["10 3", "40 2", "-20 4"],
-        why: "Go memeriksa syaratnya sebelum tiap putaran. Di 40 masih ada satu putaran lagi, dan di 10 dia berhenti, karena 10 tidak lebih dari 10",
+        title: "Loop yang berhenti di batas",
+        prompt:
+          "Sebuah botol berisi 100 ml air, dan tiap gelas butuh 30. Loop ini mengisi gelas selama airnya masih lebih dari 10. Isi nilainya",
+        asks: [
+          "`water -= 30` mengurangi 30 dari nilai `water` sekarang, yaitu 100",
+          "`glasses++` menambah 1 di setiap putaran, dan ini putaran kedua",
+          "Sebelum putaran ini, `water` bernilai 40. Itu masih di atas batas, jadi loop-nya jalan lagi dan mengurangi 30",
+          "Loop-nya berhenti karena `water > 10` sudah salah. Pemeriksaannya terjadi sebelum putaran dimulai, jadi setelah itu tidak ada gelas yang diisi lagi. `Println` memberi spasi di antara dua nilai",
+        ],
       },
       {
         title: "Cukup untuk sepeda",

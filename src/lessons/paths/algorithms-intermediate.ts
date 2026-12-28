@@ -116,13 +116,37 @@ export const intermediate = defineLevel({
           ],
         },
         {
-          kind: "quiz",
-          title: "Press back twice in a browser",
-          question:
-            "Your browser keeps the pages you came from on a stack. You go from home to shoes to cart. You press back once, open sale, and press back again. Which page do you see?",
-          options: ["Cart", "Shoes", "Home"],
-          answer: 1,
-          why: "At cart, the stack holds home, with shoes on top. Back takes shoes off and shows it. When you open sale, shoes is the page you came from, so it goes on the stack again. The second back takes it off, and you see shoes. You only get home when you press back once more",
+          kind: "trace",
+          title: "The back button is a stack",
+          prompt:
+            "A browser keeps the pages behind you in the array `back`. You open three pages, press Back, open one more and press Back again. Fill in the values",
+          code: {
+            lang: "js",
+            src: 'const back = []\nlet page = "home"\nback.push(page)\npage = "shoes"\nback.push(page)\npage = "cart"\npage = back.pop()\nback.push(page)\npage = "sale"\npage = back.pop()',
+          },
+          watch: ["page", "back.length"],
+          asks: [
+            {
+              line: 5,
+              value: "back.length",
+              why: "Every `push` puts one page on the stack, and this is the second `push`",
+            },
+            {
+              line: 7,
+              value: "page",
+              why: "`pop` takes off the page that was pushed last. The one below it stays",
+            },
+            {
+              line: 8,
+              value: "back.length",
+              why: "The `pop` took one page off, and this `push` puts one on again",
+            },
+            {
+              line: 10,
+              value: "page",
+              why: "Before opening the last page, the page you were on went on the stack. `pop` gives back the one that was pushed last",
+            },
+          ],
         },
         {
           kind: "read",
