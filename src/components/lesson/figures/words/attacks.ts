@@ -49,7 +49,7 @@ const en = {
       "Ana may take her own cat off the list. She sees the door for that",
       "For Zed there's a curtain in front of it. He doesn't see a door",
       "But he knows how doors work. He lifts the curtain and walks in, and Ana's cat is gone",
-      "Now somebody at the door asks everyone: is this your cat? The curtain was never needed",
+      "Now somebody at the door asks everyone: is this your cat? The curtain is only nice, this is the lock",
     ],
     actions: ["Now Zed looks", "Lift the curtain", "Ask at the door"],
     alt: [
@@ -92,27 +92,27 @@ const id: typeof en = {
     captions: [
       "Zed menulis sesuatu di buku tamu. Di balik sapaan ramah itu tersembunyi sepotong kode",
       "Ana membuka buku tamu. Kodenya jalan di browser-nya, dengan login-nya",
-      "Itu terjadi pada semua yang membacanya. Kepalanya boleh menghapus kucing, jadi sekarang kodenya juga boleh",
+      "Itu terjadi pada semua yang membacanya. Pengelolanya boleh menghapus kucing, jadi sekarang kodenya juga boleh",
       "Kodenya masih ada di buku. Tapi karena di-escape saat masuk ke halaman, di sana dia cuma teks",
     ],
     actions: ["Ana membacanya", "Semua membacanya", "Di-escape"],
     alt: [
-      "Zed, bertudung gelap, menulis di buku besar yang terbuka. Di sebelah kata Hai ada pencuri kecil di halamannya. Ada tiga jendela browser kosong untuk Ana, Budi, dan kepalanya",
+      "Zed, bertudung gelap, menulis di buku besar yang terbuka. Di sebelah kata Hai ada pencuri kecil di halamannya. Ada tiga jendela browser kosong untuk Ana, Budi, dan pengelolanya",
       "Di jendela Ana, seorang pencuri dengan tulisan script di bajunya muncul di bawah kata Hai, dengan topeng wajah Ana di tangannya",
-      "Pencurinya ada di ketiga jendela. Di jendela Ana dia memegang topeng wajah Ana, dan di jendela kepalanya gambar kucing dicoret",
+      "Pencurinya ada di ketiga jendela. Di jendela Ana dia memegang topeng wajah Ana, dan di jendela pengelolanya gambar kucing dicoret",
       "Pencurinya masih ada di buku. Tapi di ketiga jendela cuma tertulis <script> sebagai teks biasa, dengan centang hijau",
     ],
     hi: "Hai!",
     ana: "Ana",
     budi: "Budi",
-    boss: "Kepala",
+    boss: "Pengelola",
   },
   curtain: {
     captions: [
       "Ana boleh menghapus kucingnya sendiri dari daftar. Dia melihat pintu untuk itu",
       "Untuk Zed, di depannya ada tirai. Dia tidak melihat pintu",
       "Tapi dia tahu cara kerja pintu. Dia menyingkap tirainya dan masuk, dan kucing Ana hilang",
-      "Sekarang ada yang bertanya ke semua orang di pintu: ini kucingmu? Tirainya memang tidak pernah perlu",
+      "Sekarang ada yang bertanya ke semua orang di pintu: ini kucingmu? Tirai cuma biar rapi, ini gemboknya",
     ],
     actions: ["Sekarang Zed", "Singkap tirainya", "Tanya di pintunya"],
     alt: [

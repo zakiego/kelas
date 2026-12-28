@@ -125,6 +125,9 @@ Glossary, the same in every path:
 | window (over a list) | jendela |
 | stop (on a route) | tujuan |
 | clerk, capsule, tube (of the post room) | petugas, kapsul, tabung |
+| hole (in security) | celah |
+| blank (in a query) | isian, `?` |
+| boss (of the shelter) | pengelola, never kepalanya: that's also his head |
 | get around (a check) | mengakali, never melewati: that's also to pass through |
 | stranger (someone unknown) | orang tak dikenal, never orang asing: that's a foreigner |
 
@@ -553,3 +556,9 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Customers are fish: Ana is blue and Budi is green, like their browsers in the web scenes. The grey pike is whoever doesn't use the form. He isn't a hacker with tools, he just puts a capsule in the open end of the tube.
   - Facts the drawings must keep: the form works, it only isn't the one way in. In the open wall, what leaks is the error text itself, and the number on the visitor's note is the same as in the log. With the invoice, the first question has a check mark every time, and only the second one is missing.
   - A fresh reader saw only the pictures, without captions, and got the idea of all four. After that the answer is seen going up the tube, the slip hangs next to the rule it breaks, and Ana is in the picture when her invoice goes to somebody else.
+- 2026-12-28, Web attacks scenes: three drawn scenes in the auth world, in `attack-scenes.tsx`, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
+  - The place is a cat shelter. The attacker is the same as in the auth scenes and is called Zed here, so the lessons can talk about him. The bad script is still the burglar. The path's own hue is 5, a red nobody else has.
+  - Note: what a visitor writes is red and slanted, so we see where it starts. The helper doesn't, and that's the point. In the end everything Zed wrote sits in one box, and the helper only wonders who's called that.
+  - Guest book: the burglar stays in the book, also in the last picture. Escaping happens on the way into the page, never in what's saved.
+  - Curtain: it only hangs there for Zed. In the end it's gone, because the clerk at the door is what stops him.
+  - A fresh reader saw only the pictures, without captions, and got the idea of all three. After that the red writing came, the burglar holds a mask of Ana's face, and the sign at the empty cage is struck through.

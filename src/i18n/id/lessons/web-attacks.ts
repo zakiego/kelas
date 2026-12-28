@@ -8,7 +8,8 @@ export const webAttacks: LessonTexts["paths"]["web-attacks"] = {
   levels: {
     basic: {
       goal: "menemukan celah di potongan kode kecil dan menutupnya di tempat yang benar",
-      needs: "JavaScript Dasar, cara kerja web, dan apa itu login",
+      needs:
+        "JavaScript Dasar, sedikit HTML, cara kerja web, dan apa itu login",
     },
   },
   lessons: {
@@ -86,32 +87,38 @@ export const webAttacks: LessonTexts["paths"]["web-attacks"] = {
     },
     "into-the-database": {
       title: "Masuk ke database",
-      summary: "Kirim nilainya di sebelah query, jangan di dalamnya",
+      summary:
+        "Kirim nilainya terpisah dari query, jangan ditempel ke dalamnya",
       blocks: [
         {
           title: "Pertanyaan di balik halaman",
-          body: "Di halaman tempat adopsi itu, kamu mengetik nama dan melihat nomor teleponmu. Di baliknya ada pertanyaan ke database, namanya query: `SELECT` menyebut kolom mana, `FROM` tabel mana, `WHERE` baris yang mana. Aplikasinya menempelkan nama di antara dua `'`. Untuk Ana, hasilnya ini.",
+          body: "Semua orang mendapat surat dengan kode rahasia. Ketik kodenya di halaman tempat adopsi itu, dan kamu melihat nomor teleponmu sendiri. Di baliknya ada pertanyaan ke database, namanya query: `SELECT` menyebut kolom mana, `FROM` tabel mana, `WHERE` baris yang mana. Aplikasinya menempelkan kode itu di antara dua `'`. Ini yang didapat Ana.",
         },
         {
-          title: "Lebih dari sebuah nama",
+          title: "Lebih dari sebuah kode",
           question:
-            "Seseorang mengetik `x' OR 'a' = 'a`, bukan sebuah nama, dan aplikasinya menempelkan itu. `OR` artinya salah satu dari keduanya harus benar. Baris mana saja yang keluar?",
+            "Seseorang yang tidak punya surat mengetik `x' OR 'a' = 'a`, bukan sebuah kode, dan aplikasinya menempelkan itu. `OR` artinya salah satu dari keduanya harus benar. Baris mana saja yang keluar?",
           options: [
             "Semuanya, lengkap dengan nomornya",
-            "Tidak ada, tidak ada yang bernama x",
+            "Tidak ada, tidak ada yang kodenya x",
             "Cuma yang pertama",
           ],
           why: "`'a' = 'a'` benar untuk setiap baris. Pengunjung itu ikut menulis sebagian pertanyaannya, dan sekarang yang diminta semua orang. Ini disebut SQL injection",
         },
         {
-          title: "Titik-titik yang tetap titik-titik",
+          title: "Isian yang tetap jadi isian",
           prompt:
-            "Tulis query-nya supaya apa pun yang diketik tetap jadi sebuah nama. Tampilkan `name` dan `phone` dari orang yang namanya persis itu. Taruh `?` di tempat namanya, tanpa `'` di sekelilingnya. Database menerima namanya terpisah, di sebelah query",
-          cases: ["ada yang mengetik x' OR 'a' = 'a", "yang mencari Budi"],
+            "Tulis query-nya supaya apa pun yang diketik tetap jadi sebuah kode. Tampilkan `name` dan `phone` dari orang yang `code`-nya persis itu. Taruh `?` di tempat kodenya, tanpa `'` di sekelilingnya. Database menerima kodenya terpisah, tidak ditempel ke query",
+          cases: [
+            "ada yang mengetik x' OR 'a' = 'a",
+            "yang diketik kode milik Budi",
+            "ada yang mengetik %",
+            "kolomnya kosong",
+          ],
           hints: [
             "Ambil query dari langkah bacaan. Bagian mana yang berasal dari pengunjung?",
             "Cuma bagian itu yang diganti. Kedua ' ikut hilang, karena ? di antara keduanya cuma jadi tanda tanya",
-            "Baris terakhirnya menjadi WHERE name = ?",
+            "Baris terakhirnya menjadi WHERE code = ?",
           ],
         },
         {
@@ -134,20 +141,20 @@ export const webAttacks: LessonTexts["paths"]["web-attacks"] = {
             '`db.get("SELECT * FROM cats WHERE name = " + clean(name))`',
             '`db.get("SELECT * FROM cats WHERE name = ?", [name])`',
           ],
-          why: "Yang pertama mencari kucing yang bernama ?. Yang kedua tetap menempel, dan percaya `clean` sudah memikirkan semuanya. Sebagian database menulis `$1`, bukan `?`, tapi idenya sama",
+          why: "Yang pertama berisi tanda tanya di dalam tanda kutip, jadi sama sekali tidak ada isian. Yang kedua tetap menempel, dan percaya `clean` sudah memikirkan semuanya. Tapi `?` cuma bisa berisi nilai. Kalau orang boleh memilih urutan, ambil nama kolomnya dari daftar buatanmu sendiri",
         },
         {
           title: "Satu kucing, bukan semuanya",
           prompt:
-            "Orang yang menyerahkan kucing boleh menghapusnya dari daftar. `DELETE FROM cats` menghapus semua baris yang cocok dengan `WHERE` di belakangnya. Kode lama menempelkan id-nya, dan dengan `3 OR 1 = 1` seluruh daftarnya hilang. Tulis query-nya dengan dua titik-titik: yang pertama `id` kucingnya, yang kedua `owner`-nya. Keduanya harus cocok, dan itu ditulis dengan `AND`",
+            "Orang yang menyerahkan kucing boleh menghapusnya dari daftar. `DELETE FROM cats` menghapus semua baris yang cocok dengan `WHERE` di belakangnya. Kode lama menempelkan id-nya, dan dengan `3 OR 1 = 1` seluruh daftarnya hilang. Tulis query-nya dengan dua `?`: yang pertama `id` kucingnya, yang kedua `owner_id`-nya. Keduanya harus cocok, dan itu ditulis dengan `AND`. Siapa pemiliknya diambil dari login, tidak pernah dari form",
           cases: [
             "ada yang mengirim 3 OR 1 = 1 sebagai id",
             "Ana mencobanya dengan kucing milik Budi",
           ],
           hints: [
             "Baris mana yang boleh hilang? Yang memenuhi dua hal sekaligus",
-            "Bandingkan id dengan ? yang pertama dan owner dengan yang kedua. Urutannya penting",
-            "DELETE FROM cats, lalu WHERE id = ? AND owner = ?",
+            "Bandingkan id dengan ? yang pertama dan owner_id dengan yang kedua. Urutannya penting",
+            "DELETE FROM cats, lalu WHERE id = ? AND owner_id = ?",
           ],
         },
       ],
@@ -158,13 +165,14 @@ export const webAttacks: LessonTexts["paths"]["web-attacks"] = {
       blocks: [
         {
           title: "Buku tamu yang menggigit",
-          body: "Seseorang menulis di buku tamu: beberapa kata manis, dan sepotong kode. Halamannya menempelkan itu ke HTML-nya. Sekarang semua browser yang membuka buku tamu menjalankan kode itu: milik Ana, milik Budi, dan milik kepala tempat adopsi, yang boleh menghapus apa saja. Kodenya jalan sebagai mereka, dengan login mereka. Ini disebut XSS. Server-nya tidak merasakan apa-apa, yang kena pembacanya.",
+          body: "Seseorang menulis di buku tamu: beberapa kata manis, dan sepotong kode. Halamannya menempelkan itu ke HTML-nya. Sekarang semua browser yang membuka buku tamu menjalankan kode itu: milik Ana, milik Budi, dan milik pengelolanya, yang boleh menghapus apa saja. Kodenya jalan sebagai mereka, dengan login mereka. Server cuma melihat request dari orang yang dikenalnya. Ini disebut XSS.",
+          code: '<!-- Gambar x tidak ada, jadi browser\n     menjalankan isi onerror. steal()\n     itu apa pun yang diinginkan Zed -->\n<p>\n  <b>Zed</b>\n  Hi <img src="x" onerror="steal()">\n</p>',
         },
         {
           title: "Satu baris di buku tamu",
           prompt:
-            "Tulis isi `entry`. Hasilnya satu baris HTML: `<p>`, namanya di dalam `<b>`, satu spasi, kata-katanya, `</p>`. `name` dan `words` sama-sama diketik pengunjung. `escapeHtml(text)` mengubah tanda yang dituruti HTML, seperti `<`, jadi tanda yang cuma tampil sebagai `<`",
-          cases: ["kodenya ada di namanya"],
+            "Tulis isi `entry`. Hasilnya satu baris HTML: `<p>`, namanya di dalam `<b>`, satu spasi, kata-katanya, `</p>`. `name` dan `words` sama-sama diketik pengunjung. `escapeHtml(text)` sudah disediakan di sini. Dia mengubah lima tanda yang dituruti HTML jadi kode yang cuma menampilkan tandanya: `<` jadi `&lt;`. Di proyek sungguhan, framework atau template-mu sudah punya, jadi jangan menulis sendiri",
+          cases: ["sudah ada < di depan kodenya", "kodenya ada di namanya"],
           hints: [
             "Dua hal di baris ini berasal dari orang tak dikenal. Tag-nya tidak, itu milikmu",
             "Escape tiap teks mereka satu per satu, tepat di tempat kamu menempelkannya. Kalau seluruh barisnya di-escape, tag milikmu ikut tampil sebagai teks",
@@ -174,21 +182,22 @@ export const webAttacks: LessonTexts["paths"]["web-attacks"] = {
         {
           title: "Sekali escape, aman di mana-mana",
           question:
-            "Rekan setimmu meng-escape setiap nama saat disimpan, supaya halamannya tidak perlu memikirkannya lagi. Seminggu kemudian, Ma'ruf mendapat email yang dimulai dengan `Hi Ma&#39;ruf`. Apa kesalahannya?",
+            "Rekan setimmu meng-escape setiap nama saat disimpan, supaya halamannya tidak perlu memikirkannya lagi. Seminggu kemudian, Ma'ruf mendapat email teks polos yang dimulai dengan `Hi Ma&#39;ruf`. Apa kesalahannya?",
           options: [
-            "Escape dilakukan di tempat teksnya ditampilkan, karena tiap tempat perlu cara sendiri",
+            "Escape seharusnya dilakukan saat teksnya ditampilkan, karena tiap tempat perlu cara sendiri",
             "Aplikasi emailnya rusak, seharusnya dia mengembalikannya",
             "Seharusnya di-escape dua kali, sekali untuk halaman dan sekali untuk email",
           ],
-          why: "Di HTML, `&#39;` tampil sebagai `'`. Di email biasa, di file, atau di query, itu salah, dan di sana tanda lain yang berlaku. Jadi simpan namanya apa adanya, dan escape di saat terakhir, untuk tempat teksnya berakhir",
+          why: "Di HTML, `&#39;` tampil sebagai `'`. Di email teks polos, di file, atau di query, itu salah, dan di sana tanda lain yang berlaku. Jadi simpan namanya apa adanya, dan escape di saat terakhir, untuk tempat teksnya berakhir",
         },
         {
           title: "Situsku",
           prompt:
-            'Pengunjung boleh meninggalkan alamat situsnya. Tapi link ke `javascript:steal()` menjalankan kode itu saat diklik, dan di dalamnya tidak ada satu tanda pun yang bisa di-escape. Tulis isi `siteLink`: alamat yang diawali `https://` menjadi `<a href="..">website</a>`, selain itu menjadi teks kosong. `address.startsWith("https://")` memberi tahu apakah awalnya itu',
+            'Pengunjung boleh meninggalkan alamat situsnya. Tapi link ke `javascript:steal()` menjalankan kode itu saat diklik, dan di dalamnya tidak ada satu tanda pun yang bisa di-escape. Jadi lihat bagaimana awalnya. Dan alamat itu tetap teks dari orang tak dikenal yang masuk ke HTML-mu. Tulis isi `siteLink`: alamat yang diawali `https://` menjadi `<a href="..">website</a>`, selain itu menjadi teks kosong. `address.startsWith("https://")` memberi tahu apakah awalnya itu',
           cases: [
-            'di belakang alamatnya ada " dan kode lagi',
-            "ditulis JavaScript: atau dengan spasi di depannya",
+            "di belakang alamatnya ada \" atau ' dan kode lagi",
+            "disamarkan: JavaScript:, spasi di depannya, atau tab di tengahnya",
+            "https:// ada di dalamnya, tapi bukan di awal",
           ],
           hints: [
             "Sebutkan apa yang kamu izinkan, bukan apa yang kamu larang. Yang berbahaya bisa ditulis dengan terlalu banyak cara",
@@ -244,7 +253,7 @@ export const webAttacks: LessonTexts["paths"]["web-attacks"] = {
     },
     "follow-the-text": {
       title: "Ikuti teksnya",
-      summary: "Dari tempat dia masuk sampai tempat dia melakukan sesuatu",
+      summary: "Dari tempat teks itu masuk sampai tempat dia dijalankan",
       blocks: [
         {
           title: "Seperti sebuah paket",
@@ -285,18 +294,18 @@ export const webAttacks: LessonTexts["paths"]["web-attacks"] = {
         {
           title: "Laporan lama",
           question:
-            "Buku tamunya meng-escape setiap nama panggilan. Kepala tempat adopsi juga punya halaman berisi anggota baru, dibuat bertahun-tahun lalu, yang menempelkan nama panggilan apa adanya. Siapa yang kena?",
+            "Buku tamunya meng-escape setiap nama panggilan. Pengelolanya juga punya halaman berisi anggota baru, dibuat bertahun-tahun lalu, yang menempelkan nama panggilan apa adanya. Siapa yang kena?",
           options: [
             "Tidak ada, karena buku tamunya sudah meng-escape",
-            "Kepalanya, saat membuka halaman itu",
+            "Pengelolanya, saat membuka halaman itu",
             "Cuma pemilik nama panggilan itu",
           ],
-          why: "Sebuah teks bisa diam bertahun-tahun di database, sampai satu halaman lupa meng-escape-nya. Dan login kepalanya bisa melakukan lebih banyak daripada siapa pun. Jadi halaman untuk staf setidaknya sama perlunya",
+          why: "Sebuah teks bisa diam bertahun-tahun di database, sampai satu halaman lupa meng-escape-nya. Dan login pengelolanya bisa melakukan lebih banyak daripada siapa pun. Jadi halaman untuk staf setidaknya sama perlunya",
         },
         {
           title: "Lima baris",
           question:
-            "Siapa pun yang membawa kucing mengetik namanya. `db.get` menjalankan query dan memberikan kucingnya. Ikuti teks-teksnya. Di mana celahnya?",
+            "Siapa pun yang membawa kucing mengetik nama kucingnya. `db.get` menjalankan query dan memberikan kucingnya. Ikuti teks-teksnya. Di mana celahnya?",
           options: [
             "Baris 1, karena id-nya berasal dari alamat",
             "Baris 3, karena nama kucingnya",
@@ -328,29 +337,32 @@ export const webAttacks: LessonTexts["paths"]["web-attacks"] = {
         {
           title: "Alamat rahasia",
           question:
-            "Halaman kepala tempat adopsi ada di `/boss-7f3k9`, dan tidak ada link ke sana di mana pun. Halaman itu tidak meminta login, karena tidak ada yang bisa menemukannya. Apa yang cepat atau lambat terjadi?",
+            "Halaman untuk pengelolanya ada di `/boss-7f3k9`, dan tidak ada link ke sana di mana pun. Halaman itu tidak meminta login, karena tidak ada yang bisa menemukannya. Apa yang cepat atau lambat terjadi?",
           options: [
             "Seseorang menemukannya, di link yang dibagikan, di riwayat, atau di log",
             "Tidak ada, tidak ada yang bisa menebak alamat seperti itu",
-            "Browser-nya sendiri yang meminta login",
+            "Cuma mesin pencari yang menemukannya, dan mereka diam saja",
           ],
           why: "Alamat tidak dirahasiakan. Dia ada di riwayat, di log, di screenshot, dan di email yang diteruskan. Alamat acak yang panjang boleh untuk foto yang sengaja kamu bagikan, tidak pernah sebagai pengganti pengecekan",
         },
         {
           title: "Di balik tirai",
           prompt:
-            "Tulis pengecekan di awal `remove`. Tanpa login, `user` itu `null`: kembalikan 401. Pemilik kucing boleh menghapusnya, begitu juga staf, yang `user.staff`-nya `true`. Yang lain mendapat 403",
-          cases: ["yang datang Ana sendiri, lalu Ana dengan kucing milik Budi"],
+            "Tulis pengecekan di awal `remove`. Tanpa login, `user` itu `null`: kembalikan 401. Pemilik kucing boleh menghapusnya: untuk dia, `cat.ownerId` sama dengan `id` milik user. Staf juga boleh, dan untuk mereka `user.staff` bernilai `true`. Yang lain mendapat 403. Bandingkan id, bukan nama, karena dua orang bisa sama-sama bernama Ana",
+          cases: [
+            "yang datang pemiliknya, lalu orang yang sama dengan kucing orang lain",
+            "tidak pernah ada yang mencatat apakah dia staf",
+          ],
           hints: [
             "Dua pertanyaan, dengan urutan ini: ada orangnya? Dan bolehkah orang ini?",
             "Kamu menolak kalau dua hal sama-sama benar: bukan kucingnya, dan dia bukan staf",
-            "Kalau user === null, return 401. Kalau cat.owner !== user.name && !user.staff, return 403",
+            "Kalau user === null, return 401. Kalau cat.ownerId !== user.id && !user.staff, return 403",
           ],
         },
         {
           title: "Tiga function",
           question:
-            "`user` berasal dari login, `body` adalah yang dikirim browser. Ketiganya cuma jalan untuk orang yang sudah login. Mana yang membuat Zed bisa mengubah milik orang lain?",
+            "`user` berasal dari login, `body` adalah yang dikirim browser. `UPDATE` mengubah baris dan `INSERT` menambah satu. Ketiganya cuma jalan untuk orang yang sudah login. Lewat function mana Zed bisa mengubah data orang lain?",
           options: ["`myCats`", "`setPhone`", "`addCat`"],
           why: "`setPhone` mengubah baris dengan id dari body, dan Zed bisa menulis id apa pun di sana. `?` menjaganya tetap satu query, tapi tidak bilang baris itu milik siapa. Ambil id-nya dari login: `user.id`",
         },
@@ -361,9 +373,9 @@ export const webAttacks: LessonTexts["paths"]["web-attacks"] = {
           options: [
             "Di setiap aplikasi, dekat tombolnya",
             "Di database, sebagai kolom yang bilang siapa boleh melihat",
-            "Di server, di satu tempat yang dilalui setiap request",
+            "Di server, di setiap request, dengan satu aturan yang dipakai bersama",
           ],
-          why: "Aplikasi datang dan pergi, dan siapa saja bisa mengirim request tanpa aplikasi. Semuanya berujung di server. Dan kalau semua ditolak kecuali ada aturan yang mengizinkan, halaman baru yang terlupa itu tertutup, bukan terbuka",
+          why: "Aplikasi datang dan pergi, dan siapa saja bisa mengirim request tanpa aplikasi. Semuanya berujung di server. Tulis aturan seperti `mayRemove(user, cat)` sekali, dan tanyakan di mana pun kucing bisa dihapus. Dan tolak apa yang tidak diizinkan aturan mana pun, jadi halaman yang terlupa itu tertutup, bukan terbuka",
         },
       ],
     },
@@ -373,13 +385,17 @@ export const webAttacks: LessonTexts["paths"]["web-attacks"] = {
       blocks: [
         {
           title: "Berhasil, sampai ada yang mencoba",
-          body: "Seorang sukarelawan membuat buku tamu baru untuk tempat adopsi itu dalam satu akhir pekan. Kamu bisa menulis di sana, meninggalkan alamat situsmu, mencari tulisan seseorang, dan menarik lagi kata-katamu sendiri. Tiap kali dicoba, selalu berhasil. Tapi nomor telepon semua orang ada di database yang sama, dan kepalanya membaca buku tamu setiap pagi. Mereka memintamu memeriksanya sebelum dibuka.",
+          body: "Seorang sukarelawan membuat buku tamu baru untuk tempat adopsi itu dalam satu akhir pekan. Kamu bisa menulis di sana, meninggalkan alamat situsmu, mencari tulisan seseorang, dan menghapus tulisanmu sendiri. Tiap kali dicoba, selalu berhasil. Tapi nomor telepon semua orang ada di database yang sama, dan pengelolanya membaca buku tamu setiap pagi. Mereka memintamu memeriksanya sebelum dibuka.",
         },
         {
           title: "Mencari tulisan seseorang",
           prompt:
-            "Pencariannya menempelkan apa yang diketik orang: `WHERE writer = '` lalu namanya. Tulis supaya apa pun yang diketik tidak bisa mengubah query-nya. Tampilkan `writer` dan `words` dari semua yang ditulis oleh persis nama itu, dengan `id` terkecil lebih dulu. Itu tugasnya `ORDER BY id`",
-          cases: ["ada yang mengetik x' OR 'a' = 'a", "yang dicari Ana"],
+            "Pencariannya menempelkan apa yang diketik orang: `WHERE writer = '` lalu namanya. Tulis supaya apa pun yang diketik tidak bisa mengubah query-nya. Dari `guestbook`, tampilkan `writer` dan `words` dari semua yang nama penulisnya persis itu, dengan `id` terkecil lebih dulu. Itu tugasnya `ORDER BY id`",
+          cases: [
+            "ada yang mengetik x' OR 'a' = 'a",
+            "ada yang mengetik %",
+            "yang dicari Ana",
+          ],
           hints: [
             "Yang diketik orang tidak pernah boleh jadi bagian dari query-nya sendiri",
             "SELECT kedua kolomnya FROM guestbook, WHERE writer-nya berupa ?",
@@ -389,8 +405,11 @@ export const webAttacks: LessonTexts["paths"]["web-attacks"] = {
         {
           title: "Satu baris di buku itu",
           prompt:
-            'Tulis isi `entry`. Setiap baris adalah sebuah `<li>`: penulisnya di dalam `<b>`, satu spasi, kata-katanya, lalu link-nya, `<a href="..">website</a>`. Kalau alamatnya tidak diawali `https://`, link-nya tidak ada, dan selebihnya tetap sama. `escapeHtml` sudah tersedia',
-          cases: ['kodenya ada di namanya, atau di belakang " di alamatnya'],
+            'Tulis isi `entry`. Setiap baris adalah sebuah `<li>`: penulisnya di dalam `<b>`, satu spasi, kata-katanya, satu spasi, lalu link-nya, `<a href="..">website</a>`. Kalau alamatnya tidak diawali `https://`, link-nya tidak ada, dan selebihnya tetap sama. `escapeHtml` sudah tersedia',
+          cases: [
+            "kodenya ada di namanya, atau di belakang tanda kutip di alamatnya",
+            "alamatnya cuma mirip dengan yang benar",
+          ],
           hints: [
             "Tiga teks dari orang tak dikenal, dan salah satunya sebuah alamat. Yang itu perlu sesuatu lagi",
             "Mulai dengan link kosong, dan isi cuma kalau alamatnya aman. Escape ketiganya di tempat kamu menempelkannya",
@@ -398,22 +417,25 @@ export const webAttacks: LessonTexts["paths"]["web-attacks"] = {
           ],
         },
         {
-          title: "Menarik kata-kata",
+          title: "Menghapus tulisan",
           prompt:
-            "Halamannya cuma menampilkan Hapus di sebelah kata-katamu sendiri, dan kode di baliknya tidak mengecek apa-apa. Tulis awal `remove`: 401 tanpa login, saat `user` itu `null`. Yang boleh lanjut adalah penulisnya, dan staf, tapi staf tidak bisa menghapus tulisan kepalanya: untuk itu `entry.fromBoss` bernilai `true`. Yang lain mendapat 403",
-          cases: ["yang datang penulisnya, juga kalau itu kepalanya"],
+            "Halamannya cuma menampilkan Hapus di sebelah tulisanmu sendiri, dan kode di baliknya tidak mengecek apa-apa. Tulis awal `remove`. Tanpa login, `user` itu `null`, dan jawabannya 401. Penulisnya selalu boleh menghapus: untuk dia, `entry.writerId` sama dengan `id` milik user. Staf juga boleh, dengan `user.staff`, kecuali kalau yang menulis pengelolanya: saat itu `entry.fromBoss` bernilai `true`. Yang lain mendapat 403",
+          cases: [
+            "yang datang penulisnya, juga kalau itu pengelolanya",
+            "tidak pernah ada yang mencatat apakah dia staf",
+          ],
           hints: [
             "Pertama: ada orangnya? Lalu pikirkan siapa yang boleh lanjut, dan tolak sisanya",
-            "Penulisnya selalu boleh. Orang lain cuma boleh kalau dia staf dan itu bukan dari kepalanya",
-            "Return 401 untuk null. Kalau entry.writer !== user.name, return 403 saat !user.staff || entry.fromBoss",
+            "Penulisnya selalu boleh. Orang lain cuma boleh kalau dia staf dan itu bukan dari pengelolanya",
+            "Return 401 untuk null. Kalau entry.writerId !== user.id, return 403 saat !user.staff || entry.fromBoss",
           ],
         },
         {
           title: "Mana yang duluan",
           question:
-            "Situsnya sudah online, dan menutup ketiga celah itu masing-masing butuh satu hari: pencarian yang menempelkan teks ke query, tulisan yang tidak di-escape, dan Hapus tanpa pengecekan. Kepalanya bertanya mana yang duluan, dan kenapa bukan yang lain. Apa jawabanmu?",
+            "Kamu belum selesai, dan pengelolanya sudah membuka buku tamunya. Menutup ketiga celah itu masing-masing butuh satu hari: pencarian yang menempelkan teks ke query, tulisan yang tidak di-escape, dan Hapus tanpa pengecekan. Pengelolanya bertanya mana yang duluan, dan kenapa bukan yang lain. Apa jawabanmu?",
           sample:
-            "Pencariannya dulu. Siapa pun yang menemukan celah itu bisa meminta apa saja dari database kita, jadi dalam satu menit dia bisa punya nomor telepon semua orang, dan itu tidak bisa ditarik lagi. Setelah itu tulisan yang tidak di-escape. Kode di dalamnya jalan di browser semua orang yang membuka buku tamu, dan Anda membacanya setiap pagi dengan login yang bisa melakukan banyak hal. Sampai itu beres, tolong jangan membukanya saat sedang login. Hapus yang terakhir. Orang bisa menghapus tulisan yang bukan miliknya, dan itu menyebalkan, tapi bisa kita kembalikan dari backup.",
+            "Pencariannya dulu, dan mari kita matikan hari ini juga, sebelum aku mulai. Siapa pun yang menemukan celah itu bisa meminta apa saja dari database kita, jadi dalam satu menit dia bisa punya nomor telepon semua orang, dan itu tidak bisa ditarik lagi. Setelah itu tulisan yang tidak di-escape. Kode di dalamnya jalan di browser semua orang yang membuka buku tamu, dan Anda membacanya setiap pagi dengan login yang bisa melakukan banyak hal. Sampai itu beres, mari kita sembunyikan dulu tulisan-tulisannya. Tombol Hapus yang terakhir. Orang bisa menghapus tulisan yang bukan miliknya, dan itu menyebalkan, tapi bisa kita kembalikan dari backup.",
         },
       ],
     },
