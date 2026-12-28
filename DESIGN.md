@@ -534,3 +534,9 @@ Code and what it prints stay in English, comments in code are translated. When a
   - Cardboard is always brown with a dashed cut line, for the postman and for half a bridge. So a stand-in looks like one without a word.
   - A step that's another run, not the next moment, says run 2 on a yellow sign. A fresh reader thought the inspector had come back.
   - A fresh reader saw only the pictures, without captions, and got the idea of all five.
+- 2026-12-28, SQL scenes for Advanced: three more in the bookshop, under Zaki's "ILUSTRASI BENERAN ILUSTRASI". The rest of this entry is the agent's pick, not Zaki's.
+  - Scattered: the drawer again, now with a city and a name on every card. A city is one piece of it, a name alone is spread over all of it, and at the end the same cards sort themselves by name. So the learner sees that it isn't about which columns are in an index, but which one comes first.
+  - Lost update: the board is what the database says, the books on the shelf are what's really there, and a yellow note is what someone read. Two notes with a 5 on them are the whole problem. With "one less" on the notes the tortoise does the sums herself.
+  - Skew: nobody writes over anything, and still the shop is empty. The rule hangs on the wall, because that's the thing the database doesn't know about.
+  - The last two have two people at once, which one SQLite can't do. The text next to them says it's a drawing. Never let one of these look like a real run.
+  - A fresh reader saw only the pictures, without captions, and got the idea of all three. After that every search has its eyes, so the looks can be compared, the notes say `5-1=4` and "1 less" because -1 looked like a stock, and Budi's old answer gets a cross before he looks again.

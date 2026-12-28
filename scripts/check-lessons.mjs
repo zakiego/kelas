@@ -59,6 +59,7 @@ const KEPT = [
   /\.then\b/g,
   /\bhi dan you\b/g,
   /\bnot sold\b/gi,
+  /\bwrite skew\b/gi,
   /\bEnjoy the show\b/g,
   /\bNot enough cash\b/g,
   /\bYou have mail\b/g,
