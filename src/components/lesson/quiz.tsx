@@ -7,9 +7,10 @@ import { cn } from "@/lib/utils"
 import { GivenRepo } from "./given-repo"
 import { GivenTables } from "./rows-table"
 import { CodeSnippet, RichText } from "./snippet"
-import type { OnDatabase, OnRepo, Snippet } from "@/lessons/types"
+import { TextTable } from "./text-table"
+import type { OnDatabase, OnRepo, OnTable, Snippet } from "@/lessons/types"
 
-type Props = {
+type Props = OnTable & {
   question: string
   code?: Snippet
   tables?: OnDatabase["tables"]
@@ -24,6 +25,7 @@ type Props = {
 export function Quiz({
   question,
   code,
+  table,
   tables,
   repo,
   options,
@@ -53,6 +55,7 @@ export function Quiz({
       <p className="mb-1 text-[0.9375rem] font-semibold">
         <RichText text={question} />
       </p>
+      <TextTable table={table} />
       <GivenTables tables={tables} />
       <GivenRepo repo={repo} />
       {code && (

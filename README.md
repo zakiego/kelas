@@ -31,7 +31,7 @@ pnpm install
 pnpm dev
 ```
 
-`pnpm check:lessons` checks the lessons (`--only=python` runs the code of one path), `pnpm check:runner` the worker that runs a learner's code, `pnpm check:react` how React steps run, `pnpm check:web` the small web behind `http` and `fetch` steps, `pnpm check:html` the html steps in Chrome and in Safari's engine (it needs Chrome, and Swift on a Mac), `pnpm check:python` the same for Python (it needs [uv](https://docs.astral.sh/uv/), to compare with a real Python), `pnpm check:sql` the SQL runner, `pnpm check:go` how Go runs, `pnpm check:git` the small Git, next to the real one on your computer, and `pnpm check:home` what Home, the roadmap and the finish screens offer next for every goal.
+`pnpm check:lessons` checks the lessons (`--only=python,git` runs the code of some paths, `--words` runs none and takes ten seconds), `pnpm check:runner` the worker that runs a learner's code, `pnpm check:react` how React steps run, `pnpm check:web` the small web behind `http` and `fetch` steps, `pnpm check:html` the html steps in Chrome and in Safari's engine (it needs Chrome, and Swift on a Mac), `pnpm check:python` the same for Python (it needs [uv](https://docs.astral.sh/uv/), to compare with a real Python), `pnpm check:sql` the SQL runner, `pnpm check:go` how Go runs, `pnpm check:git` the small Git, next to the real one on your computer, and `pnpm check:home` what Home, the roadmap and the finish screens offer next for every goal.
 
 `/licenses.txt` names everything Kelas serves that others made. Programs and data are written by hand in `public/licenses.txt`. The build adds the token list, the fonts and every package that ends up in a file for the browser (`scripts/licenses/plugin.ts`), and fails when one has no license. A new build that makes files for the browser needs `notePackages()` too.
 
@@ -68,6 +68,8 @@ Progress is mirrored in the `kelas_progress` cookie, so the server can render it
 ### Step types
 
 Step types live in `src/lessons/types.ts`: `read`, `quiz`, `sort`, `write`, `load`, `hash-lab`, `token-lab`, `code` and `essay`. Which one to use is in [docs/AUTHORING.md](docs/AUTHORING.md#pick-the-step-type). For typed questions use `write`: the learner starts from an empty editor and the code is checked by running it. Add `cases` with other values, so an answer that only fits the ones on screen doesn't pass. `lang: "http"` is for cookie headers, checked by where the cookie goes, or for whole messages with `web`, see below. `page: true` gives a js step a stand-in `document` and `localStorage`. `visual: { kind: "plot" }` draws points and what the learner's code returns next to it: a `line`, a `walk`, or for Python also a border between two `kinds` of points (`side`) or three (`sides`), and two `curves`, and `fold` hides the start of the given code when they've seen it before.
+
+`table` is a small table that's part of the text, on a reading, quiz, sorting or essay step: a `caption`, the headings in `head` and the `rows`. Backticks work in it, and a column of numbers goes to the right by itself. The translation has the whole table, and the check compares the numbers. Rows from a database are `show`, see below.
 
 `visual: { kind: "pictures" }` shows small pictures of 8 by 8 squares next to a Python step, made from their numbers. `says` is what the code makes of each one: an answer and a chance. With one picture, `numbers` writes the number in every square. `visual: { kind: "grid" }` shows a table of numbers from 0 to 1 as squares that are darker for more, like which word looks at which.
 

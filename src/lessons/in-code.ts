@@ -47,6 +47,13 @@ function words(block: Block, code: CodeLang) {
   for (const key of LISTS)
     if (Array.isArray(out[key]))
       out[key] = (out[key] as string[]).map((s) => say(s, code))
+  const table = "table" in block ? block.table : undefined
+  if (table)
+    out.table = {
+      caption: say(table.caption, code),
+      head: table.head.map((s) => say(s, code)),
+      rows: table.rows.map((row) => row.map((s) => say(s, code))),
+    }
   return out as Block
 }
 

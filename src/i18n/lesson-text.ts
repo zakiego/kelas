@@ -1,4 +1,10 @@
-import type { Block, LevelId, Path, PythonVersion } from "@/lessons/types"
+import type {
+  Block,
+  LevelId,
+  Path,
+  PythonVersion,
+  TextTable,
+} from "@/lessons/types"
 
 // The words of a lesson, without its code. The types below read the English path,
 // so a translation with a missing step, option, hint or case doesn't typecheck.
@@ -41,7 +47,21 @@ type WriteText<TBlock> = {
     ? { rows: Each<R>; cols: Each<C> }
     : unknown)
 
-type BlockText<TBlock> = TBlock extends { kind: "write" }
+// The numbers in it have to be the same ones, only written the way people there do.
+type TableText<TBlock> = TBlock extends {
+  table: { head: infer H; rows: infer R }
+}
+  ? {
+      table: {
+        caption: string
+        head: Each<H>
+        rows: { -readonly [K in keyof R]: Each<R[K]> }
+      }
+    }
+  : unknown
+
+type BlockText<TBlock> = TableText<TBlock> & StepText<TBlock>
+type StepText<TBlock> = TBlock extends { kind: "write" }
   ? WriteText<TBlock>
   : TBlock extends { kind: "read" }
     ? // `code` is only for a snippet with words in it, like comments.
@@ -114,6 +134,7 @@ type AnyBlockText = {
   question?: string
   why?: string
   sample?: string
+  table?: TextTable
   code?: string
   python?: string
   options?: string[]

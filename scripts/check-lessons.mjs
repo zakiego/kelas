@@ -2,8 +2,8 @@
 // step, no English is left in it, and every write step accepts its own solution.
 // It also checks the rules marked with a check mark in docs/AUTHORING.md.
 // Run it with `pnpm check:lessons` after changing a lesson or a translation, and with
-// `--save` after adding a lesson. `--only=python` runs the code of one path, for while
-// you're writing it.
+// `--save` after adding a lesson. `--only=python,git` runs the code of some paths, so
+// parts of it can run side by side. `--words` runs no code, for while you're writing.
 import { readFile, readdir, writeFile } from "node:fs/promises"
 import {
   dropConnection,
@@ -18,7 +18,11 @@ import {
   vite,
 } from "./app.mjs"
 
-const only = process.argv.find((a) => a.startsWith("--only="))?.slice(7)
+const only = process.argv
+  .find((a) => a.startsWith("--only="))
+  ?.slice(7)
+  .split(",")
+const wordsOnly = process.argv.includes("--words")
 const problems = []
 const bad = (where, what) => problems.push(`${where}: ${what}`)
 
@@ -183,6 +187,7 @@ function text(b) {
     hint: b.hint,
     why: b.why,
     sample: b.sample,
+    table: b.table,
     hints: b.hints,
     cases: b.cases?.map((c) => c.when),
     probes: b.types?.probes?.map((p) => p.say),
@@ -273,6 +278,19 @@ const comments = (src) => [
         []
     ),
 ]
+
+// Every row of a table is as long as its headings, and a translation has the same numbers.
+function checkTable(where, { head, rows }, other) {
+  for (const [i, row] of rows.entries())
+    if (row.length !== head.length)
+      bad(where, `row ${i + 1} of the table has ${row.length} cells`)
+  const numbers = (t) =>
+    [t.head, ...t.rows]
+      .map((row) => row.map((c) => c.replace(/\D/g, "")).join("|"))
+      .join()
+  if (numbers({ head, rows }) !== numbers(other))
+    bad(where, "the table has other numbers in Indonesian")
+}
 
 // A sorting step has to fit a phone and can't give itself away.
 function checkSort(where, { groups, items, hint }) {
@@ -419,7 +437,7 @@ let graded = 0
 for (const [p, path] of english.paths.entries()) {
   const other = indonesian.paths[p]
   if (path.slug !== other.slug) bad(path.slug, "paths are in another order")
-  if (only && path.slug !== only) continue
+  if (only && !only.includes(path.slug)) continue
   inPython = path.slug === "python"
   walk(
     path.slug,
@@ -485,6 +503,7 @@ for (const [p, path] of english.paths.entries()) {
       if (attempts.length !== (mine.outcomes?.length ?? 0))
         bad(where, `needs ${attempts.length} \`outcomes\` in the translation`)
       else walk(`${where} outcomes`, attempts, mine.outcomes ?? [])
+      if (block.table) checkTable(where, block.table, mine.table)
       if (block.kind === "sort")
         for (const b of [block, mine]) checkSort(where, b)
       if (block.kind === "load") checkLoad(where, block)
@@ -550,6 +569,7 @@ for (const [p, path] of english.paths.entries()) {
         tried.add(where)
         continue
       }
+      if (wordsOnly) continue
       // Every step in every language takes its own solution.
       for (const [t, b] of [
         [en, block],
@@ -619,7 +639,11 @@ for (const [p, path] of english.paths.entries()) {
 }
 
 for (const where of Object.keys(TRIES))
-  if (!tried.has(where) && (!only || where.startsWith(`${only}/`)))
+  if (
+    !wordsOnly &&
+    !tried.has(where) &&
+    (!only || only.includes(where.split("/")[0]))
+  )
     bad(where, "is in scripts/tries, but isn't a step")
 
 // --- Teaching rules, see docs/AUTHORING.md ---
@@ -697,12 +721,21 @@ for (const path of english.paths) {
         bad(where, "has more than two reading steps")
       for (const [i, b] of blocks.entries()) {
         for (const code of b.kind === "read" ? codesOf(path, lesson) : []) {
-          const { body } = stepIn(b, code)
-          if (count(body) > 65)
-            bad(
-              place(path, lesson, i, code),
-              `has ${count(body)} words to read, not 65`
-            )
+          const at = place(path, lesson, i, code)
+          const translated = lessonsOf(
+            indonesian.paths.find((p) => p.slug === path.slug)
+          ).find((l) => l.slug === lesson.slug).blocks[i]
+          for (const [lang, step] of [
+            ["English", b],
+            ["Indonesian", translated],
+          ]) {
+            const { body } = stepIn(step, code)
+            if (count(body) > 130)
+              bad(at, `has ${count(body)} ${lang} words to read, not 130`)
+            for (const p of body.split("\n\n"))
+              if (count(p) > 65)
+                bad(at, `a ${lang} paragraph has ${count(p)} words, not 65`)
+          }
         }
         if (b.kind === "essay" && b.points.length > 3)
           bad(`${where} step ${i + 1}`, "asks for more than three ideas")
@@ -841,7 +874,7 @@ for (const [key, had] of Object.entries(released)) {
       `went from ${had} to ${now[key]} steps, so it isn't finished anymore for people who did it. Add a lesson instead`
     )
 }
-const saving = !only && process.argv.includes("--save")
+const saving = !only && !wordsOnly && process.argv.includes("--save")
 if (!saving)
   for (const key of Object.keys(now))
     if (!(key in released))
@@ -867,7 +900,7 @@ if (numpySteps.length) {
   vite.environments.ssr.moduleGraph.invalidateAll()
   const { gradeWrite: without } = await load("/src/lib/grade-write.ts")
   await loadPython()
-  for (const { where, block } of numpySteps) {
+  for (const { where, block } of wordsOnly ? [] : numpySteps) {
     const { status, logs } = await without(block, block.solution)
     if (status !== "offline" || logs.length)
       bad(where, "a failed download of NumPy says something about the code")
@@ -875,6 +908,8 @@ if (numpySteps.length) {
   loseNumpy(false)
 }
 
+// Without running any code there's nothing left to check.
+const offline = wordsOnly ? [] : english.paths
 dropConnection()
 const broken = await load("/src/lib/grade-write.ts")
 await loadPython()
@@ -883,8 +918,8 @@ await loadSql()
 await loadGo()
 await loadDocker()
 await loadGit()
-for (const path of english.paths) {
-  if (only && path.slug !== only) continue
+for (const path of offline) {
+  if (only && !only.includes(path.slug)) continue
   for (const [lesson, code] of lessonsOf(path).flatMap((l) =>
     codesOf(path, l).map((c) => [l, c])
   )) {

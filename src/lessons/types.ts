@@ -56,6 +56,17 @@ export type GivenTable = {
   folded?: true
 }
 
+// A small table that's part of the explanation, like how many steps three kinds of code
+// take. Backticks work in every cell, and columns of numbers go to the right.
+export type TextTable = {
+  // What the numbers or words in it are, in one short line above it.
+  caption: string
+  // The first heading is for the names of the rows.
+  head: readonly string[]
+  rows: readonly (readonly string[])[]
+}
+export type OnTable = { table?: TextTable }
+
 // The project a step with Git is about.
 export type OnRepo = {
   // Hidden commands that make it. The learner starts where they end, see README.md.
@@ -329,7 +340,8 @@ export type Grid = {
 // A step where the answer is a decision about each thing on a list. All the cards are on
 // screen, and the learner puts each one in a named group.
 export type SortBlock = OnDatabase &
-  OnRepo & {
+  OnRepo &
+  OnTable & {
     kind: "sort"
     title: string
     question: string
@@ -375,9 +387,11 @@ export type Block =
   | SortBlock
   | LoadBlock
   | (OnDatabase &
-      OnRepo & {
+      OnRepo &
+      OnTable & {
         kind: "read"
         title: string
+        // An empty line starts a new paragraph.
         body: string
         figure?: FigureName
         code?: Snippet
@@ -398,7 +412,8 @@ export type Block =
       pieces: number
     }
   | (OnDatabase &
-      OnRepo & {
+      OnRepo &
+      OnTable & {
         kind: "quiz"
         title: string
         question: string
@@ -409,7 +424,8 @@ export type Block =
         why: string
       })
   | (OnDatabase &
-      OnRepo & {
+      OnRepo &
+      OnTable & {
         // The learner explains something in their own words and the AI checks it.
         kind: "essay"
         title: string
