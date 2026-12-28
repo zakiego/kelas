@@ -8,40 +8,40 @@ const SIGNED_OUT = "kelas:signed-out"
 // skip the round trip. It only decides which pages open: every server call checks
 // the session itself.
 // Only ever set in the browser: on the server this module is shared across requests.
-let passed = false
+let who: string | null = null
 // Goes up on every lock, so an answer from before a sign-out can't open the gate.
 let locks = 0
 
-// Returns whether the server found a signed-in user. Pages open to everyone
-// don't ask, so they return false.
+// Returns the id of the signed-in user. Pages open to everyone don't ask, so they
+// return null.
 export async function requireSignIn(location: ParsedLocation) {
   // The landing at / is public, so visitors and link previews can see it.
-  if (location.pathname === "/") return false
-  if (location.pathname.replace(/\/$/, "") === "/login") return false
-  if (import.meta.env.DEV && location.pathname.startsWith("/dev/")) return false
-  if (isBrowser && passed) return true
+  if (location.pathname === "/") return null
+  if (location.pathname.replace(/\/$/, "") === "/login") return null
+  if (import.meta.env.DEV && location.pathname.startsWith("/dev/")) return null
+  if (isBrowser && who) return who
   const answer = signInGate()
   const { user, checked } = await getAuthState()
   // Without an answer from the database, the login page says so and can try again.
-  if (user || checked) answer(!!user)
+  if (user || checked) answer(user?.id ?? null)
   if (!user) throw redirect({ to: "/login", search: { next: location.href } })
-  return true
+  return user.id
 }
 
 // Call it before asking the server, then pass on the answer.
 export function signInGate() {
   const at = locks
-  return (signedIn: boolean) => {
+  return (id: string | null) => {
     if (!isBrowser) return
-    if (!signedIn) resetSignIn()
-    else if (at === locks) passed = true
+    if (!id) resetSignIn()
+    else if (at === locks) who = id
   }
 }
 
-export const isSignedIn = () => passed
+export const signedInAs = () => who
 
 export function resetSignIn() {
-  passed = false
+  who = null
   locks++
 }
 

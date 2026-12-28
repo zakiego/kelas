@@ -599,6 +599,8 @@ export const en = {
       `There's no field called ${name}. A field gets its name from a label`,
     notOnScreen: (name: string) => `There's no ${name} on the screen`,
     ignoresOpen: () => "The dialog ignores open",
+    ignoresState: (part: string, state: string) =>
+      `The ${part} doesn't follow ${state} when that changes`,
     appendText: () => "appendChild needs an element, not text",
     insecureNone: () => "Browsers refuse a SameSite=None cookie without Secure",
     notHeader: (line: string) =>
