@@ -1227,8 +1227,6 @@ Each wave makes at least one track better on its own. One thread per path. Two t
 5. **On top of that.** NumPy and given files in the Python runner, Python Intermediate and Machine learning Intermediate, live. Testing Basic and Intermediate and Build an API Basic are live. How LLMs work Basic can be done in Python too. TypeScript Intermediate and Advanced are live.
 6. **React in the worker.** Live, and React in all three levels. The `html` steps and HTML and CSS Basic and Intermediate are live.
 7. **The `sql` steps** and SQL Basic, Intermediate and Advanced are live. **The `git` steps** and Git Basic are live. Next: Git Intermediate.
-8. **More `http` headers.** Live, and How the web works Intermediate too. Log in with another site and Passkeys are live. Next: Web attacks Intermediate.
-7. **The `sql` steps** and SQL Basic, Intermediate and Advanced are live. **The `git` steps**, live. Next: Git.
 8. **More `http` headers.** Live, and How the web works Intermediate too. Log in with another site and Passkeys are live. Web attacks Intermediate is live.
 9. **Bigger `go-lite.ts`.** Then Go Functions and Go Intermediate.
 10. **Going deep.** JavaScript Advanced is live. Machine learning Advanced, How LLMs work Advanced, Algorithms Intermediate and Advanced, System design Intermediate and Advanced (Basic is live), Deploys.
