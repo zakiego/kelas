@@ -203,7 +203,7 @@ const SMART: Record<string, string> = {
   "\u2014": "--",
   "\u2026": "...",
 }
-const plain = (s: string) =>
+export const plain = (s: string) =>
   s.replace(/[\u201c\u201d\u2018\u2019\u2013\u2014\u2026]/g, (c) => SMART[c])
 
 function readPlain(e: ChangeEvent<HTMLTextAreaElement>) {
