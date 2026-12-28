@@ -376,15 +376,34 @@ const key = process.env.PAY_KEY`,
           body: "Kalau versi lama ditutup dulu, pelanggan berdiri di depan pintu tertutup. Jadi yang baru dijalankan di sebelahnya. Server bertanya: sudah siap? Itu namanya health check, sering berupa halaman seperti `/health`. Setelah dijawab ya, pengunjung baru diarahkan ke sana, dan yang lama diberi waktu untuk selesai. Banyak tempat hosting melakukannya untukmu. Docker sendirian tidak.",
         },
         {
-          title: "Tidak pernah bilang ya",
-          question:
-            "Versi barunya langsung error tiap kali dijalankan. Health check tidak pernah mendapat jawaban. Apa yang dilihat pelanggan?",
-          options: [
-            "Error, sampai kamu memperbaikinya",
-            "Versi yang lama, karena tidak pernah berhenti",
-            "Separuh melihat versi lama, separuh melihat error",
+          title: "Mengganti versi tanpa downtime",
+          prompt:
+            "Versi baru toko dipasang saat orang sedang memesan. Susun langkahnya, supaya tidak ada yang melihat error",
+          pieces: [
+            { text: "Jalankan versi baru di samping versi lama" },
+            {
+              text: "Tunggu sampai versi baru menjawab health check",
+              early:
+                "Versi baru belum berjalan, jadi belum ada yang bisa menjawab health check",
+            },
+            {
+              text: "Arahkan pengunjung baru ke versi baru",
+              early:
+                "Belum ada yang memeriksa apakah versi baru sudah siap. Pengunjung yang diarahkan ke sana sekarang bisa mendapat error",
+            },
+            {
+              text: "Biarkan versi lama menyelesaikan permintaan yang masih ada",
+              early:
+                "Pengunjung baru masih diarahkan ke versi lama, jadi permintaannya terus bertambah dan tidak pernah selesai",
+            },
+            {
+              text: "Hentikan versi lama",
+              early:
+                "Versi lama masih melayani orang. Permintaan mereka terputus, dan mereka melihat error",
+            },
           ],
-          why: "Tidak ada yang diarahkan ke versi yang belum siap, dan yang lama baru berhenti kalau yang baru sudah siap. Jadi deploy-nya gagal dan situsnya tidak. Kamu punya waktu untuk membaca error-nya. Tanpa pertanyaan di pintu itu, semua orang akan melihatnya",
+          hint: "Tanyakan ini untuk setiap langkah: siapa yang melayani pengunjung saat ini, dan apakah versi itu sudah siap?",
+          why: "Versi lama terus melayani sampai versi baru terbukti siap. Jadi kalau versi baru tidak pernah menjawab health check, deploy berhenti di langkah itu dan pengunjung tidak merasakan apa-apa: mereka masih mendapat versi lama",
         },
         {
           title: "Siap untuk apa",

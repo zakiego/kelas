@@ -543,17 +543,36 @@ RUN rm key.txt`,
               figure: "two-stalls",
             },
             {
-              kind: "quiz",
-              title: "It never says yes",
-              question:
-                "The new version stops with an error every time it starts. The health check never gets an answer. What do customers see?",
-              options: [
-                "An error, until you fix it",
-                "The old version, because it never stopped",
-                "Half of them the old version, half of them an error",
+              kind: "order",
+              title: "Replace a version without downtime",
+              prompt:
+                "A new version of the shop goes live while people are ordering. Put the steps in order, so nobody sees an error",
+              pieces: [
+                { text: "Start the new version next to the old one" },
+                {
+                  text: "Wait until the new version answers its health check",
+                  early:
+                    "The new version isn't running yet, so nothing can answer the health check",
+                },
+                {
+                  text: "Send new visitors to the new version",
+                  early:
+                    "Nobody checked if the new version is ready. Visitors who are sent there now can get an error",
+                },
+                {
+                  text: "Let the old version finish the requests it still has",
+                  early:
+                    "New visitors still go to the old version, so it keeps getting new requests and is never finished",
+                },
+                {
+                  text: "Stop the old version",
+                  early:
+                    "The old version was still answering people. Their requests are cut off, and they see an error",
+                },
               ],
-              answer: 1,
-              why: "Nobody is sent to a version that isn't ready, and the old one only stops when the new one is. So the deploy failed and the site didn't. You have time to read the error. Without that question at the door, everybody would have seen it",
+              start: [4, 2, 0, 3, 1],
+              hint: "Ask this for every step: who answers the visitors at this moment, and is that version ready for it?",
+              why: "The old version keeps answering until the new one has shown that it's ready. So if the new version never answers its health check, the deploy stops at that step and visitors don't notice anything: they still get the old version",
             },
             {
               kind: "quiz",

@@ -503,15 +503,19 @@ export const git: LessonTexts["paths"]["git"] = {
           ],
         },
         {
-          title: "Siapa dapat apa",
-          question:
-            "Kedua branch punya commit yang tidak dimiliki yang lain. Kamu di `cakes` dan mengetik `git merge main`. Apa yang terjadi?",
-          options: [
-            "Sekarang kedua branch punya semuanya",
-            "`main` mendapat kuenya",
-            "`cakes` mendapat jam yang baru, dan `main` tetap sama",
+          title: "Dari branch baru ke main",
+          prompt:
+            "Kamu ada di `main`, dan `cakes.txt` baru di foldermu. Susun perintahnya: simpan halaman itu di branch sendiri, bawa ke `main`, lalu hapus branch-nya",
+          early: [
+            "",
+            "",
+            "Commit menyimpan yang sudah di-stage, di branch tempat kamu berada. Di sini file-nya belum di-stage, atau kamu masih di `main`",
+            "Halamannya belum ada di commit di `cakes`, jadi belum ada yang bisa dibawa",
+            "`git merge` mengubah branch tempat kamu berada. Untuk membawa halamannya ke `main`, kamu harus ada di `main` dulu, dan commit-nya harus sudah ada di `cakes`",
+            "`main` belum punya commit dari `cakes`. Kalau branch-nya dihapus sekarang, commit itu susah ditemukan lagi",
           ],
-          why: "Yang berubah adalah branch tempatmu berada. Nama setelah merge itu asal pekerjaannya. Ini cara yang bagus supaya pekerjaan panjang tidak ketinggalan dari main, tapi kuenya belum jadi ada di situs",
+          hint: "Tanyakan ini untuk setiap perintah: kamu ada di branch mana saat perintah itu jalan, dan branch mana yang berubah?",
+          why: "`git merge cakes` membawa commit dari `cakes` ke branch tempat kamu berada, jadi kamu pindah dulu ke `main`. `cakes` sendiri tidak berubah. Dua perintah pertama boleh dibalik, karena Git membawa file yang sudah di-stage ke branch baru",
         },
         {
           title: "Di dua-duanya ada yang baru",

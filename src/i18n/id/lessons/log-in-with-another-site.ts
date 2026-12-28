@@ -85,33 +85,52 @@ export const logInWithAnotherSite: LessonTexts["paths"]["log-in-with-another-sit
             code: "https://photos.example/authorize\n?response_type=code\n  Kirim dia kembali dengan kode\n&client_id=prints\n  Siapa yang meminta\n&redirect_uri=\n https://prints.example/back\n  Alamat kembalinya, yang sudah\n  didaftarkan toko sebelumnya\n&scope=photos.read\n  Untuk apa\n\nLalu kembali:\nhttps://prints.example/back\n?code=c_71d0\n\nBelum selesai: dua pelajaran\nlagi untuk state dan PKCE",
           },
           {
-            title: "Siapa yang membawanya",
-            question:
-              "Ada yang lewat browser Ana, jadi bisa dilihat dia dan tersimpan di riwayat browser-nya. Ada juga yang langsung dari server ke server. Mana yang mana?",
-            groups: ["Lewat browser", "Antar server"],
-            items: [
+            title: "Langkah-langkah login",
+            prompt:
+              "Ana menekan `Continue with Photos` di toko cetak foto. Susun langkahnya sampai toko mendapat fotonya. Dua langkah tidak boleh pernah terjadi",
+            actors: ["Toko", "Situs foto"],
+            pieces: [
               {
-                text: "Aplikasi apa yang meminta, dan apa yang ingin dibacanya",
-                why: "Ini ada di alamat yang membuka situs foto. Tidak ada yang rahasia, dan Ana memang harus melihatnya",
+                text: "Mengirim browser Ana ke situs foto, beserta apa yang ingin dibaca",
               },
               {
-                text: "Secret yang membuktikan bahwa ini benar-benar tokonya",
-                why: "Kalau ada di alamat atau di halaman, siapa pun bisa mengaku sebagai toko itu",
+                text: "Meminta Ana login, lalu bertanya apakah toko boleh membaca fotonya",
+                early:
+                  "Browser Ana belum sampai di situs foto, dan situs itu belum tahu aplikasi mana yang meminta",
               },
               {
-                text: "Kode yang Ana bawa saat kembali",
-                why: "Ini ada di alamat tempat dia kembali. Tidak apa-apa, karena cuma berlaku sekali, sebentar, dan tidak cukup sendirian",
+                text: "Mengirim browser Ana kembali ke toko, dengan authorization code di alamatnya",
+                early:
+                  "Ana belum setuju. Situs foto baru membuat code setelah itu",
               },
               {
-                text: "Access token untuk fotonya",
-                why: "Ini lebih berharga dari kodenya, jadi tidak pernah ditaruh di alamat, yang tersimpan di riwayat dan log",
+                text: "Mengirim code dan secret miliknya langsung ke server situs foto",
+                early:
+                  "Toko belum punya code. Toko mendapatkannya saat browser Ana kembali",
               },
               {
-                text: "Foto-fotonya sendiri, setelah toko punya token",
-                why: "Toko memintanya langsung ke situs foto. Saat itu Ana bahkan sudah boleh menutup laptopnya",
+                text: "Memeriksa code dan secret, lalu menjawab dengan access token",
+                early:
+                  "Situs foto belum menerima code dan secret, jadi belum bisa tahu siapa yang meminta",
+              },
+              {
+                text: "Mengambil foto dengan access token",
+                early:
+                  "Toko belum punya access token, jadi situs foto menolak permintaannya",
               },
             ],
-            hint: "Tanyakan ini untuk tiap kartu: apakah jadi masalah kalau ini tersimpan di riwayat browser seseorang?",
+            extra: [
+              {
+                text: "Meminta password situs foto milik Ana",
+                why: "Dengan password itu, toko bisa melakukan semua yang bisa dilakukan Ana. Ana cuma mengetiknya di situs foto sendiri",
+              },
+              {
+                text: "Menaruh access token di alamat browser Ana",
+                why: "Alamat tersimpan di riwayat browser dan di log, dan siapa pun yang menemukan token di situ bisa memakainya. Jadi token cuma dikirim dari server ke server",
+              },
+            ],
+            hint: "Lihat apa yang dipakai tiap langkah: persetujuan Ana, code, secret, atau token. Langkah mana yang memberikannya ke toko?",
+            why: "Ini authorization code flow di OAuth. Code-nya lewat browser Ana, tempat orang lain mungkin melihatnya, tapi code saja tidak bisa dipakai. Toko menukarnya dengan token dari server ke server, bersama secret yang tidak pernah dilihat browser Ana",
           },
           {
             title: "Dia kembali",

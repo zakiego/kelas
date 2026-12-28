@@ -237,15 +237,46 @@ export const howTheWebWorks: LessonTexts["paths"]["how-the-web-works"] = {
           body: "Nama itu untuk manusia. Komputer saling mencari lewat nomor, yaitu alamat IP, misalnya `203.0.113.7`. Jadi browser-mu butuh dulu nomor dari nama itu, dan dia bertanya ke DNS, buku teleponnya internet. Buku telepon berisi nomor toko roti, bukan rotinya. Dan karena bertanya makan waktu, nomornya dicatat untuk sementara.",
         },
         {
-          title: "Buku teleponnya hilang",
-          question:
-            "DNS yang dipakai HP-mu rusak selama satu jam. Selain itu, koneksimu baik-baik saja. Bisa tidak kamu membuka situs yang belum pernah kamu kunjungi?",
-          options: [
-            "Bisa, server situsnya sendiri kan tidak apa-apa",
-            "Bisa, cuma sedikit lebih lama",
-            "Tidak, halaman depannya pun tidak",
+          title: "Dari nama sampai jadi halaman",
+          prompt:
+            "Kamu membuka `bakery.example` untuk pertama kali. Susun langkahnya, dari klik sampai fotonya muncul. Satu langkah tidak pernah terjadi",
+          actors: ["Browser", "DNS", "Server"],
+          pieces: [
+            { text: "Mengambil nama `bakery.example` dari alamatnya" },
+            {
+              text: "Mencari nama itu dan menjawab dengan nomor servernya",
+              early:
+                "DNS belum punya nama untuk dicari. Browser harus memberikannya dulu",
+            },
+            {
+              text: "Mengirim permintaan halaman ke nomor itu",
+              early:
+                "Browser tahu namanya tapi belum tahu nomornya, jadi permintaannya tidak tahu harus dikirim ke mana. Ini juga yang terjadi kalau DNS mati",
+            },
+            {
+              text: "Menjawab dengan halamannya",
+              early:
+                "Server belum menerima permintaan, dan server tidak pernah mengirim halaman sendiri",
+            },
+            {
+              text: "Membaca halaman itu dan menemukan nama foto-fotonya",
+              early:
+                "Belum ada halaman yang bisa dibaca, jadi browser belum tahu foto mana yang dibutuhkan",
+            },
+            {
+              text: "Mengirim permintaan untuk setiap foto",
+              early:
+                "Browser belum tahu harus meminta foto apa. Nama fotonya ada di halaman",
+            },
           ],
-          why: "Server-nya hidup dan koneksimu juga, tapi browser-mu tidak bisa tahu letaknya di mana. Situs yang baru saja kamu buka mungkin masih bisa, karena nomornya sudah dicatat",
+          extra: [
+            {
+              text: "Mengirim halamannya ke browser",
+              why: "DNS cuma tahu nomor mana milik sebuah nama. Halamannya ada di server",
+            },
+          ],
+          hint: "Tanyakan ini untuk setiap langkah: apa yang harus diketahui dulu, dan langkah mana yang menemukannya?",
+          why: "Setiap langkah butuh hasil langkah sebelumnya. Dari nama didapat nomor, nomor itu menuju server, dan halaman menyebut foto apa saja yang harus diminta. Jadi kalau DNS mati, situs yang belum pernah kamu buka tidak bisa dibuka, walaupun servernya baik-baik saja",
         },
         {
           title: "Cat baru",
