@@ -1396,6 +1396,104 @@ const ART: Record<Slug, Art> = {
       </>
     ),
   },
+  // The fair at night: a wheel that carries everybody, a booth, and a line in front.
+  "system-design": {
+    hue: 5,
+    scene: (
+      <>
+        <path d="M0 260v-34Q110 196 214 222T400 212v48Z" className={soft} />
+        <path
+          d="M118 118 84 232M118 118l34 114"
+          strokeWidth={7}
+          strokeLinecap="round"
+          className="fill-none stroke-(--pic-mid)"
+        />
+        <circle
+          cx={118}
+          cy={118}
+          r={76}
+          strokeWidth={5}
+          className="fill-none stroke-(--pic-mid)"
+        />
+        {Array.from({ length: 8 }, (_, i) => {
+          const a = (i * Math.PI) / 4 + 0.2
+          const x = (118 + Math.cos(a) * 76).toFixed(1)
+          const y = (118 + Math.sin(a) * 76).toFixed(1)
+          return (
+            <g key={i}>
+              <path
+                d={`M118 118L${x} ${y}`}
+                strokeWidth={2.5}
+                className="fill-none stroke-(--pic-mid)"
+              />
+              <circle
+                cx={x}
+                cy={y}
+                r={12}
+                strokeWidth={2}
+                className={i % 3 ? card : `${ink} stroke-card`}
+              />
+            </g>
+          )
+        })}
+        <circle cx={118} cy={118} r={9} className={ink} />
+        <rect
+          x={286}
+          y={116}
+          width={90}
+          height={112}
+          strokeWidth={1.5}
+          className={card}
+        />
+        <rect x={298} y={144} width={66} height={40} rx={4} className={ink} />
+        <rect x={280} y={184} width={102} height={44} rx={4} className={mid} />
+        {[0, 1, 2, 3, 4].map((i) => (
+          <path
+            key={i}
+            d={`M${276 + i * 22} 98h22v24a11 11 0 0 1-22 0Z`}
+            className={i % 2 ? "fill-card" : ink}
+          />
+        ))}
+        {[0, 1, 2].map((i) => (
+          <g key={i} transform={`translate(${254 - i * 34} 0)`}>
+            <rect
+              x={-10}
+              y={200}
+              width={20}
+              height={30}
+              rx={10}
+              className={i ? mid : ink}
+            />
+            <circle cy={192} r={8.5} className={i ? mid : ink} />
+          </g>
+        ))}
+      </>
+    ),
+    mark: (
+      <>
+        <rect x={8} y={18} width={32} height={24} rx={3} className={ink} />
+        <rect
+          x={14}
+          y={24}
+          width={20}
+          height={9}
+          rx={2}
+          className="fill-card"
+        />
+        {[0, 1, 2, 3].map((i) => (
+          <path
+            key={i}
+            d={`M${4 + i * 10} 7h10v9a5 5 0 0 1-10 0Z`}
+            className={
+              i % 2
+                ? "fill-card stroke-(--pic-ink)"
+                : `${ink} stroke-(--pic-ink)`
+            }
+          />
+        ))}
+      </>
+    ),
+  },
 }
 
 const artOf = (slug: string) => ART[slug as Slug]

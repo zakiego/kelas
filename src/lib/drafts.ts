@@ -71,6 +71,9 @@ function question(block: Block) {
     // of the cards too, and the old draft is gone.
     case "sort":
       return `${block.groups.length} ${block.items.map((i) => i.group).join("")}`
+    // Another crowd or another goal makes it another question.
+    case "load":
+      return JSON.stringify([block.world, block.goals, block.knobs])
     case "hash-lab":
       return `${block.goal} ${block.word}`
     case "token-lab":
