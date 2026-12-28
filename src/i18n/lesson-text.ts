@@ -34,7 +34,12 @@ type WriteText<TBlock> = {
   (TBlock extends { visual: { axes: unknown } }
     ? { axes: [x: string, y: string] }
     : unknown) &
-  (TBlock extends { visual: { kinds: infer K } } ? { kinds: Each<K> } : unknown)
+  (TBlock extends { visual: { kinds: infer K } }
+    ? { kinds: Each<K> }
+    : unknown) &
+  (TBlock extends { visual: { rows: infer R; cols: infer C } }
+    ? { rows: Each<R>; cols: Each<C> }
+    : unknown)
 
 type BlockText<TBlock> = TBlock extends { kind: "write" }
   ? WriteText<TBlock>
@@ -126,6 +131,8 @@ type AnyBlockText = {
   checks?: string[]
   goal?: string[]
   axes?: [x: string, y: string]
+  rows?: string[]
+  cols?: string[]
   kinds?: [zero: string, one: string] | [zero: string, one: string, two: string]
 }
 export type AnyPathText = Omit<PathText<Path>, "levels" | "lessons"> & {
@@ -148,6 +155,8 @@ function translateBlock(block: Block, text: AnyBlockText): Block {
     copies,
     axes,
     kinds,
+    rows,
+    cols,
     code,
     python,
     items,
@@ -183,6 +192,8 @@ function translateBlock(block: Block, text: AnyBlockText): Block {
       out.copies = out.copies.map((c, i) => ({ ...c, say: copies[i] }))
     if (out.visual?.kind === "plot" && axes)
       out.visual = { ...out.visual, axes, ...(kinds && { kinds }) }
+    if (out.visual?.kind === "grid" && rows && cols)
+      out.visual = { ...out.visual, rows, cols }
   }
   if (out.kind === "sort" && items)
     out.items = out.items.map((item, i) => ({ ...item, ...items[i] }))

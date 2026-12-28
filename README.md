@@ -68,7 +68,7 @@ Progress is mirrored in the `kelas_progress` cookie, so the server can render it
 
 Step types live in `src/lessons/types.ts`: `read`, `quiz`, `sort`, `write`, `load`, `hash-lab`, `token-lab`, `code` and `essay`. Which one to use is in [docs/AUTHORING.md](docs/AUTHORING.md#pick-the-step-type). For typed questions use `write`: the learner starts from an empty editor and the code is checked by running it. Add `cases` with other values, so an answer that only fits the ones on screen doesn't pass. `lang: "http"` is for cookie headers, checked by where the cookie goes, or for whole messages with `web`, see below. `page: true` gives a js step a stand-in `document` and `localStorage`. `visual: { kind: "plot" }` draws points and what the learner's code returns next to it: a `line`, a `walk`, or for Python also a border between two `kinds` of points (`side`) or three (`sides`), and two `curves`, and `fold` hides the start of the given code when they've seen it before.
 
-`visual: { kind: "pictures" }` shows small pictures of 8 by 8 squares next to a Python step, made from their numbers. `says` is what the code makes of each one: an answer and a chance. With one picture, `numbers` writes the number in every square.
+`visual: { kind: "pictures" }` shows small pictures of 8 by 8 squares next to a Python step, made from their numbers. `says` is what the code makes of each one: an answer and a chance. With one picture, `numbers` writes the number in every square. `visual: { kind: "grid" }` shows a table of numbers from 0 to 1 as squares that are darker for more, like which word looks at which.
 
 A step that trains something runs several times for one press of Run: for the output, for each of its `cases`, and once more for the drawing. Each of those gets 2 seconds. Keep one run under about 60 ms in Node on a Mac, because a slow phone takes 10 to 20 times as long. Small batches get there sooner than all rows at once: a network of 64, 16 and 10 on 300 digits takes 20 ms in batches of 20, and 100 ms with every row in every step, for the same result.
 
@@ -293,6 +293,14 @@ console.log("The next day: " + ana.open("/logo.png").from)`,
 solution: "Cache-Control: max-age=31536000",
 expected: "The next day: copy",
 ```
+
+### What a page may load
+
+`src/lib/policy.ts` is the Content-Security-Policy of the app: its own files, inline scripts with the nonce of that answer, workers, and pictures of accounts. Only `frame-src 'none'` is switched on. The rest is `Content-Security-Policy-Report-Only`, so nothing is blocked, and what would be is in the Worker's logs as "policy report".
+
+- An inline script goes through `<ScriptOnce>`, which puts the nonce on it. One without it would be blocked.
+- A new address in a page, like another place for pictures, has to be in the list.
+- `'unsafe-eval'` is there because the workers for JavaScript and React steps are made from a blob and a data address. Those get the page's rules, and they run what learners write. Before the policy is switched on, give them a file with rules of its own, and take it out.
 
 ## Lazy imports
 

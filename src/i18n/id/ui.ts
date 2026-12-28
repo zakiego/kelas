@@ -443,6 +443,8 @@ export const ui: Ui = {
     really: (n) => `Aslinya ${n}`,
     picture: (n, real) => `Gambar ${n}, angka ${real}`,
     says: (n, chance) => `kodemu bilang ${n}, ${chance}`,
+    shares: "Tiap baris membagi perhatiannya. Makin gelap makin banyak",
+    most: (row, col, share) => `${row}: paling banyak ke ${col}, ${share}`,
     lowest: (curve, x) => `${curve}: paling rendah di ${x}`,
     line: "Garismu",
     before: "Tadi",

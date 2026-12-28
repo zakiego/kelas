@@ -458,5 +458,14 @@
   "go/nil": 4,
   "go/races": 5,
   "go/select": 4,
-  "go/tests": 4
+  "go/tests": 4,
+  "how-llms-work/ask-match-take": 7,
+  "how-llms-work/checkpoint-advanced": 6,
+  "how-llms-work/first-or-last": 5,
+  "how-llms-work/from-guessing-to-helping": 6,
+  "how-llms-work/many-looks": 6,
+  "how-llms-work/no-peeking": 6,
+  "how-llms-work/one-block-many-times": 7,
+  "how-llms-work/who-to-look-at": 6,
+  "how-llms-work/why-the-first-word-is-slow": 6
 }

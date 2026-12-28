@@ -1,4 +1,5 @@
 import type { LessonTexts } from "@/lessons/all"
+import { advanced } from "./how-llms-work-advanced"
 import { intermediate } from "./how-llms-work-intermediate"
 
 export const howLlmsWork: LessonTexts["paths"]["how-llms-work"] = {
@@ -12,6 +13,10 @@ export const howLlmsWork: LessonTexts["paths"]["how-llms-work"] = {
     intermediate: {
       goal: "menulis kode di sekitar LLM yang menjaganya tetap terkendali",
       needs: "Cara kerja LLM Dasar, JavaScript Menengah",
+    },
+    advanced: {
+      goal: "menjelaskan isi sebuah transformer, dan melengkapi bagian-bagiannya",
+      needs: "Cara kerja LLM Dasar, Machine learning Lanjutan",
     },
   },
   lessons: {
@@ -514,5 +519,6 @@ export const howLlmsWork: LessonTexts["paths"]["how-llms-work"] = {
       ],
     },
     ...intermediate,
+    ...advanced,
   },
 }
