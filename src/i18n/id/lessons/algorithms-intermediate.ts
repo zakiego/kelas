@@ -202,14 +202,16 @@ export const intermediate: Pick<
         body: "Ada berapa daun di sarang ini? Semut di pintu masuk menghitung daun di ruangannya, lalu bertanya hal yang sama ke semut di tiap ruangan di belakangnya. Mereka juga begitu. Kalau di belakangnya tidak ada ruangan lagi, semut itu langsung tahu jawabannya. Function bisa bekerja seperti itu dengan memanggil dirinya sendiri. Namanya rekursi, dan selalu harus ada keadaan di mana dia berhenti.",
       },
       {
-        title: "Apa yang tercetak",
-        question: "Apa yang terjadi di sini?",
-        options: [
-          "Mencetak 6, karena 3 + 2 + 1 itu 6",
-          "Berhenti dengan error",
-          "Mencetak 3, karena itu n yang pertama",
+        title: "Tempat function berhenti",
+        prompt:
+          "`add(3)` seharusnya menghasilkan 3 + 2 + 1. Susun baris-baris function-nya. Satu baris tidak dipakai",
+        extra: [
+          {
+            why: "`add(n)` memanggil function dengan `n` yang sama lagi, jadi `n` tidak pernah sampai 0",
+          },
         ],
-        why: "add(3) menunggu add(2), itu menunggu add(1), lalu add(0), add(-1), dan seterusnya. Tiap panggilan yang menunggu ditaruh di tumpukan bernama call stack, dan tumpukan itu ada batasnya. Kalau di atasnya ada `if (n === 0) return 0`, hasilnya jadi 6",
+        hint: "Setiap pemanggilan jalan dari baris paling atas lagi. Baris mana yang harus pertama, supaya pemanggilannya berhenti?",
+        why: "Pemeriksaan 0 harus ada sebelum baris yang memanggil `add` lagi. Setiap pemanggilan menunggu yang berikutnya: `add(3)` menunggu `add(2)`, lalu `add(1)`, lalu `add(0)` yang menghasilkan 0 dan berhenti. Tanpa itu, pemanggilan yang menunggu menumpuk di call stack sampai penuh",
       },
       {
         title: "Hitung komentarnya",

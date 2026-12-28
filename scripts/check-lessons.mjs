@@ -191,6 +191,13 @@ function text(b) {
     hint: b.hint,
     why: b.why,
     asks: b.asks?.map((a) => a.why),
+    actors: b.actors,
+    // Code stays the same in every language.
+    pieces:
+      b.kind === "order"
+        ? b.pieces.map((p) => [b.run ? undefined : p.text, p.early])
+        : undefined,
+    extra: b.extra?.map((p) => [b.run ? undefined : p.text, p.why]),
     sample: b.sample,
     table: b.table,
     hints: b.hints,
@@ -250,6 +257,13 @@ const logic = (b) =>
       groups: b.groups?.length,
       items: b.items?.map((i) => i.group),
       asks: b.asks?.map((a) => ({ ...a, why: 0 })),
+      actors: b.actors?.length,
+      // On a token step it's a number.
+      pieces:
+        b.kind === "order"
+          ? b.pieces.map((p) => [b.run && p.text, p.who, p.needs])
+          : b.pieces,
+      extra: b.extra?.map((p) => [b.run && p.text, p.who]),
       hints: b.hints?.length,
       goal: Array.isArray(b.goal) ? b.goal.map((c) => String(c.ok)) : b.goal,
       look: b.look && {
@@ -435,6 +449,105 @@ async function checkTrace(where, block, twin, tries) {
       bad(where, `question ${i + 1} has no wrong value in scripts/tries`)
 }
 
+// An order has to be something to work out: it starts wrong, every wrong turn says what
+// goes wrong, and every order that really works is taken.
+const { LINE, play, programOf, startOf, partsOf } =
+  await load("/src/lib/order.ts")
+const { runScript } = await load("/src/lib/run-code.ts")
+const gitGrade = await load("/src/lib/grade-git.ts")
+const { viewOf } = await load("/src/lib/git/view.ts")
+const orders = (list) =>
+  list.length < 2
+    ? [list]
+    : list.flatMap((x, i) =>
+        orders(list.toSpliced(i, 1)).map((rest) => [x, ...rest])
+      )
+async function checkOrder(where, block, twin, tries = {}) {
+  const { pieces, extra = [], start, run, actors = [] } = block
+  const parts = partsOf(block)
+  if (pieces.length < 4 || pieces.length > 7 || extra.length > 2)
+    bad(where, "needs 4 to 7 pieces, and at most 2 that don't belong")
+  if ([...start].sort().join() !== [...parts.keys()].join())
+    return bad(where, "`start` needs every piece once")
+  if (play(block, startOf(block)).works > 1)
+    bad(where, "starts with its first two pieces in the right place")
+  for (const b of [block, twin])
+    for (const [i, part] of partsOf(b).entries()) {
+      const piece = `${where} piece ${i + 1}`
+      if (run ? part.text.length > 40 : count(part.text) > 16)
+        bad(piece, "is too long for a card: 16 words, or 40 letters of code")
+      const reason = i < pieces.length ? part.early : part.why
+      const first = b.pieces[i]?.needs?.length === 0 || i === 0
+      if (!reason && !first && run?.lang !== "js")
+        bad(piece, "doesn't say what goes wrong")
+      if (count(reason ?? "") > 40) bad(piece, "says more than 40 words")
+      if (part.who !== undefined && !(part.who in actors))
+        bad(piece, `there's no actor ${part.who}`)
+    }
+  // The pieces that aren't used are under the line.
+  const whole = (used) => [
+    ...used,
+    LINE,
+    ...[...parts.keys()].filter((i) => !used.includes(i)),
+  ]
+  const all = orders([...pieces.keys()])
+  const right = all.filter((o) => play(block, whole(o)).right)
+  if (!right.some((o) => o.join() === [...pieces.keys()].join()))
+    bad(where, "refuses its own order")
+  if (right.length > all.length / 10)
+    bad(where, `${right.length} of ${all.length} orders are right`)
+  const { right: more = [], wrong = [] } = tries
+  if (right.length > 1 && !more.length)
+    bad(where, "has more than one right order, so scripts/tries needs one")
+  if (wrong.length < 2) bad(where, "needs two wrong orders in scripts/tries")
+  for (const order of more)
+    if (!play(block, whole(order)).right) bad(where, `refuses ${order}`)
+  for (const { order, stops } of wrong) {
+    const played = play(block, whole(order))
+    if (played.right) bad(where, `accepts ${order}`)
+    else if (played.stops !== stops)
+      bad(where, `${order} stops at ${played.stops}, not ${stops}`)
+  }
+
+  if (run?.lang === "js") {
+    const prints = async (order) => {
+      const src = programOf(block, whole(order))
+      const { logs, error } = await runScript(src, "js", "", 300)
+      return error ? "error" : logs.join("\n")
+    }
+    const want = await prints([...pieces.keys()])
+    if (!want || want === "error") bad(where, `prints ${want || "nothing"}`)
+    // What `needs` says is what really happens.
+    for (const order of all) {
+      const works = (await prints(order)) === want
+      if (works !== play(block, whole(order)).right)
+        bad(where, `${order} ${works ? "works" : "doesn't work"} when it runs`)
+    }
+    for (const i of pieces.keys()) {
+      const without = [...pieces.keys()].filter((n) => n !== i)
+      if ((await prints(without)) === want)
+        bad(where, `prints the same without piece ${i + 1}`)
+      for (const e of extra.keys())
+        if ((await prints(without.toSpliced(i, 0, pieces.length + e))) === want)
+          bad(where, `${parts[pieces.length + e].text} works as well`)
+    }
+  }
+  if (run?.lang === "git") {
+    const end = (order) => {
+      const typed = order.map((i) => parts[i].text).join("\n")
+      gitGrade.transcript(run.setup, typed)
+      return JSON.stringify(
+        viewOf(gitGrade.startOf({ setup: `${run.setup}\n${typed}` }))
+      )
+    }
+    const want = end([...pieces.keys()])
+    for (const order of right)
+      if (end(order) !== want) bad(where, `${order} leaves another project`)
+    for (const { order } of wrong)
+      if (end(order) === want) bad(where, `${order} works in Git`)
+  }
+}
+
 // The SQL a step shows has to run, and its tables have to exist.
 const { runSql } = await load("/src/lib/sql-runner.ts")
 const { compareTables, readTable } = await load("/src/lib/sql-table.ts")
@@ -583,6 +696,10 @@ for (const [p, path] of english.paths.entries()) {
       if (block.kind === "sort")
         for (const b of [block, mine]) checkSort(where, b)
       if (block.kind === "load") checkLoad(where, block)
+      if (block.kind === "order") {
+        await checkOrder(where, block, mine, TRIES[where])
+        tried.add(where)
+      }
       if (block.kind === "trace") {
         await checkTrace(where, block, mine, TRIES[where])
         tried.add(where)
@@ -736,7 +853,7 @@ const LEVELS = ["basic", "intermediate", "advanced"]
 const own = (b) => b.kind === "write" || b.kind === "essay" || b.kind === "code"
 
 // Passed by choosing, so it never carries a level.
-const picked = (b) => ["quiz", "sort", "trace"].includes(b.kind)
+const picked = (b) => ["quiz", "sort", "trace", "order"].includes(b.kind)
 
 for (const path of english.paths) {
   const ids = path.levels.map((l) => LEVELS.indexOf(l.id))
@@ -839,6 +956,7 @@ const SQL_NEEDS =
   /\b(?:select|from|where|and|or|not|in|between|like|is|null|as|order|desc|limit|offset|group|having|count|sum|avg|min|max|distinct|join|left|on|insert|values|update|set|delete|create|table|index|unique|primary|references|check|default|begin|commit|rollback|case|when|with|over|partition|rank|row_number|lag|exists|coalesce|substr|union|alter|add|column|rename|drop|explain|integer|text|real|strict|conflict|recursive)\b|<>|<=|>=|[<>*/%+-]/gi
 const shown = (b) =>
   [
+    ...(b.kind === "order" && b.run ? partsOf(b).map((p) => p.text) : []),
     b.code?.src,
     b.body,
     // In SQL a word like OR can be explained in a quiz or with a card.

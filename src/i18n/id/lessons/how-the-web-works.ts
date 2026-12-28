@@ -253,15 +253,46 @@ export const howTheWebWorks: LessonTexts["paths"]["how-the-web-works"] = {
           body: "Manusia memakai nama, tapi komputer saling menghubungi dengan nomor. Nomor sebuah server disebut alamat IP, misalnya `203.0.113.7`. Jadi sebelum meminta halaman, browser harus tahu dulu nomor dari nama itu. Untuk itu browser bertanya ke DNS, sistem yang menyimpan nomor dari semua nama. DNS cuma tahu nomornya. Halamannya ada di server.\n\nBertanya itu makan waktu, jadi perangkatmu menyimpan nomornya untuk sementara. Jawaban dari DNS menyebut berapa lama nomor itu boleh disimpan. Waktu sebuah situs pindah ke server lain, sebagian orang masih memakai nomor lama sampai waktunya habis.\n\nDi gambar ini, burung hantu dengan bukunya adalah DNS, dan catatannya adalah nomor yang disimpan browser.",
         },
         {
-          title: "Kalau DNS tidak berfungsi",
-          question:
-            "DNS yang dipakai HP-mu rusak selama satu jam. Selain itu koneksimu tidak ada masalah. Bisakah kamu membuka situs yang belum pernah kamu kunjungi?",
-          options: [
-            "Bisa, karena server situsnya sendiri tidak rusak",
-            "Bisa, cuma sedikit lebih lama",
-            "Tidak, halaman depannya juga tidak",
+          title: "Dari nama sampai jadi halaman",
+          prompt:
+            "Kamu membuka `bakery.example` untuk pertama kali. Susun langkahnya, dari klik sampai fotonya muncul. Satu langkah tidak pernah terjadi",
+          actors: ["Browser", "DNS", "Server"],
+          pieces: [
+            { text: "Mengambil nama `bakery.example` dari alamatnya" },
+            {
+              text: "Mencari nama itu dan menjawab dengan alamat IP servernya",
+              early:
+                "DNS belum punya nama untuk dicari. Browser harus memberikannya dulu",
+            },
+            {
+              text: "Mengirim permintaan halaman ke alamat IP itu",
+              early:
+                "Browser tahu namanya tapi belum tahu alamat IP-nya, jadi permintaannya tidak tahu harus dikirim ke mana. Ini juga yang terjadi kalau DNS mati",
+            },
+            {
+              text: "Menjawab dengan halamannya",
+              early:
+                "Server belum menerima permintaan, dan server tidak pernah mengirim halaman sendiri",
+            },
+            {
+              text: "Membaca halaman itu dan menemukan nama foto-fotonya",
+              early:
+                "Belum ada halaman yang bisa dibaca, jadi browser belum tahu foto mana yang dibutuhkan",
+            },
+            {
+              text: "Mengirim permintaan untuk setiap foto",
+              early:
+                "Browser belum tahu harus meminta foto apa. Nama fotonya ada di halaman",
+            },
           ],
-          why: "Server situsnya jalan, dan koneksimu juga. Tapi tanpa DNS, browser-mu tidak bisa tahu nomor server itu, jadi tidak bisa mengirim request ke sana. Situs yang baru saja kamu buka mungkin masih bisa, karena nomornya masih disimpan di perangkatmu",
+          extra: [
+            {
+              text: "Mengirim halamannya ke browser",
+              why: "DNS cuma tahu alamat IP mana milik sebuah nama. Halamannya ada di server",
+            },
+          ],
+          hint: "Tanyakan ini untuk setiap langkah: apa yang harus diketahui dulu, dan langkah mana yang menemukannya?",
+          why: "Setiap langkah butuh hasil langkah sebelumnya. Dari nama didapat alamat IP, alamat itu menuju server, dan halaman menyebut foto apa saja yang harus diminta. Jadi kalau DNS mati, situs yang belum pernah kamu buka tidak bisa dibuka, walaupun servernya baik-baik saja",
         },
         {
           title: "Desain baru di server yang sama",

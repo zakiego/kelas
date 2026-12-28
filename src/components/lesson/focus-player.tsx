@@ -355,7 +355,7 @@ export function FocusPlayer({
               hidden={typing && !(stepDone && !isRead)}
               praised={stepDone && !isRead}
               canGo={canGo}
-              runKey={shown && ["write", "trace"].includes(block.kind)}
+              runKey={shown && ["write", "trace", "order"].includes(block.kind)}
               onContinue={go}
               onBack={index > 0 ? back : undefined}
             />

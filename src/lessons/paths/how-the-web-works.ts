@@ -300,17 +300,57 @@ export const howTheWebWorks = definePath({
               figure: "moved",
             },
             {
-              kind: "quiz",
-              title: "When DNS doesn't work",
-              question:
-                "The DNS that your phone uses is broken for an hour. The rest of your connection works. Can you open a site you've never visited before?",
-              options: [
-                "Yes, the site's own server is fine",
-                "Yes, it only takes a bit longer",
-                "No, not even its front page",
+              kind: "order",
+              title: "From a name to a page",
+              prompt:
+                "You open `bakery.example` for the first time. Put the steps in order, from the click to the photos. One of them never happens",
+              actors: ["Browser", "DNS", "Server"],
+              pieces: [
+                {
+                  who: 0,
+                  text: "Takes the name `bakery.example` out of the address",
+                },
+                {
+                  who: 1,
+                  text: "Looks up the name and answers with the server's IP address",
+                  early:
+                    "DNS has no name to look up yet. The browser has to give it one first",
+                },
+                {
+                  who: 0,
+                  text: "Sends a request for the page to that IP address",
+                  early:
+                    "The browser knows the name but not the IP address, so it doesn't know where to send the request. This is also what happens when DNS is down",
+                },
+                {
+                  who: 2,
+                  text: "Answers with the page",
+                  early:
+                    "The server hasn't got a request, and it never sends a page by itself",
+                },
+                {
+                  who: 0,
+                  text: "Reads the page and finds the names of the photos in it",
+                  early:
+                    "There's no page to read yet, so the browser can't know which photos belong to it",
+                },
+                {
+                  who: 0,
+                  text: "Sends a request for every photo",
+                  early:
+                    "The browser doesn't know which photos to ask for. Their names are in the page",
+                },
               ],
-              answer: 2,
-              why: "The site's server works, and so does your connection. But without DNS your browser can't find out the number of that server, so it can't send a request to it. A site you opened a minute ago may still work, because your device has kept its number",
+              extra: [
+                {
+                  who: 1,
+                  text: "Sends the page to the browser",
+                  why: "DNS only knows which IP address goes with a name. The pages are on the server",
+                },
+              ],
+              start: [3, 6, 5, 0, 2, 4, 1],
+              hint: "Ask this for every step: what does it have to know first, and which step finds that out?",
+              why: "Every step needs what the one before it found. The name gives the IP address, that leads to the server, and the page says which photos to ask for. So when DNS is down, a site you've never opened can't open, even if its server works fine",
             },
             {
               kind: "quiz",

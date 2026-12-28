@@ -547,17 +547,36 @@ RUN rm key.txt`,
               figure: "two-stalls",
             },
             {
-              kind: "quiz",
-              title: "When the health check gets no answer",
-              question:
-                "The new version stops with an error every time it starts, so the health check never gets an answer. What do customers see?",
-              options: [
-                "An error, until you fix the new version",
-                "The old version, because it's still running",
-                "Half of them see the old version, and the other half an error",
+              kind: "order",
+              title: "Replace a version without downtime",
+              prompt:
+                "A new version of the shop goes live while people are ordering. Put the steps in order, so nobody sees an error",
+              pieces: [
+                { text: "Start the new version next to the old one" },
+                {
+                  text: "Wait until the new version answers its health check",
+                  early:
+                    "The new version isn't running yet, so nothing can answer the health check",
+                },
+                {
+                  text: "Send new visitors to the new version",
+                  early:
+                    "Nobody checked if the new version is ready. Visitors who are sent there now can get an error",
+                },
+                {
+                  text: "Let the old version finish the requests it still has",
+                  early:
+                    "New visitors still go to the old version, so it keeps getting new requests and is never finished",
+                },
+                {
+                  text: "Stop the old version",
+                  early:
+                    "The old version was still answering people. Their requests are cut off, and they see an error",
+                },
               ],
-              answer: 1,
-              why: "Visitors only go to the new version after a good answer, and the old one only stops after that. So the deploy failed, but the site still works, and you have time to read the error. Without a health check, visitors would have been sent to the broken version",
+              start: [4, 2, 0, 3, 1],
+              hint: "Ask this for every step: who answers the visitors at this moment, and is that version ready for it?",
+              why: "The old version keeps answering until the new one has shown that it's ready. So if the new version never answers its health check, the deploy stops at that step and visitors don't notice anything: they still get the old version",
             },
             {
               kind: "quiz",

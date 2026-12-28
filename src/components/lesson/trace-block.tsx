@@ -23,6 +23,7 @@ import {
   type Verdict,
 } from "@/lib/trace"
 import { cn } from "@/lib/utils"
+import { HUES, TINT } from "./hues"
 import { RunKeyTip, useRunKey } from "./run-key"
 import { codeLines, RichText } from "./snippet"
 
@@ -44,12 +45,6 @@ const LAND_MS = 650
 // A key that's pressed twice doesn't skip the result.
 const SEE_RESULT = 500
 const SHOW_AT = 2
-
-// Every value has its own color, in the question and on its box. Green and red are left
-// out, because those mean right and wrong.
-const HUES = [245, 75, 340, 290, 200]
-const TINT =
-  "bg-[color-mix(in_oklab,oklch(0.7_0.13_var(--hue))_15%,var(--card))] border-[color-mix(in_oklab,oklch(0.7_0.13_var(--hue))_45%,var(--card))]"
 
 type Phase = "ready" | "running" | "asking" | "right" | "done"
 
@@ -362,7 +357,7 @@ export function TraceBlock({ block, draftKey, done = false, ...props }: Props) {
                       className={cn(
                         "w-9 shrink-0 pr-2.5 text-right text-code-muted select-none",
                         here && "opacity-0",
-                        miss && "text-bad-strong font-semibold"
+                        miss && "text-bad font-semibold"
                       )}
                     >
                       {n}
@@ -513,7 +508,7 @@ export function TraceBlock({ block, draftKey, done = false, ...props }: Props) {
                     <p className="animate-rise pt-1 pb-0.5 leading-snug text-foreground/80">
                       {verdict.is === "wrong" ? (
                         <>
-                          <strong className="text-bad-strong font-semibold">
+                          <strong className="text-bad font-semibold">
                             {t.not(verdict.typed)}
                           </strong>{" "}
                           {!solo && <RichText text={question!.why} />}

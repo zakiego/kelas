@@ -60,8 +60,7 @@ export function judge(typed: string, want: string, strict = false): Verdict {
   const said = straight(typed).trim()
   let same = bare(said) === bare(want)
   // Go prints a list without commas, and people leave out the brackets.
-  if (!same && isList(want))
-    same = commas(said) === commas(want)
+  if (!same && isList(want)) same = commas(said) === commas(want)
   // Someone who types an empty text as "" and not as nothing.
   if (!said) return "wrong"
   if (!same) return "wrong"

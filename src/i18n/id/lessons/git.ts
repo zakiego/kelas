@@ -511,15 +511,19 @@ export const git: LessonTexts["paths"]["git"] = {
           ],
         },
         {
-          title: "Branch mana yang berubah waktu merge",
-          question:
-            "`main` punya commit dengan jam buka yang baru, dan `cakes` punya commit dengan halaman tentang kue. Kamu di `cakes` dan mengetik `git merge main`. Apa yang terjadi?",
-          options: [
-            "Kedua branch sekarang punya jam buka dan halamannya",
-            "`main` mendapat halaman tentang kue",
-            "`cakes` mendapat jam buka yang baru, dan `main` tetap sama",
+          title: "Dari branch baru ke main",
+          prompt:
+            "Kamu ada di `main`, dan `cakes.txt` baru di foldermu. Susun perintahnya: simpan halaman itu di branch sendiri, bawa ke `main`, lalu hapus branch-nya",
+          early: [
+            "",
+            "",
+            "Commit menyimpan yang sudah di-stage, di branch tempat kamu berada. Di sini file-nya belum di-stage, atau kamu masih di `main`",
+            "Halamannya belum ada di commit di `cakes`, jadi belum ada yang bisa dibawa",
+            "`git merge` mengubah branch tempat kamu berada. Untuk membawa halamannya ke `main`, kamu harus ada di `main` dulu, dan commit-nya harus sudah ada di `cakes`",
+            "`main` belum punya commit dari `cakes`. Kalau branch-nya dihapus sekarang, commit itu susah ditemukan lagi",
           ],
-          why: "Merge cuma mengubah branch yang sedang kamu pakai, dan itu `cakes`. Nama setelah `git merge` adalah asal pekerjaannya. Ini berguna kalau kamu lama bekerja di sebuah branch dan butuh yang baru dari `main`. Supaya halamannya ada di situs, kamu pindah ke `main` lalu merge `cakes`",
+          hint: "Tanyakan ini untuk setiap perintah: kamu ada di branch mana saat perintah itu jalan, dan branch mana yang berubah?",
+          why: "`git merge cakes` membawa commit dari `cakes` ke branch tempat kamu berada, jadi kamu pindah dulu ke `main`. `cakes` sendiri tidak berubah. Dua perintah pertama boleh dibalik, karena Git membawa file yang sudah di-stage ke branch baru",
         },
         {
           title: "Gabungkan sebuah branch, lalu hapus",

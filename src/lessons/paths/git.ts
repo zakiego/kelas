@@ -1122,23 +1122,46 @@ git merge cakes`,
               ],
             },
             {
-              kind: "quiz",
-              title: "Which branch changes in a merge",
-              question:
-                "`main` has a commit with new opening hours, and `cakes` has one with the page about cakes. You're on `cakes` and type `git merge main`. What happens?",
-              setup: `${WITH_CAKES}
-git switch main
-echo "open 9 to 5" > hours.txt
-git commit -am "Open an hour later"
-git switch cakes`,
-              see: ["graph"],
-              options: [
-                "Both branches have the hours and the page now",
-                "`main` gets the page about cakes",
-                "`cakes` gets the new hours, and `main` stays the same",
+              kind: "order",
+              title: "From a new branch to main",
+              prompt:
+                "You're on `main`, and `cakes.txt` is new in your folder. Put the commands in order: save the page on its own branch, bring it to `main`, and remove the branch",
+              pieces: [
+                { text: "git switch -c cakes", needs: [] },
+                { text: "git add cakes.txt", needs: [] },
+                {
+                  text: 'git commit -m "Add cakes"',
+                  needs: [0, 1],
+                  early:
+                    "A commit saves what's staged, on the branch you're on. Here the file wasn't staged yet, or you were still on `main`",
+                },
+                {
+                  text: "git switch main",
+                  needs: [2],
+                  early:
+                    "The page isn't in a commit on `cakes` yet, so there's nothing to come back for",
+                },
+                {
+                  text: "git merge cakes",
+                  needs: [3],
+                  early:
+                    "`git merge` changes the branch you're on. To bring the page to `main`, you have to be on `main` first, and the commit has to be on `cakes`",
+                },
+                {
+                  text: "git branch -d cakes",
+                  needs: [4],
+                  early:
+                    "`main` doesn't have the commit of `cakes` yet. Removing the branch now would make that commit hard to find",
+                },
               ],
-              answer: 2,
-              why: "A merge only changes the branch you're on, and that's `cakes`. The name after `git merge` is where the work comes from. This is useful when you work on a branch for a long time and want the news from `main`. To put the page on the site, you switch to `main` and merge `cakes`",
+              start: [4, 2, 5, 1, 3, 0],
+              hint: "Ask this for every command: which branch are you on when it runs, and which branch does it change?",
+              why: "`git merge cakes` brings the commits of `cakes` to the branch you're on, so you switch to `main` before it. `cakes` itself doesn't change. The first two commands can go either way, because Git takes staged files along to a new branch",
+              run: {
+                lang: "git",
+                setup: `${CAFE}
+${CAKES}`,
+              },
             },
             {
               kind: "write",

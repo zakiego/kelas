@@ -377,15 +377,34 @@ const key = process.env.PAY_KEY`,
           body: "Kalau versi lama dihentikan sebelum versi baru jalan, tidak ada yang bisa memakai situsnya selama jeda itu. Jadi versi baru dijalankan waktu versi lama masih jalan.\n\nLalu server bertanya ke versi baru apakah sudah siap. Itu namanya health check, sering kali berupa halaman seperti `/health` yang harus memberi jawaban baik. Setelah itu, pengunjung baru diarahkan ke versi baru. Versi lama menyelesaikan yang masih dikerjakan, lalu berhenti.\n\nDi gambar ini, lapak 1 adalah versi lama dan lapak 2 versi baru. Penutup lapak 2 baru naik setelah health check. Banyak perusahaan hosting melakukan semua ini untukmu. Docker saja tidak.",
         },
         {
-          title: "Kalau health check tidak dijawab",
-          question:
-            "Versi barunya berhenti dengan error setiap kali dijalankan, jadi health check tidak pernah mendapat jawaban. Apa yang dilihat pelanggan?",
-          options: [
-            "Error, sampai kamu memperbaiki versi barunya",
-            "Versi lama, karena masih jalan",
-            "Separuh melihat versi lama, dan separuh lagi melihat error",
+          title: "Mengganti versi tanpa downtime",
+          prompt:
+            "Versi baru toko dipasang saat orang sedang memesan. Susun langkahnya, supaya tidak ada yang melihat error",
+          pieces: [
+            { text: "Jalankan versi baru di samping versi lama" },
+            {
+              text: "Tunggu sampai versi baru menjawab health check",
+              early:
+                "Versi baru belum berjalan, jadi belum ada yang bisa menjawab health check",
+            },
+            {
+              text: "Arahkan pengunjung baru ke versi baru",
+              early:
+                "Belum ada yang memeriksa apakah versi baru sudah siap. Pengunjung yang diarahkan ke sana sekarang bisa mendapat error",
+            },
+            {
+              text: "Biarkan versi lama menyelesaikan permintaan yang masih ada",
+              early:
+                "Pengunjung baru masih diarahkan ke versi lama, jadi permintaannya terus bertambah dan tidak pernah selesai",
+            },
+            {
+              text: "Hentikan versi lama",
+              early:
+                "Versi lama masih melayani orang. Permintaan mereka terputus, dan mereka melihat error",
+            },
           ],
-          why: "Pengunjung baru diarahkan ke versi baru setelah ada jawaban baik, dan versi lama baru berhenti setelah itu. Jadi deploy-nya gagal, tapi situsnya tetap jalan, dan kamu punya waktu untuk membaca error-nya. Tanpa health check, pengunjung sudah diarahkan ke versi yang rusak",
+          hint: "Tanyakan ini untuk setiap langkah: siapa yang melayani pengunjung saat ini, dan apakah versi itu sudah siap?",
+          why: "Versi lama terus melayani sampai versi baru terbukti siap. Jadi kalau versi baru tidak pernah menjawab health check, deploy berhenti di langkah itu dan pengunjung tidak merasakan apa-apa: mereka masih mendapat versi lama",
         },
         {
           title: "Health check yang selalu menjawab ya",

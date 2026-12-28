@@ -417,9 +417,46 @@ export type TraceMoment = {
   calls?: true
 }
 
+// The learner puts steps or lines of code in an order and then runs it. Events are
+// played from the top, and the first one that comes too early shows what goes wrong.
+// Code really runs, so every order that prints the right thing is right.
+export type OrderBlock = {
+  kind: "order"
+  title: string
+  prompt: string
+  // Who does the steps, like the browser and the server. Each has a color and a place.
+  actors?: readonly string[]
+  // In one right order.
+  pieces: readonly OrderPiece[]
+  // Pieces that don't belong, for under the line. `why` shows when one gets used.
+  extra?: readonly { text: string; who?: number; why: string }[]
+  // The order on screen at first: places in `pieces`, and after those in `extra`.
+  start: readonly number[]
+  // The question to ask about every piece. Shows on the second wrong try.
+  hint: string
+  // Why this order works. Shows when it's right.
+  why: string
+  // The pieces are code. A js program gets the code around it, and prints something. For
+  // Git they're commands, and `setup` is what's there before.
+  run?:
+    | { lang: "js"; before?: string; after?: string }
+    | { lang: "git"; setup: string }
+}
+export type OrderPiece = {
+  text: string
+  // Its place in `actors`.
+  who?: number
+  // The pieces that have to come before this one, by place. Without it, that's the one
+  // before it.
+  needs?: readonly number[]
+  // What happens when it comes before one of those. Code shows what it prints instead.
+  early?: string
+}
+
 export type Block =
   | WriteBlock
   | TraceBlock
+  | OrderBlock
   | PageBlock
   | GitBlock
   | SortBlock

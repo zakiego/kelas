@@ -4,6 +4,7 @@ import { CodeExercise } from "./code-exercise"
 import { EssayBlock } from "./essay-block"
 import { HashLab } from "./hash-lab"
 import type { Kept } from "./kept"
+import { OrderBlock } from "./order-block"
 import { Quiz } from "./quiz"
 import { ReadBlock } from "./read-block"
 import { SortBlock } from "./sort-block"
@@ -143,6 +144,17 @@ export function BlockView({
           done={done}
           solo={solo}
           onDone={onDone}
+        />
+      )
+    case "order":
+      return (
+        <OrderBlock
+          block={block}
+          draftKey={draftKey}
+          done={done}
+          solo={solo}
+          onDone={onDone}
+          onNext={onNext}
         />
       )
     case "trace":

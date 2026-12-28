@@ -213,6 +213,7 @@ export const en = {
       quiz: "Check",
       sort: "Sort it",
       trace: "Be the computer",
+      order: "Put it in order",
       load: "Try it out",
       essay: "Explain it",
       code: "Write code",
@@ -243,6 +244,29 @@ export const en = {
     raised: "raised",
     isRight: "right",
     isWrong: "wrong",
+  },
+
+  order: {
+    how: "Drag the cards, or press one and move it with the arrows",
+    run: "Run it",
+    running: "Running",
+    up: "Move up",
+    down: "Move down",
+    unused: "Not needed",
+    unusedHow: "Move what doesn't belong down here",
+    missing: "It stops here. A step it needs isn't in the list",
+    works: "This order works",
+    notYet: "This order doesn't work yet",
+    prints: "It prints",
+    should: "It should print",
+    nothing: "nothing",
+    said: "What Git says",
+    // Only spoken by screen readers.
+    place: (n: number, total: number) => `place ${n} of ${total}`,
+    moved: (text: string, place: string) => `${text}, ${place}`,
+    raised: "raised, move it with the up and down keys",
+    fine: "works",
+    fails: "goes wrong here",
   },
 
   trace: {

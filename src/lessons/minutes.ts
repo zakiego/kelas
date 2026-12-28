@@ -76,7 +76,10 @@ const wordsOf = (b: Block) =>
   ("question" in b ? count(b.question) : 0) +
   ("prompt" in b ? count(b.prompt) : 0) +
   ("options" in b ? count(b.options.join(" ")) : 0) +
-  (b.kind === "sort" ? count(b.items.map((i) => i.text).join(" ")) : 0)
+  (b.kind === "sort" ? count(b.items.map((i) => i.text).join(" ")) : 0) +
+  (b.kind === "order"
+    ? count([...b.pieces, ...(b.extra ?? [])].map((p) => p.text).join(" "))
+    : 0)
 
 function codeOf(b: Block) {
   if (b.kind === "write")
@@ -100,6 +103,8 @@ function seconds(b: Block, r: Rules) {
       return reading + r.quiz + FEEDBACK
     case "sort":
       return reading + r.card * b.items.length + 30
+    case "order":
+      return reading + r.card * b.pieces.length + r.retry
     // The lines in between run by themselves.
     case "trace":
       return reading + r.quiz * b.asks.length + r.retry
